@@ -1,6 +1,6 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix frbrer: <http://iflastandards.info/ns/fr/frbr/frbrer/> .
+@prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix memo: <https://purl.org/memo#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
@@ -108,6 +108,10 @@ memo:VisualSubstrate a owl:NamedIndividual,
         memo:TransformationDimension ;
     rdfs:label "VisualSubstrate" .
 
+memo:LanguageShift a owl:NamedIndividual,
+        memo:TransformationDimension ;
+    rdfs:label "LanguageShift" .
+
 memo:WebP a owl:NamedIndividual,
         wd:Q235557 ;
     rdfs:label "WebP" .
@@ -199,7 +203,7 @@ schema:Book a owl:Class ;
     rdfs:subClassOf wd:Q386724 .
 
 schema:ComicSeries a owl:Class ;
-    rdfs:label "ComicBook" ;
+    rdfs:label "ComicSeries" ;
     rdfs:comment "Comic strip, webcomic or graphic novel from which the meme derives; subclass of wd:Q386724."@en ;
     rdfs:seeAlso <https://www.wikidata.org/wiki/Q25379> ;
     rdfs:subClassOf wd:Q386724 .
@@ -237,11 +241,19 @@ schema:url a owl:AnnotationProperty ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range xsd:string .
 
-frbrer:C1002 rdfs:label "Work (FRBRer)"@en .
+lrmoo:F1 a owl:Class ;
+    rdfs:label "Work (LRMoo)"@en .
 
-frbrer:C1003 rdfs:label "Expression (FRBRer)"@en .
+lrmoo:F2 a owl:Class ;
+    rdfs:label "Expression (LRMoo)"@en .
 
-frbrer:C1004 rdfs:label "Manifestation (FRBRer)"@en .
+lrmoo:F3 a owl:Class ;
+    rdfs:label "Manifestation (LRMoo)"@en ;
+    rdfs:comment "Manifestation level addressed in MEMO through data properties (imageFilePath, imageFilename) asserted on MemeConcept and VariantInstance individuals."@en .
+
+lrmoo:F5 a owl:Class ;
+    rdfs:label "Item (LRMoo)"@en ;
+    rdfs:comment "Item level addressed in MEMO through data properties (photoURL, variantFilename) asserted on VariantInstance individuals. Note: LRMoo has no F4."@en .
 
 prov:wasDerivedFrom a owl:ObjectProperty ;
     rdfs:label "wasDerivedFrom" ;
@@ -263,6 +275,7 @@ wd:Q63891999 a owl:NamedIndividual,
 
 wdp:P123 a owl:ObjectProperty ;
     rdfs:label "hasOriginPlatform" ;
+    rdfs:comment "Wikidata P123 (publisher) recontextualized in MEMO as 'platform of origin': the social media platform or website where the meme first emerged. The domain is narrowed to memo:MemeConcept individuals."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range wd:Q3220391 ;
     owl:inverseOf memo:isOriginPlatformOf .
@@ -273,14 +286,16 @@ wdp:P2283 a owl:ObjectProperty ;
     rdfs:range memo:MemeFormat ;
     owl:inverseOf memo:isFormatOf .
 
-wdp:P2408 a owl:ObjectProperty ;
+wdp:P571 a owl:ObjectProperty ;
     rdfs:label "hasTimePeriod" ;
+    rdfs:comment "Wikidata P571 (inception) recontextualized in MEMO as 'hasTimePeriod': the approximate era of a meme's origin, linked to a TimePeriod individual. Wikidata P571 normally expects a point-in-time value; MEMO uses it to reference period individuals (Pre2010, Period2010to2015, etc.). The precise origination year is preserved in dcterms:created on each MemeConcept individual."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range wd:Q11471 ;
     owl:inverseOf memo:isTimePeriodOf .
 
 wdp:P361 a owl:ObjectProperty ;
     rdfs:label "isVariantOf" ;
+    rdfs:comment "Wikidata P361 (part of) recontextualized in MEMO as 'isVariantOf': links a VariantInstance Expression (lrmoo:F2) back to its parent MemeConcept Work (lrmoo:F1). This is an Expression-to-Work relationship in the LRMoo sense: a specific creative realization back-links to the identity-bearing Work."@en ;
     rdfs:domain memo:VariantInstance ;
     rdfs:range memo:MemeConcept ;
     owl:inverseOf wdp:P527 .
@@ -293,6 +308,7 @@ wdp:P495 a owl:ObjectProperty ;
 
 wdp:P527 a owl:ObjectProperty ;
     rdfs:label "hasVariant" ;
+    rdfs:comment "Wikidata P527 (has part) recontextualized in MEMO as 'hasVariant': links a MemeConcept Work (lrmoo:F1) to its VariantInstance Expressions (lrmoo:F2). This is a Work-to-Expression relationship in the LRMoo sense: the identity-bearing Work is realised in each specific creative expression."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range memo:VariantInstance ;
     owl:inverseOf wdp:P361 .
@@ -472,7 +488,7 @@ memo:_30-year-old-boomer_v10 a owl:NamedIndividual,
     memo:variantUploader "Eunice Tremble"^^xsd:string .
 
 memo:_3d-animation-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "3D animation culture" ;
     rdfs:comment "References the default rest pose of unrigged 3D character models in game development"@en ;
@@ -616,28 +632,28 @@ memo:_48293_v10 a owl:NamedIndividual,
     memo:variantUploader "shuckittrabek"^^xsd:string .
 
 memo:_4chan-paranormal-board a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "4chan /x/ paranormal board" ;
     rdfs:comment "Originated on 4chan's /x/ paranormal board as a creepypasta image post in 2019"@en ;
     memo:isReferencedIn memo:the-backrooms .
 
 memo:_4chan-pol-board-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "4chan /pol/ board culture" ;
     rdfs:comment "Originated on 4chan's /pol/ board in 2018 as a political satire template"@en ;
     memo:isReferencedIn memo:npc-wojak .
 
 memo:aave-slang-adoption a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "AAVE slang adoption" ;
     rdfs:comment "The phrase entered mainstream internet slang from African American Vernacular English"@en ;
     memo:isReferencedIn memo:let-him-cook-let-that-boy-cook .
 
 memo:academic-deadline-anxiety a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Academic deadline anxiety" ;
     rdfs:comment "Resonates particularly with student culture and the panic of imminent submission deadlines"@en ;
@@ -770,14 +786,14 @@ memo:always-go-for-this-only-villains-do-that_v10 a owl:NamedIndividual,
     memo:variantUploader "SparktheDog"^^xsd:string .
 
 memo:amazon-alexa a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Amazon Alexa" ;
     rdfs:comment "References Amazon's voice assistant Alexa as the vehicle for the musical request"@en ;
     memo:isReferencedIn memo:this-is-so-sad-alexa-play-despacito .
 
 memo:animal-crossing-video-game a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Animal Crossing (Video Game)" ;
     rdfs:comment "Features Ankha, an Egyptian-themed cat villager from Nintendo's Animal Crossing franchise"@en ;
@@ -915,14 +931,14 @@ memo:ankha-zone_v10 a owl:NamedIndividual,
     memo:variantUploader "Angel Chavez"^^xsd:string .
 
 memo:anxious-attachment-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Anxious attachment discourse" ;
     rdfs:comment "Reflects widespread online discourse around attachment styles and anxious attachment in romantic relationships"@en ;
     memo:isReferencedIn memo:im-this-clingy .
 
 memo:aokigahara-forest-incident-2018 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:HistoricalEvent ;
     rdfs:label "Aokigahara Forest Incident 2018" ;
     rdfs:comment "The specific event: Logan Paul filming a suicide victim's body in Japan's Aokigahara forest"@en ;
@@ -935,7 +951,7 @@ memo:bbc a owl:NamedIndividual,
     memo:isOriginWorkOf memo:saddam-husseins-hiding-place .
 
 memo:ben-shapiro a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Ben Shapiro" ;
     rdfs:comment "Features conservative political commentator Ben Shapiro's laugh edited into the Joker film"@en ;
@@ -1076,7 +1092,7 @@ memo:big-chungus_v10 a owl:NamedIndividual,
     memo:variantUploader "Phillip Hamilton"^^xsd:string .
 
 memo:black-twitter a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Black Twitter" ;
     rdfs:comment "Popularized through Black Twitter as a vehicle for documenting specific patterns of racial entitlement"@en ;
@@ -1209,7 +1225,7 @@ memo:bowsette_v10 a owl:NamedIndividual,
     memo:variantUploader "KZN02"^^xsd:string .
 
 memo:brazzers-entertainment a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Brazzers Entertainment" ;
     rdfs:comment "References the adult entertainment company's logo as the recontextualizing signifier"@en ;
@@ -1342,28 +1358,28 @@ memo:brazzers_v10 a owl:NamedIndividual,
     memo:variantUploader "PatrickBateman96"^^xsd:string .
 
 memo:breaking-bad-television-series a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Breaking Bad (Television Series)" ;
     rdfs:comment "The cooking metaphor references Walter White's methamphetamine production in Breaking Bad"@en ;
     memo:isReferencedIn memo:let-him-cook-let-that-boy-cook .
 
 memo:brett-kavanaugh-hearings-2018 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "Brett Kavanaugh Hearings 2018" ;
     rdfs:comment "Emerged directly in response to Donald Trump's tweet questioning why Christine Blasey Ford had not reported her alleged assault sooner"@en ;
     memo:isReferencedIn memo:whyididntreport .
 
 memo:bruce-willis a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Bruce Willis" ;
     rdfs:comment "Bruce Willis's own oscillating statements on the question became part of the meme's cultural life"@en ;
     memo:isReferencedIn memo:is-die-hard-a-christmas-movie .
 
 memo:burger-king-corporation a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Burger King" ;
     rdfs:comment "Directly references the Burger King fast food corporation as the site of the hygiene violation"@en ;
@@ -1497,28 +1513,28 @@ No, seriously. Who did this, I found this online a while ago and have completely
     memo:variantUploader "ZoltronForReal"^^xsd:string .
 
 memo:campus-free-speech-debates-2018 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "Campus free speech debates 2018" ;
     rdfs:comment "Emerged during heightened discourse around free speech and political debate on university campuses"@en ;
     memo:isReferencedIn memo:steven-crowders-change-my-mind-campus-sign .
 
 memo:capture-of-saddam-hussein-2003 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:HistoricalEvent ;
     rdfs:label "Capture of Saddam Hussein 2003" ;
     rdfs:comment "References Operation Red Dawn, December 13 2003, when US forces captured Hussein"@en ;
     memo:isReferencedIn memo:saddam-husseins-hiding-place .
 
 memo:christine-blasey-ford a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Christine Blasey Ford" ;
     rdfs:comment "The hashtag emerged in solidarity with Ford's testimony against Brett Kavanaugh"@en ;
     memo:isReferencedIn memo:whyididntreport .
 
 memo:classical-music-meme-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Classical music meme culture" ;
     rdfs:comment "Engages with the online tradition of applying classical music associations to unexpected subjects"@en ;
@@ -1526,40 +1542,41 @@ memo:classical-music-meme-culture a owl:NamedIndividual,
 
 memo:conceptualizes a owl:ObjectProperty ;
     rdfs:label "conceptualizes" ;
+    rdfs:comment "Links a MemeConcept Work (lrmoo:F1) to the MemeIdea ConceptualEntity it crystallizes. This is a Work-to-ConceptualEntity link: the identity-bearing Work is the specific meme instantiation of the broader abstract cultural concept. Inverse of memo:isConceptualizedAs."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range memo:MemeIdea ;
     owl:inverseOf memo:isConceptualizedAs .
 
 memo:conservative-media-culture-wars a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "Conservative media culture wars" ;
     rdfs:comment "Part of the broader genre of memes mapping right-wing commentators onto villain archetypes"@en ;
     memo:isReferencedIn memo:ben-shapiro-joker-laugh .
 
 memo:consumerism-and-acquisition-joy a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Consumerism and acquisition joy" ;
     rdfs:comment "Taps into the universal experience of excitement about a new purchase as a relatable emotional hook"@en ;
     memo:isReferencedIn memo:i-got-a-brand-new-saxophone .
 
 memo:copypasta-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Copypasta culture" ;
     rdfs:comment "Circulates as a classic copypasta, one of the earliest self-referential recursive texts"@en ;
     memo:isReferencedIn memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy .
 
 memo:copypasta-romantic-longing-format a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Copypasta romantic longing format" ;
     rdfs:comment "Follows the template of 'I need a girlfriend who...' copypastas expressing niche romantic desires"@en ;
     memo:isReferencedIn memo:i-need-a-therian-girlfriend .
 
 memo:covid-19-stimulus-packages-2020 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "COVID-19 Stimulus Packages 2020" ;
     rdfs:comment "Emerged in response to US Federal Reserve quantitative easing during the COVID-19 pandemic"@en ;
@@ -1656,21 +1673,21 @@ memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room
     memo:variantUploader "Sakshi Sanjeevkumar"^^xsd:string .
 
 memo:creepypasta-narration-format a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Creepypasta narration format" ;
     rdfs:comment "Later adapted into YouTube narration videos by channels like Suggestive Gaming"@en ;
     memo:isReferencedIn memo:burger-king-foot-lettuce .
 
 memo:cryptocurrency-and-inflation-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Cryptocurrency and inflation discourse" ;
     rdfs:comment "Widely adopted in Bitcoin and cryptocurrency communities as anti-fiat monetary argument"@en ;
     memo:isReferencedIn memo:money-printer-go-brrr .
 
 memo:cursed-image-meme-format a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Cursed image meme format" ;
     rdfs:comment "Belongs to the cursed/liminal image tradition of placing incongruous prehistoric creatures in domestic settings"@en ;
@@ -1679,6 +1696,7 @@ memo:cursed-image-meme-format a owl:NamedIndividual,
 memo:daeodon-at-the-door_idea a owl:NamedIndividual,
         memo:MemeIdea ;
     rdfs:label "Daeodon at the Door (idea)" ;
+    memo:conceptDescription "Daeodon at the Door is a cursed image meme featuring a realistic depiction of Daeodon (Dinohyus), an extinct North American entelodont informally known as the 'hell pig,' rendered as though appearing outside a residential door and visible through a security camera or peephole. The image belongs to the genre of paleontology-themed cursed content that superimposes prehistoric megafauna into mundane domestic settings to produce an uncanny, unsettling effect."^^xsd:string ;
     memo:isConceptualizedAs memo:daeodon-at-the-door .
 
 memo:daeodon-at-the-door_v01 a owl:NamedIndividual,
@@ -1802,14 +1820,14 @@ memo:daeodon-at-the-door_v10 a owl:NamedIndividual,
     memo:variantUploader "Jel"^^xsd:string .
 
 memo:despacito-song a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Despacito (Song)" ;
     rdfs:comment "References Luis Fonsi's 2017 hit Despacito, the most-streamed song of 2017"@en ;
     memo:isReferencedIn memo:this-is-so-sad-alexa-play-despacito .
 
 memo:die-hard-film a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Die Hard (Film)" ;
     rdfs:comment "Centers on whether the 1988 Bruce Willis action film qualifies as a Christmas movie"@en ;
@@ -1822,28 +1840,28 @@ memo:do-you-know-you-have-30-minutes_idea a owl:NamedIndividual,
     memo:isConceptualizedAs memo:do-you-know-you-have-30-minutes .
 
 memo:domestic-labor-division a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Domestic labor division" ;
     rdfs:comment "Resonates with widespread discourse about unequal division of household labor in cohabiting relationships"@en ;
     memo:isReferencedIn memo:wash-the-fucking-dishes .
 
 memo:early-youtube-meme-era a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Early YouTube meme era" ;
     rdfs:comment "Originated from early YouTube comment culture and emoticon-based image macros circa 2010"@en ;
     memo:isReferencedIn memo:talking-to-brick-wall .
 
 memo:early-youtube-viral-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Early YouTube viral culture" ;
     rdfs:comment "One of the earliest YouTube viral videos, circulating from 2006 onward"@en ;
     memo:isReferencedIn memo:technoviking .
 
 memo:everything2-nostalgia-database a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Everything2" ;
     rdfs:comment "Originated as a nostalgia-format entry on the Everything2 knowledge database"@en ;
@@ -1856,49 +1874,49 @@ memo:everything_2 a owl:NamedIndividual,
     memo:isOriginWorkOf memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy .
 
 memo:facebook-viral-math-problems a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Facebook viral math problems" ;
     rdfs:comment "Part of the genre of viral math problems designed to generate argument through ambiguous notation"@en ;
     memo:isReferencedIn memo:_48293 .
 
 memo:fire-emblem-three-houses-video-game a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Fire Emblem: Three Houses (Video Game)" ;
     rdfs:comment "Features Seteth, a character from Nintendo's Fire Emblem: Three Houses (2019) known for stern directives"@en ;
     memo:isReferencedIn memo:setethsays .
 
 memo:fuckparade-berlin-2000 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:HistoricalEvent ;
     rdfs:label "Fuckparade Berlin 2000" ;
     rdfs:comment "Filmed at the Fuckparade techno street festival in Berlin in 2000 by artist Matthias Fritsch"@en ;
     memo:isReferencedIn memo:technoviking .
 
 memo:funnyjunk-photoshop-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "FunnyJunk photoshop culture" ;
     rdfs:comment "Originated on FunnyJunk as a photoshop challenge format"@en ;
     memo:isReferencedIn memo:brazzers .
 
 memo:gamer-culture-representation-debates a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Gamer culture representation debates" ;
     rdfs:comment "Part of ongoing discourse about female character design and representation in games"@en ;
     memo:isReferencedIn memo:im-already-tracer .
 
 memo:gen-z-emotional-irony a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Gen Z emotional irony" ;
     rdfs:comment "Reflects Gen Z's ironic relationship with emotional vulnerability, performing detachment as a coping strategy"@en ;
     memo:isReferencedIn memo:i-became-very-nonchalant .
 
 memo:genre-classification-debates a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Genre classification debates" ;
     rdfs:comment "Emblematic of Christmas-season debates about the boundaries of genre categories"@en ;
@@ -2031,14 +2049,14 @@ memo:gets-criticized-once-fucking-dies_v10 a owl:NamedIndividual,
     memo:variantUploader "Philipp Kachalin"^^xsd:string .
 
 memo:glitchy-video-game-aesthetics a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Glitchy video game aesthetics" ;
     rdfs:comment "Derived from glitch culture in which characters assume the T-pose due to animation errors"@en ;
     memo:isReferencedIn memo:t-pose .
 
 memo:hailey-welch a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Hailey Welch" ;
     rdfs:comment "Features Hailey Welch whose viral street interview moment launched the meme in 2024"@en ;
@@ -2505,21 +2523,21 @@ memo:im-this-clingy_v10 a owl:NamedIndividual,
     memo:variantUploader "Phillip Hamilton"^^xsd:string .
 
 memo:influencer-culture-commodification a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Influencer culture commodification" ;
     rdfs:comment "Exemplifies the commodification of domestic moments by celebrity influencer culture"@en ;
     memo:isReferencedIn memo:kylie-jenner-rise-and-shine .
 
 memo:instagram-viral-reaction-videos a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Instagram viral reaction videos" ;
     rdfs:comment "Originated as an Instagram video of a genuine panicked reaction to a rat in an urban environment"@en ;
     memo:isReferencedIn memo:oh-shit-a-rat .
 
 memo:iraq-war a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "Iraq War" ;
     rdfs:comment "Situated within the broader context of the 2003 US-led invasion of Iraq"@en ;
@@ -2661,6 +2679,7 @@ memo:isAnimationStatusOf a owl:ObjectProperty ;
 
 memo:isConceptualizedAs a owl:ObjectProperty ;
     rdfs:label "isConceptualizedAs" ;
+    rdfs:comment "Links a MemeIdea ConceptualEntity to the MemeConcept Work (lrmoo:F1) that crystallizes it. This is the idea-to-Work link: the abstract cultural concept above the Work level is realized as a specific meme Work. Inverse of memo:conceptualizes."@en ;
     rdfs:domain memo:MemeIdea ;
     rdfs:range memo:MemeConcept ;
     owl:inverseOf memo:conceptualizes .
@@ -2711,9 +2730,10 @@ memo:isSubjectMatterOf a owl:ObjectProperty ;
 
 memo:isTimePeriodOf a owl:ObjectProperty ;
     rdfs:label "isTimePeriodOf" ;
+    rdfs:comment "Inverse of wdp:P571 (hasTimePeriod): links a TimePeriod individual back to the MemeConcept Works that originated in that era."@en ;
     rdfs:domain wd:Q11471 ;
     rdfs:range memo:MemeConcept ;
-    owl:inverseOf wdp:P2408 .
+    owl:inverseOf wdp:P571 .
 
 memo:isTransformationDimensionOf a owl:ObjectProperty ;
     rdfs:label "isTransformationDimensionOf" ;
@@ -2728,14 +2748,14 @@ memo:isTransformationExtentOf a owl:ObjectProperty ;
     owl:inverseOf memo:hasTransformationExtent .
 
 memo:joker-film-2019 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Joker (Film 2019)" ;
     rdfs:comment "Uses the iconic staircase dance scene from Todd Phillips' 2019 Joker film"@en ;
     memo:isReferencedIn memo:ben-shapiro-joker-laugh .
 
 memo:jollibee-fast-food a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Jollibee" ;
     rdfs:comment "Features the mascot of Jollibee, the dominant fast food chain in the Philippines"@en ;
@@ -2994,14 +3014,14 @@ memo:karen_v10 a owl:NamedIndividual,
     memo:variantUploader "Reddit Moments"^^xsd:string .
 
 memo:keeping-up-with-the-kardashians a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Keeping Up With The Kardashians" ;
     rdfs:comment "Emerged from the cultural ecosystem of the Kardashian-Jenner media empire"@en ;
     memo:isReferencedIn memo:kylie-jenner-rise-and-shine .
 
 memo:kylie-jenner a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Kylie Jenner" ;
     rdfs:comment "Features beauty mogul and reality TV personality Kylie Jenner waking her daughter Stormi"@en ;
@@ -3165,14 +3185,14 @@ Help would be appreciated to find the creator of this meme."""^^xsd:string ;
     memo:variantUploader "Photo-Cropper"^^xsd:string .
 
 memo:liminal-space-aesthetic a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Liminal space aesthetic" ;
     rdfs:comment "Became the defining artifact of the liminal space internet aesthetic genre"@en ;
     memo:isReferencedIn memo:the-backrooms .
 
 memo:logan-paul a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Logan Paul" ;
     rdfs:comment "Centers on YouTuber Logan Paul's January 2018 video filmed in Aokigahara forest"@en ;
@@ -3305,7 +3325,7 @@ memo:logan-pauls-suicide-forest-video_v10 a owl:NamedIndividual,
     memo:variantUploader "Matt Schimkowitz"^^xsd:string .
 
 memo:looney-tunes a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Looney Tunes" ;
     rdfs:comment "Derived from Bugs Bunny character in a 1941 Looney Tunes short"@en ;
@@ -3438,7 +3458,7 @@ memo:lord-marquaad-e_v10 a owl:NamedIndividual,
     memo:variantUploader "shevyrolet"^^xsd:string .
 
 memo:mathematical-notation-ambiguity a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Mathematical notation ambiguity" ;
     rdfs:comment "The meme exploits genuine ambiguity in PEMDAS/BODMAS conventions for implicit multiplication"@en ;
@@ -3577,28 +3597,28 @@ memo:me-gusta_v10 a owl:NamedIndividual,
     memo:variantUploader "Zach Sweat"^^xsd:string .
 
 memo:meme-man-character a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Meme Man character" ;
     rdfs:comment "Features the Meme Man 3D character from surreal meme communities"@en ;
     memo:isReferencedIn memo:stonks .
 
 memo:metoo-movement a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "#MeToo Movement" ;
     rdfs:comment "Part of the broader #MeToo movement's documentation of systemic barriers to reporting sexual violence"@en ;
     memo:isReferencedIn memo:whyididntreport .
 
 memo:millennial-generational-identity a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Millennial generational identity" ;
     rdfs:comment "Satirizes millennials who adopted boomer nostalgia for an era they did not fully experience"@en ;
     memo:isReferencedIn memo:_30-year-old-boomer .
 
 memo:minecraft-video-game a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Minecraft (Video Game)" ;
     rdfs:comment "Involves the E skin from Minecraft used in conjunction with Farquaad imagery"@en ;
@@ -3731,21 +3751,21 @@ memo:money-printer-go-brrr_v10 a owl:NamedIndividual,
     memo:variantUploader "andcallmeshirley"^^xsd:string .
 
 memo:moral-framing-in-political-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Moral framing in political discourse" ;
     rdfs:comment "Used extensively to frame political positions as heroic or villainous through identical action framing"@en ;
     memo:isReferencedIn memo:always-go-for-this-only-villains-do-that .
 
 memo:new-super-mario-bros-u-deluxe a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "New Super Mario Bros. U Deluxe" ;
     rdfs:comment "Inspired by the Toadette/Peachette transformation mechanic announced for this game"@en ;
     memo:isReferencedIn memo:bowsette .
 
 memo:nostalgia-and-uncanny-dread a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Nostalgia and uncanny dread" ;
     rdfs:comment "Taps into collective anxiety about the familiar rendered strange and inescapable"@en ;
@@ -3872,105 +3892,105 @@ memo:oh-shit-a-rat_v09 a owl:NamedIndividual,
     memo:variantUploader "Sum Lu Zer"^^xsd:string .
 
 memo:online-cancel-culture-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Online cancel culture discourse" ;
     rdfs:comment "Satirizes the perceived fragility of public figures or online personas under critical scrutiny"@en ;
     memo:isReferencedIn memo:gets-criticized-once-fucking-dies .
 
 memo:online-debate-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Online debate culture" ;
     rdfs:comment "Resonates with the experience of fruitless online argumentation across political and social forums"@en ;
     memo:isReferencedIn memo:talking-to-brick-wall .
 
 memo:overwatch-tracer-pose-controversy-2016 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PoliticalEvent ;
     rdfs:label "Overwatch Tracer Pose Controversy 2016" ;
     rdfs:comment "Blizzard removed a victory pose deemed too sexualized, prompting community debate"@en ;
     memo:isReferencedIn memo:im-already-tracer .
 
 memo:overwatch-video-game a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Overwatch (Video Game)" ;
     rdfs:comment "References Tracer, a character from Blizzard's Overwatch, and debates about her sexualized appearance"@en ;
     memo:isReferencedIn memo:im-already-tracer .
 
 memo:paleontology-popular-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Paleontology popular culture" ;
     rdfs:comment "Part of renewed popular interest in prehistoric megafauna driven by social media and paleoart communities"@en ;
     memo:isReferencedIn memo:daeodon-at-the-door .
 
 memo:philippine-internet-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Philippine internet culture" ;
     rdfs:comment "Reflects the strong presence of Filipino internet culture and Jollibee fandom online"@en ;
     memo:isReferencedIn memo:jollibot .
 
 memo:pikachu a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Pikachu" ;
     rdfs:comment "The iconic Pokemon mascot whose expression became the template"@en ;
     memo:isReferencedIn memo:surprised-pikachu .
 
 memo:pokemon-anime-series a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Pokemon (Anime Series)" ;
     rdfs:comment "Screenshot from the Pokemon anime episode The Punchy Pokemon (Season 1)"@en ;
     memo:isReferencedIn memo:surprised-pikachu .
 
 memo:political-meme-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Political meme culture" ;
     rdfs:comment "Became a template for asserting any controversial position as a debate challenge"@en ;
     memo:isReferencedIn memo:steven-crowders-change-my-mind-campus-sign .
 
 memo:political-polarization-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Political polarization discourse" ;
     rdfs:comment "Used to dehumanize political opponents as uncritical followers of mainstream narratives"@en ;
     memo:isReferencedIn memo:npc-wojak .
 
 memo:retail-investing-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Retail investing culture" ;
     rdfs:comment "Satirizes amateur retail investor logic and stock market speculation"@en ;
     memo:isReferencedIn memo:stonks .
 
 memo:retail-nostalgia-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Retail nostalgia culture" ;
     rdfs:comment "Part of broader nostalgia for the pre-internet consumer era and its now-defunct retail institutions"@en ;
     memo:isReferencedIn memo:sears-air-conditioning-commercial .
 
 memo:retro-commercial-appreciation a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Retro commercial appreciation" ;
     rdfs:comment "Belongs to the genre of ironic appreciation for low-production-value vintage advertising"@en ;
     memo:isReferencedIn memo:sears-air-conditioning-commercial .
 
 memo:rule-34-internet-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Rule 34 internet culture" ;
     rdfs:comment "Exemplifies the rule 34 phenomenon: explicit content exists for every media property"@en ;
     memo:isReferencedIn memo:ankha-zone .
 
 memo:saddam-hussein a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Saddam Hussein" ;
     rdfs:comment "Features the former Iraqi president captured hiding in a spider hole"@en ;
@@ -4115,14 +4135,14 @@ memo:sears-air-conditioning-commercial_idea a owl:NamedIndividual,
     memo:isConceptualizedAs memo:sears-air-conditioning-commercial .
 
 memo:sears-department-stores a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Sears Department Stores" ;
     rdfs:comment "References the defunct American department store chain Sears, which closed most locations by 2018"@en ;
     memo:isReferencedIn memo:sears-air-conditioning-commercial .
 
 memo:service-industry-labor a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Service industry labor" ;
     rdfs:comment "Embodies the dynamic of customer entitlement directed at low-wage service workers"@en ;
@@ -4381,14 +4401,14 @@ memo:she-looks-so-lovable_v10 a owl:NamedIndividual,
     memo:variantUploader "Phillip Hamilton"^^xsd:string .
 
 memo:shrek-film a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Shrek (Film)" ;
     rdfs:comment "References Lord Farquaad, the villain of the DreamWorks Shrek franchise"@en ;
     memo:isReferencedIn memo:lord-marquaad-e .
 
 memo:shrek-internet-fandom a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Shrek internet fandom" ;
     rdfs:comment "Part of the broader ironic Shrek worship culture on Tumblr and Reddit"@en ;
@@ -4401,21 +4421,21 @@ memo:slate a owl:NamedIndividual,
     memo:isOriginWorkOf memo:is-die-hard-a-christmas-movie .
 
 memo:smudge-the-cat a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Smudge the Cat" ;
     rdfs:comment "The cat in the right panel became independently famous as Smudge Lord"@en ;
     memo:isReferencedIn memo:woman-yelling-at-a-cat .
 
 memo:spider-man-1967-animated-series a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Spider-Man 1967 (Animated Series)" ;
     rdfs:comment "The canonical image features Spider-Man pointing at himself from the 1967 animated series"@en ;
     memo:isReferencedIn memo:me-and-the-boys .
 
 memo:steven-crowder a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Steven Crowder" ;
     rdfs:comment "Features conservative commentator Steven Crowder's campus debate setup"@en ;
@@ -4434,14 +4454,14 @@ memo:stonks_idea a owl:NamedIndividual,
     memo:isConceptualizedAs memo:stonks .
 
 memo:street-interview-viral-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Street interview viral culture" ;
     rdfs:comment "Part of the broader genre of viral street interview moments that generate detached catchphrases"@en ;
     memo:isReferencedIn memo:hawk-tuah-girl .
 
 memo:super-mario-video-game a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Super Mario (Video Game)" ;
     rdfs:comment "Derives from Bowser, the primary antagonist of Nintendo's Super Mario franchise"@en ;
@@ -4710,14 +4730,14 @@ memo:talking-to-brick-wall_v10 a owl:NamedIndividual,
     memo:variantUploader "Phillip Hamilton"^^xsd:string .
 
 memo:taylor-armstrong a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Taylor Armstrong" ;
     rdfs:comment "Reality TV personality whose emotional confrontation scene formed the left panel"@en ;
     memo:isReferencedIn memo:woman-yelling-at-a-cat .
 
 memo:technoviking-anonymous a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Technoviking (anonymous)" ;
     rdfs:comment "The unidentified man sued Fritsch over the video in 2013 and won, briefly removing it from the internet"@en ;
@@ -4976,7 +4996,7 @@ memo:the-backrooms_v10 a owl:NamedIndividual,
     memo:variantUploader "Philipp Kachalin"^^xsd:string .
 
 memo:the-real-housewives-of-beverly-hills a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "The Real Housewives of Beverly Hills" ;
     rdfs:comment "Left panel features Taylor Armstrong and Kyle Richards from RHOBH Season 2"@en ;
@@ -4989,7 +5009,7 @@ memo:the_ben_shapiro_show a owl:NamedIndividual,
     memo:isOriginWorkOf memo:ben-shapiro-joker-laugh .
 
 memo:therian-community a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Therian community" ;
     rdfs:comment "References the therian subculture of individuals who identify psychologically or spiritually as non-human animals"@en ;
@@ -5122,56 +5142,56 @@ memo:this-is-so-sad-alexa-play-despacito_v10 a owl:NamedIndividual,
     memo:variantUploader "Jokes Joestar 👌ꙮ"^^xsd:string .
 
 memo:tiktok-audio-participatory-trend a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok audio participatory trend" ;
     rdfs:comment "Spread as a TikTok audio trend in 2025 with creators replacing saxophone with their own new purchases"@en ;
     memo:isReferencedIn memo:i-got-a-brand-new-saxophone .
 
 memo:tiktok-body-image-trends a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok body image trends" ;
     rdfs:comment "Part of TikTok's genre of self-presentation trends around physical self-description as aesthetic identity"@en ;
     memo:isReferencedIn memo:tiny-tiktok-im-so-small-and-petite .
 
 memo:tiktok-emotional-detachment-trend a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok emotional detachment trend" ;
     rdfs:comment "Part of TikTok's broader genre of performative emotional detachment as self-improvement narrative"@en ;
     memo:isReferencedIn memo:i-became-very-nonchalant .
 
 memo:tiktok-identity-subcultures a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok identity subcultures" ;
     rdfs:comment "Therian identity gained mainstream visibility through TikTok in 2022-2024"@en ;
     memo:isReferencedIn memo:i-need-a-therian-girlfriend .
 
 memo:tiktok-lip-dub-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok lip-dub culture" ;
     rdfs:comment "Became a TikTok lip-dub trend with creators mouthing the audio while doing unrelated activities"@en ;
     memo:isReferencedIn memo:wash-the-fucking-dishes .
 
 memo:tiktok-participatory-trends a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok participatory trends" ;
     rdfs:comment "Spread through TikTok as a participatory sound meme applied to absurd or trivial group behaviors"@en ;
     memo:isReferencedIn memo:we-not-making-it-out-the-hood .
 
 memo:tiktok-sound-meme-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok sound meme culture" ;
     rdfs:comment "Spread as a TikTok audio meme applied to moments of sudden deadline awareness"@en ;
     memo:isReferencedIn memo:do-you-know-you-have-30-minutes .
 
 memo:tiktok-viral-catchphrases a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "TikTok viral catchphrases" ;
     rdfs:comment "Spread primarily through TikTok as an audio meme and catchphrase"@en ;
@@ -5184,63 +5204,63 @@ memo:tiny-tiktok-im-so-small-and-petite_idea a owl:NamedIndividual,
     memo:isConceptualizedAs memo:tiny-tiktok-im-so-small-and-petite .
 
 memo:tumblr-irony-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Tumblr irony culture" ;
     rdfs:comment "Originated on Tumblr as a format for ironic emotional deflection"@en ;
     memo:isReferencedIn memo:this-is-so-sad-alexa-play-despacito .
 
 memo:twitter-gaming-fan-communities a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Twitter gaming fan communities" ;
     rdfs:comment "Spread through Fire Emblem fan communities on Twitter as a format for ironic advice"@en ;
     memo:isReferencedIn memo:setethsays .
 
 memo:twitter-relationship-meme-format a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Twitter relationship meme format" ;
     rdfs:comment "Part of Twitter/X's genre of self-deprecating relationship confession exploitables in 2025"@en ;
     memo:isReferencedIn memo:im-this-clingy .
 
 memo:twitter-slang-2017 a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Twitter slang 2017" ;
     rdfs:comment "Emerged from Twitter slang culture as a response format to humble-brag statements"@en ;
     memo:isReferencedIn memo:weird-flex-but-ok .
 
 memo:twitter-two-panel-exploitable-format a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Twitter two-panel exploitable format" ;
     rdfs:comment "Part of the genre of two-panel hero/villain exploitables popular on Twitter from 2017 onward"@en ;
     memo:isReferencedIn memo:always-go-for-this-only-villains-do-that .
 
 memo:urban-community-identity a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Urban community identity" ;
     rdfs:comment "Draws on the concept of hood loyalty and the tension between community belonging and individual mobility"@en ;
     memo:isReferencedIn memo:we-not-making-it-out-the-hood .
 
 memo:urban-pest-anxiety a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Urban pest anxiety" ;
     rdfs:comment "Taps into widespread urban anxiety about rodent encounters in domestic and public spaces"@en ;
     memo:isReferencedIn memo:oh-shit-a-rat .
 
 memo:uwu-kawaii-internet-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "Uwu/kawaii internet culture" ;
     rdfs:comment "Draws on the uwu/kawaii aesthetic tradition of performing cuteness and diminutiveness"@en ;
     memo:isReferencedIn memo:tiny-tiktok-im-so-small-and-petite .
 
 memo:waiting-film a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:MediaProperty ;
     rdfs:label "Waiting... (Film)" ;
     rdfs:comment "Originated from the 2005 film Waiting... set in a restaurant kitchen"@en ;
@@ -5415,14 +5435,14 @@ memo:weird-flex-but-ok_v10 a owl:NamedIndividual,
     memo:variantUploader "Matt Schimkowitz"^^xsd:string .
 
 memo:white-privilege-discourse a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "White privilege discourse" ;
     rdfs:comment "The archetype emerged from discussions of entitled behavior as a racially coded social phenomenon"@en ;
     memo:isReferencedIn memo:karen .
 
 memo:wholesome-meme-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Wholesome meme culture" ;
     rdfs:comment "Part of the wholesome/uwu meme tradition emphasizing affective response to endearing content"@en ;
@@ -5555,7 +5575,7 @@ memo:whyididntreport_v10 a owl:NamedIndividual,
     memo:variantUploader "Matt Schimkowitz"^^xsd:string .
 
 memo:willem-dafoe a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:PublicFigure ;
     rdfs:label "Willem Dafoe" ;
     rdfs:comment "Features actor Willem Dafoe as the subject of absurdist fictional character elaboration"@en ;
@@ -5694,14 +5714,14 @@ memo:woman-yelling-at-a-cat_v10 a owl:NamedIndividual,
     memo:variantUploader "Sum Lu Zer"^^xsd:string .
 
 memo:youtube-absurdist-lore-videos a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "YouTube absurdist lore videos" ;
     rdfs:comment "Part of the genre of YouTube videos building elaborate fictional lore around real celebrities"@en ;
     memo:isReferencedIn memo:willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music .
 
 memo:youtube-creator-accountability a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:SocialPhenomenon ;
     rdfs:label "YouTube creator accountability" ;
     rdfs:comment "Became a defining moment in discourse about content creator ethics and platform responsibility"@en ;
@@ -5714,7 +5734,7 @@ memo:zone-sama a owl:NamedIndividual,
     memo:isOriginWorkOf memo:ankha-zone .
 
 memo:zone-sama-flash-animations a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Zone-sama flash animations" ;
     rdfs:comment "Created by adult animator Zone-sama, known for rule 34 content of video game characters"@en ;
@@ -5773,7 +5793,7 @@ memo:SoundEffect a owl:NamedIndividual,
         memo:we-not-making-it-out-the-hood .
 
 memo:reddit-meme-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Reddit meme culture" ;
     rdfs:comment "Popularized on Reddit through r/me_irl and related subreddits"@en,
@@ -5782,7 +5802,7 @@ memo:reddit-meme-culture a owl:NamedIndividual,
         memo:me-and-the-boys .
 
 memo:twitter-fan-art-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Twitter fan art culture" ;
     rdfs:comment "Created as dystopian fan art reimagining the Jollibee mascot as a mechanized robot"@en,
@@ -5821,7 +5841,8 @@ memo:ImageMacro a owl:NamedIndividual,
 
 memo:Parody a owl:NamedIndividual,
         memo:MemeFormat,
-        memo:NarrativeFormat ;
+        memo:NarrativeFormat,
+        memo:TransformationExtent ;
     rdfs:label "Parody" ;
     memo:isFormatOf memo:i-became-very-nonchalant,
         memo:im-already-tracer,
@@ -5886,7 +5907,7 @@ memo:VideoFormat a owl:Class ;
     rdfs:subClassOf memo:MemeFormat .
 
 memo:_4chan-imageboard-culture a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "4chan imageboard culture" ;
     rdfs:comment "Originated on 4chan as a character template for generational humor"@en,
@@ -6618,7 +6639,7 @@ memo:surprised-pikachu_v07 a owl:NamedIndividual,
     memo:variantUploader "Adam Downer"^^xsd:string .
 
 memo:wojak-meme-family a owl:NamedIndividual,
-        memo:CulturalReference,
+        wd:Q96622155,
         memo:WebCulture ;
     rdfs:label "Wojak meme family" ;
     rdfs:comment "Features Wojak and Chad variants in the canonical two-character format"@en,
@@ -6693,7 +6714,7 @@ memo:TextOnly a owl:NamedIndividual,
 
 memo:TransformationExtent a owl:Class ;
     rdfs:label "TransformationExtent" ;
-    rdfs:comment "The degree to which a VariantInstance diverges from its source template (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation."@en .
+    rdfs:comment "The degree to which a VariantInstance Expression (lrmoo:F2) diverges from the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison measuring how far the variant has departed from the canonical form (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation."@en .
 
 memo:stonks_v02 a owl:NamedIndividual,
         memo:VariantInstance ;
@@ -6811,7 +6832,7 @@ memo:SubjectMatter a owl:Class ;
 
 memo:TransformationDimension a owl:Class ;
     rdfs:label "TransformationDimension" ;
-    rdfs:comment "The primary dimension along which a VariantInstance transforms the source template (e.g. textual, visual, contextual). Enables typological analysis of meme variation."@en .
+    rdfs:comment "The primary dimension along which a VariantInstance Expression (lrmoo:F2) transforms the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison identifying the axis of departure (e.g. textual, visual, contextual). Enables typological analysis of meme variation."@en .
 
 memo:Character a owl:NamedIndividual,
         memo:MemeFormat,
@@ -6837,7 +6858,7 @@ memo:i-got-a-brand-new-saxophone a owl:NamedIndividual,
     dcterms:modified "2026-04-27T17:52:25.485015Z"^^xsd:string ;
     wdp:P123 wd:Q48938223 ;
     wdp:P2283 memo:Song ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     memo:conceptualizes memo:i-got-a-brand-new-saxophone_idea ;
     memo:hasAnimationStatus memo:Static ;
@@ -6880,7 +6901,7 @@ memo:tiny-tiktok-im-so-small-and-petite a owl:NamedIndividual,
     wdp:P123 wd:Q48938223 ;
     wdp:P2283 memo:ParticipatoryMedia,
         memo:Visual_Effect ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     memo:conceptualizes memo:tiny-tiktok-im-so-small-and-petite_idea ;
     memo:hasAnimationStatus memo:Static ;
     memo:hasId 1917 ;
@@ -6969,7 +6990,7 @@ memo:ben-shapiro-joker-laugh a owl:NamedIndividual,
     dcterms:modified "2026-04-26T18:42:08.520284Z"^^xsd:string ;
     wdp:P2283 memo:Reaction,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     memo:conceptualizes memo:ben-shapiro-joker-laugh_idea ;
     memo:hasAnimationStatus memo:Static ;
     memo:hasId 249 ;
@@ -7007,7 +7028,7 @@ memo:do-you-know-you-have-30-minutes a owl:NamedIndividual,
     wdp:P123 wd:Q48938223 ;
     wdp:P2283 memo:Catchphrase,
         memo:SoundEffect ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     memo:conceptualizes memo:do-you-know-you-have-30-minutes_idea ;
     memo:hasAnimationStatus memo:Static ;
@@ -7049,7 +7070,7 @@ memo:sears-air-conditioning-commercial a owl:NamedIndividual,
     dcterms:modified "2026-04-27T20:13:03.247636Z"^^xsd:string ;
     wdp:P2283 memo:Advertisement,
         memo:ViralVideo ;
-    wdp:P2408 memo:Pre2010 ;
+    wdp:P571 memo:Pre2010 ;
     memo:conceptualizes memo:sears-air-conditioning-commercial_idea ;
     memo:hasAnimationStatus memo:Static ;
     memo:hasId 2019 ;
@@ -7169,7 +7190,7 @@ memo:kylie-jenner-rise-and-shine a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:37:02.378323Z"^^xsd:string ;
     wdp:P123 wd:Q866 ;
     wdp:P2283 memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:kylie-jenner-rise-and-shine_v01,
         memo:kylie-jenner-rise-and-shine_v02 ;
     memo:conceptualizes memo:kylie-jenner-rise-and-shine_idea ;
@@ -7206,7 +7227,7 @@ memo:we-not-making-it-out-the-hood a owl:NamedIndividual,
     wdp:P2283 memo:Catchphrase,
         memo:ParticipatoryMedia,
         memo:SoundEffect ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:we-not-making-it-out-the-hood_v01 ;
     memo:conceptualizes memo:we-not-making-it-out-the-hood_idea ;
     memo:hasAnimationStatus memo:Static ;
@@ -7246,7 +7267,7 @@ memo:willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music a o
     wdp:P123 wd:Q866 ;
     wdp:P2283 memo:Catchphrase,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P495 wd:Q30 ;
     memo:conceptualizes memo:willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music_idea ;
     memo:hasAnimationStatus memo:Static ;
@@ -7305,7 +7326,7 @@ memo:i-became-very-nonchalant a owl:NamedIndividual,
         memo:Parody,
         memo:ParticipatoryMedia,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     memo:conceptualizes memo:i-became-very-nonchalant_idea ;
     memo:hasAnimationStatus memo:Static ;
     memo:hasId 265 ;
@@ -7343,7 +7364,7 @@ memo:i-need-a-therian-girlfriend a owl:NamedIndividual,
     wdp:P123 wd:Q48938223 ;
     wdp:P2283 memo:Catchphrase,
         memo:Copypasta ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:i-need-a-therian-girlfriend_v01 ;
     memo:conceptualizes memo:i-need-a-therian-girlfriend_idea ;
@@ -7424,7 +7445,7 @@ memo:wash-the-fucking-dishes a owl:NamedIndividual,
         memo:Lip_Dub,
         memo:PopCultureReference,
         memo:Remix ;
-    wdp:P2408 memo:Pre2010 ;
+    wdp:P571 memo:Pre2010 ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:wash-the-fucking-dishes_v01 ;
     memo:conceptualizes memo:wash-the-fucking-dishes_idea ;
@@ -7492,7 +7513,7 @@ memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-27T09:12:05.164794Z"^^xsd:string ;
     wdp:P2283 memo:Copypasta ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy_v01,
         memo:crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy_v02,
@@ -7537,7 +7558,7 @@ memo:she-looks-so-lovable a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-27T18:14:31.266850Z"^^xsd:string ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:she-looks-so-lovable_v01,
         memo:she-looks-so-lovable_v02,
         memo:she-looks-so-lovable_v03,
@@ -7581,7 +7602,7 @@ memo:t-pose a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-28T09:10:20.749644Z"^^xsd:string ;
     wdp:P2283 memo:Unknown ;
-    wdp:P2408 memo:Pre2010 ;
+    wdp:P571 memo:Pre2010 ;
     wdp:P527 memo:t-pose_v01,
         memo:t-pose_v02,
         memo:t-pose_v03,
@@ -7625,7 +7646,7 @@ memo:weird-flex-but-ok a owl:NamedIndividual,
     dcterms:modified "2026-04-28T08:19:23.402342Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Character ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:weird-flex-but-ok_v01,
         memo:weird-flex-but-ok_v02,
         memo:weird-flex-but-ok_v03,
@@ -7691,7 +7712,7 @@ memo:_48293 a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-26T17:16:30.727739Z"^^xsd:string ;
     wdp:P2283 memo:Unknown ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:_48293_v01,
         memo:_48293_v02,
         memo:_48293_v03,
@@ -7736,7 +7757,7 @@ memo:always-go-for-this-only-villains-do-that a owl:NamedIndividual,
     dcterms:modified "2026-04-28T08:59:05.706123Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:always-go-for-this-only-villains-do-that_v01,
         memo:always-go-for-this-only-villains-do-that_v02,
         memo:always-go-for-this-only-villains-do-that_v03,
@@ -7781,7 +7802,7 @@ memo:brazzers a owl:NamedIndividual,
     dcterms:modified "2026-04-26T17:14:20.123670Z"^^xsd:string ;
     wdp:P123 wd:Q63891999 ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:brazzers_v01,
         memo:brazzers_v02,
         memo:brazzers_v03,
@@ -7824,7 +7845,7 @@ memo:daeodon-at-the-door a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:26:24.037504Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Photoshop ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:daeodon-at-the-door_v01,
         memo:daeodon-at-the-door_v02,
         memo:daeodon-at-the-door_v03,
@@ -7868,7 +7889,7 @@ memo:gets-criticized-once-fucking-dies a owl:NamedIndividual,
     dcterms:modified "2026-04-27T09:20:20.825112Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Catchphrase ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P527 memo:gets-criticized-once-fucking-dies_v01,
         memo:gets-criticized-once-fucking-dies_v02,
         memo:gets-criticized-once-fucking-dies_v03,
@@ -7907,7 +7928,7 @@ memo:karen a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-28T07:55:43.300179Z"^^xsd:string ;
     wdp:P2283 memo:Slang ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:karen_v01,
         memo:karen_v02,
         memo:karen_v03,
@@ -7955,7 +7976,7 @@ memo:oh-shit-a-rat a owl:NamedIndividual,
     wdp:P123 wd:Q209330 ;
     wdp:P2283 memo:Exploitable,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:oh-shit-a-rat_v01,
         memo:oh-shit-a-rat_v02,
         memo:oh-shit-a-rat_v03,
@@ -8000,7 +8021,7 @@ memo:surprised-pikachu a owl:NamedIndividual,
     dcterms:modified "2026-04-27T20:43:03.404330Z"^^xsd:string ;
     wdp:P123 wd:Q384060 ;
     wdp:P2283 memo:Reaction ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:surprised-pikachu_v01,
         memo:surprised-pikachu_v02,
         memo:surprised-pikachu_v03,
@@ -8044,7 +8065,7 @@ memo:ankha-zone a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-28T07:50:58.969419Z"^^xsd:string ;
     wdp:P2283 memo:ViralVideo ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P527 memo:ankha-zone_v01,
         memo:ankha-zone_v02,
         memo:ankha-zone_v03,
@@ -8086,7 +8107,7 @@ memo:im-this-clingy a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:26:09.749297Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:im-this-clingy_v01,
         memo:im-this-clingy_v02,
@@ -8135,7 +8156,7 @@ memo:is-die-hard-a-christmas-movie a owl:NamedIndividual,
     dcterms:format memo:JPEG ;
     dcterms:modified "2026-04-28T09:56:23.318160Z"^^xsd:string ;
     wdp:P2283 memo:ViralDebate ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:is-die-hard-a-christmas-movie_v01,
         memo:is-die-hard-a-christmas-movie_v02,
         memo:is-die-hard-a-christmas-movie_v03,
@@ -8183,7 +8204,7 @@ memo:logan-pauls-suicide-forest-video a owl:NamedIndividual,
     dcterms:modified "2026-04-28T07:24:43.651469Z"^^xsd:string ;
     wdp:P123 wd:Q866 ;
     wdp:P2283 memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:logan-pauls-suicide-forest-video_v01,
         memo:logan-pauls-suicide-forest-video_v02,
         memo:logan-pauls-suicide-forest-video_v03,
@@ -8239,7 +8260,7 @@ memo:me-and-the-boys a owl:NamedIndividual,
     wdp:P123 wd:Q1136 ;
     wdp:P2283 memo:Catchphrase,
         memo:Snowclone ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:me-and-the-boys_v01,
         memo:me-and-the-boys_v02,
         memo:me-and-the-boys_v03,
@@ -8295,7 +8316,7 @@ memo:me-gusta a owl:NamedIndividual,
     wdp:P2283 memo:Character,
         memo:Exploitable,
         memo:ImageMacro ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:me-gusta_v01,
         memo:me-gusta_v02,
         memo:me-gusta_v03,
@@ -8340,7 +8361,7 @@ memo:money-printer-go-brrr a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:24:53.325338Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:ImageMacro ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:money-printer-go-brrr_v01,
         memo:money-printer-go-brrr_v02,
         memo:money-printer-go-brrr_v03,
@@ -8390,7 +8411,7 @@ memo:npc-wojak a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:10:36.949578Z"^^xsd:string ;
     wdp:P123 wd:Q238330 ;
     wdp:P2283 memo:Character ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:npc-wojak_v01,
         memo:npc-wojak_v02,
         memo:npc-wojak_v03,
@@ -8441,7 +8462,7 @@ memo:setethsays a owl:NamedIndividual,
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Parody,
         memo:PopCultureReference ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:setethsays_v01,
         memo:setethsays_v02,
         memo:setethsays_v03,
@@ -8486,7 +8507,7 @@ memo:technoviking a owl:NamedIndividual,
     dcterms:modified "2026-04-26T17:14:59.309815Z"^^xsd:string ;
     wdp:P123 wd:Q866 ;
     wdp:P2283 memo:ViralVideo ;
-    wdp:P2408 memo:Pre2010 ;
+    wdp:P571 memo:Pre2010 ;
     wdp:P527 memo:technoviking_v01,
         memo:technoviking_v02,
         memo:technoviking_v03,
@@ -8532,7 +8553,7 @@ memo:the-backrooms a owl:NamedIndividual,
     dcterms:modified "2026-04-27T20:12:58.115419Z"^^xsd:string ;
     wdp:P123 wd:Q238330 ;
     wdp:P2283 memo:Creepypasta ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:the-backrooms_v01,
         memo:the-backrooms_v02,
         memo:the-backrooms_v03,
@@ -8580,7 +8601,7 @@ memo:whyididntreport a owl:NamedIndividual,
     dcterms:modified "2026-04-27T16:32:26.599560Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Hashtag ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:whyididntreport_v01,
         memo:whyididntreport_v02,
         memo:whyididntreport_v03,
@@ -8620,7 +8641,7 @@ memo:woman-yelling-at-a-cat a owl:NamedIndividual,
     dcterms:modified "2026-04-27T09:17:18.015858Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:woman-yelling-at-a-cat_v01,
         memo:woman-yelling-at-a-cat_v02,
         memo:woman-yelling-at-a-cat_v03,
@@ -8751,7 +8772,7 @@ memo:_30-year-old-boomer a owl:NamedIndividual,
     wdp:P123 wd:Q238330 ;
     wdp:P2283 memo:Character,
         memo:Snowclone ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:_30-year-old-boomer_v01,
         memo:_30-year-old-boomer_v02,
         memo:_30-year-old-boomer_v03,
@@ -8803,7 +8824,7 @@ memo:burger-king-foot-lettuce a owl:NamedIndividual,
     wdp:P123 wd:Q238330 ;
     wdp:P2283 memo:Copypasta,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:burger-king-foot-lettuce_v01,
         memo:burger-king-foot-lettuce_v02,
         memo:burger-king-foot-lettuce_v03,
@@ -8852,7 +8873,7 @@ memo:jollibot a owl:NamedIndividual,
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Character,
         memo:FanArt ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P527 memo:jollibot_v01,
         memo:jollibot_v02,
         memo:jollibot_v03,
@@ -8896,7 +8917,7 @@ memo:lord-marquaad-e a owl:NamedIndividual,
     wdp:P123 wd:Q384060 ;
     wdp:P2283 memo:Character,
         memo:Photoshop ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:lord-marquaad-e_v01,
         memo:lord-marquaad-e_v02,
         memo:lord-marquaad-e_v03,
@@ -8946,7 +8967,7 @@ memo:saddam-husseins-hiding-place a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:30:26.367063Z"^^xsd:string ;
     wdp:P2283 memo:Exploitable,
         memo:Photoshop ;
-    wdp:P2408 memo:Pre2010 ;
+    wdp:P571 memo:Pre2010 ;
     wdp:P527 memo:saddam-husseins-hiding-place_v01,
         memo:saddam-husseins-hiding-place_v02,
         memo:saddam-husseins-hiding-place_v03,
@@ -8999,7 +9020,7 @@ memo:steven-crowders-change-my-mind-campus-sign a owl:NamedIndividual,
     dcterms:modified "2026-04-28T09:29:01.177340Z"^^xsd:string ;
     wdp:P123 wd:Q918 ;
     wdp:P2283 memo:Exploitable ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:steven-crowders-change-my-mind-campus-sign_v01,
         memo:steven-crowders-change-my-mind-campus-sign_v02,
@@ -9048,7 +9069,7 @@ memo:stonks a owl:NamedIndividual,
     wdp:P2283 memo:Character,
         memo:Reaction,
         memo:Slang ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:stonks_v01,
         memo:stonks_v02,
         memo:stonks_v03,
@@ -9098,7 +9119,7 @@ memo:talking-to-brick-wall a owl:NamedIndividual,
     wdp:P2283 memo:Emoticon,
         memo:Exploitable,
         memo:ImageMacro ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P527 memo:talking-to-brick-wall_v01,
         memo:talking-to-brick-wall_v02,
         memo:talking-to-brick-wall_v03,
@@ -9146,7 +9167,7 @@ memo:this-is-so-sad-alexa-play-despacito a owl:NamedIndividual,
     wdp:P123 wd:Q384060 ;
     wdp:P2283 memo:Snowclone,
         memo:Song ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:this-is-so-sad-alexa-play-despacito_v01,
         memo:this-is-so-sad-alexa-play-despacito_v02,
         memo:this-is-so-sad-alexa-play-despacito_v03,
@@ -9191,7 +9212,7 @@ memo:bowsette a owl:NamedIndividual,
     wdp:P2283 memo:Character,
         memo:FanArt,
         memo:Fan_Labor ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:bowsette_v01,
         memo:bowsette_v02,
         memo:bowsette_v03,
@@ -9249,7 +9270,7 @@ memo:im-already-tracer a owl:NamedIndividual,
     wdp:P2283 memo:Parody,
         memo:Song,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P527 memo:im-already-tracer_v01,
         memo:im-already-tracer_v02,
         memo:im-already-tracer_v03,
@@ -9297,7 +9318,7 @@ memo:let-him-cook-let-that-boy-cook a owl:NamedIndividual,
     wdp:P2283 memo:Catchphrase,
         memo:PopCultureReference,
         memo:Slang ;
-    wdp:P2408 memo:Period2010to2015 ;
+    wdp:P571 memo:Period2010to2015 ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:let-him-cook-let-that-boy-cook_v01,
         memo:let-him-cook-let-that-boy-cook_v02,
@@ -9352,7 +9373,7 @@ memo:big-chungus a owl:NamedIndividual,
         memo:Character,
         memo:Exploitable,
         memo:PopCultureReference ;
-    wdp:P2408 memo:Period2016to2020 ;
+    wdp:P571 memo:Period2016to2020 ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:big-chungus_v01,
         memo:big-chungus_v02,
@@ -9410,7 +9431,7 @@ memo:hawk-tuah-girl a owl:NamedIndividual,
         memo:Character,
         memo:Exploitable,
         memo:ViralVideo ;
-    wdp:P2408 memo:Period2021toPresent ;
+    wdp:P571 memo:Period2021toPresent ;
     wdp:P495 wd:Q30 ;
     wdp:P527 memo:hawk-tuah-girl_v01,
         memo:hawk-tuah-girl_v02,
@@ -9591,19 +9612,18 @@ memo:Static a owl:NamedIndividual,
 
 memo:MemeIdea a owl:Class ;
     rdfs:label "MemeIdea" ;
-    rdfs:comment "The abstract creative idea underlying a meme template; the Work level of the FRBR hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme, independent of any specific image or format."@en ;
-    rdfs:subClassOf frbrer:C1002 ;
-    memo:frbrLevel "Work" .
+    rdfs:comment "The abstract cultural concept that a meme Work crystallizes; a conceptual entity above the Work level, an extension beyond the FRBR/LRM hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme as a cultural phenomenon, independent of any specific Work or Expression."@en ;
+    memo:frbrLevel "ConceptualEntity" .
 
 memo:MemeConcept a owl:Class ;
     rdfs:label "MemeConcept" ;
-    rdfs:comment "A meme template or canonical format; the Expression level of the FRBR hierarchy. Represents the stable, recognisable form of a meme as documented on Know Your Meme."@en ;
-    rdfs:subClassOf frbrer:C1003 ;
-    memo:frbrLevel "Expression" .
+    rdfs:comment "The named meme template as the identity-bearing Work (lrmoo:F1): the abstract creation realized by its canonical image and all its variants. Pre-iconographical properties asserted on MemeConcept individuals describe the canonical representative image, the originating Expression of the Work, recorded directly on the Work individual since this Expression is unique per Work."@en ;
+    rdfs:subClassOf lrmoo:F1 ;
+    memo:frbrLevel "Work" .
 
 memo:VariantInstance a owl:Class ;
     rdfs:label "VariantInstance" ;
-    rdfs:comment "A specific image derived from a meme template; the Manifestation level of the FRBR hierarchy. Represents a single scraped or documented instantiation of a MemeConcept."@en ;
-    rdfs:subClassOf frbrer:C1004 ;
-    memo:frbrLevel "Manifestation" .
+    rdfs:comment "A distinct creative realization (specific image–text combination) of a MemeConcept Work; an Expression (lrmoo:F2) sibling to the Work's originating canonical Expression."@en ;
+    rdfs:subClassOf lrmoo:F2 ;
+    memo:frbrLevel "Expression" .
 
