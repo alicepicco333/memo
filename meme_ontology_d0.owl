@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rdf:RDF
-   xmlns:frbrer="http://iflastandards.info/ns/fr/frbr/frbrer/"
+   xmlns:lrmoo="http://iflastandards.info/ns/lrm/lrmoo/"
    xmlns:wd="http://www.wikidata.org/entity/"
    xmlns:prov="http://www.w3.org/ns/prov#"
    xmlns:dc="http://purl.org/dc/elements/1.1/"
@@ -49,7 +49,7 @@
     <wdp:P2283 rdf:resource="https://purl.org/memo#Slang"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3607</memo:hasId>
@@ -96,7 +96,7 @@
   <rdf:Description rdf:about="https://purl.org/memo#copypasta-romantic-longing-format">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Copypasta romantic longing format</rdfs:label>
     <rdfs:comment xml:lang="en">Follows the template of 'I need a girlfriend who...' copypastas expressing niche romantic desires</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-need-a-therian-girlfriend"/>
@@ -192,7 +192,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#zone-sama"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3311</memo:hasId>
@@ -229,7 +229,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#conservative-media-culture-wars">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Conservative media culture wars</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the broader genre of memes mapping right-wing commentators onto villain archetypes</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ben-shapiro-joker-laugh"/>
@@ -269,7 +269,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Character"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Photoshop"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q384060"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2610</memo:hasId>
@@ -320,7 +320,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#ObjectOnly"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Creepypasta"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q238330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2018</memo:hasId>
@@ -410,7 +410,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#MultipleSubjects"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Pre2010"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Pre2010"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">67</memo:hasId>
@@ -604,7 +604,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#FanArt"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Fan_Labor"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">796</memo:hasId>
@@ -682,7 +682,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#jollibee-fast-food">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Jollibee</rdfs:label>
     <rdfs:comment xml:lang="en">Features the mascot of Jollibee, the dominant fast food chain in the Philippines</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#jollibot"/>
@@ -697,7 +697,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ImageMacro"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1802</memo:hasId>
@@ -838,7 +838,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#PersonPresent"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Hashtag"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">920</memo:hasId>
@@ -978,7 +978,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasImageType rdf:resource="https://purl.org/memo#Photograph"/>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#PersonPresent"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Slang"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3370</memo:hasId>
@@ -1049,7 +1049,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Photoshop"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#bbc"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Pre2010"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Pre2010"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4543</memo:hasId>
@@ -1097,7 +1097,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#glitchy-video-game-aesthetics">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Glitchy video game aesthetics</rdfs:label>
     <rdfs:comment xml:lang="en">Derived from glitch culture in which characters assume the T-pose due to animation errors</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#t-pose"/>
@@ -1118,7 +1118,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#campus-free-speech-debates-2018">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Campus free speech debates 2018</rdfs:label>
     <rdfs:comment xml:lang="en">Emerged during heightened discourse around free speech and political debate on university campuses</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#steven-crowders-change-my-mind-campus-sign"/>
@@ -1126,7 +1126,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-body-image-trends">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok body image trends</rdfs:label>
     <rdfs:comment xml:lang="en">Part of TikTok's genre of self-presentation trends around physical self-description as aesthetic identity</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#tiny-tiktok-im-so-small-and-petite"/>
@@ -1169,7 +1169,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Snowclone"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Song"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q384060"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4104</memo:hasId>
@@ -1213,7 +1213,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#TextOnly"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4162</memo:hasId>
@@ -1285,7 +1285,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#ObjectOnly"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q63891999"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</memo:hasId>
@@ -1345,7 +1345,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ImageMacro"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q238330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">71</memo:hasId>
@@ -1390,7 +1390,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasImageType rdf:resource="https://purl.org/memo#Photograph"/>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Unknown"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Pre2010"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Pre2010"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4297</memo:hasId>
@@ -1452,7 +1452,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ParticipatoryMedia"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#SoundEffect"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2267</memo:hasId>
@@ -1506,7 +1506,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4490</memo:hasId>
@@ -1584,7 +1584,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralDebate"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#slate"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4866</memo:hasId>
@@ -1634,7 +1634,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Copypasta"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">773</memo:hasId>
@@ -1783,7 +1783,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Reaction"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#the_ben_shapiro_show"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">249</memo:hasId>
@@ -1874,7 +1874,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#early-youtube-viral-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Early YouTube viral culture</rdfs:label>
     <rdfs:comment xml:lang="en">One of the earliest YouTube viral videos, circulating from 2006 onward</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#technoviking"/>
@@ -1961,7 +1961,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Catchphrase"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">847</memo:hasId>
@@ -2032,7 +2032,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q209330"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1230</memo:hasId>
@@ -2082,7 +2082,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#bruce-willis">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Bruce Willis</rdfs:label>
     <rdfs:comment xml:lang="en">Bruce Willis's own oscillating statements on the question became part of the meme's cultural life</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#is-die-hard-a-christmas-movie"/>
@@ -2143,7 +2143,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Unknown"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#hot_pursuit_forums"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">101</memo:hasId>
@@ -2221,7 +2221,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#MultipleSubjects"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2985</memo:hasId>
@@ -2294,7 +2294,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ParticipatoryMedia"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">265</memo:hasId>
@@ -2459,7 +2459,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Copypasta"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q238330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2010to2015"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2010to2015"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1625</memo:hasId>
@@ -2623,7 +2623,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#urban-community-identity">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Urban community identity</rdfs:label>
     <rdfs:comment xml:lang="en">Draws on the concept of hood loyalty and the tension between community belonging and individual mobility</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#we-not-making-it-out-the-hood"/>
@@ -2646,7 +2646,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#despacito-song">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Despacito (Song)</rdfs:label>
     <rdfs:comment xml:lang="en">References Luis Fonsi's 2017 hit Despacito, the most-streamed song of 2017</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#this-is-so-sad-alexa-play-despacito"/>
@@ -2697,7 +2697,7 @@ Ankha Zone - ZONE-sama</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#PersonPresent"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Character"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3667</memo:hasId>
@@ -2782,7 +2782,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#CharacterPresent"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ImageMacro"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4476</memo:hasId>
@@ -2855,7 +2855,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#AnimalPresent"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Photoshop"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4493</memo:hasId>
@@ -2894,7 +2894,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#pokemon-anime-series">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Pokemon (Anime Series)</rdfs:label>
     <rdfs:comment xml:lang="en">Screenshot from the Pokemon anime episode The Punchy Pokemon (Season 1)</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#surprised-pikachu"/>
@@ -2950,7 +2950,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Reaction"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Slang"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q355"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4661</memo:hasId>
@@ -3020,7 +3020,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#super-mario-video-game">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Super Mario (Video Game)</rdfs:label>
     <rdfs:comment xml:lang="en">Derives from Bowser, the primary antagonist of Nintendo's Super Mario franchise</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#bowsette"/>
@@ -3117,7 +3117,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Song"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2340</memo:hasId>
@@ -3192,7 +3192,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-identity-subcultures">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok identity subcultures</rdfs:label>
     <rdfs:comment xml:lang="en">Therian identity gained mainstream visibility through TikTok in 2022-2024</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-need-a-therian-girlfriend"/>
@@ -3205,7 +3205,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#MultipleSubjects"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">807</memo:hasId>
@@ -3380,7 +3380,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Character"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Snowclone"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q238330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">976</memo:hasId>
@@ -3427,7 +3427,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#_3d-animation-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>3D animation culture</rdfs:label>
     <rdfs:comment xml:lang="en">References the default rest pose of unrigged 3D character models in game development</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#t-pose"/>
@@ -3510,7 +3510,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Copypasta"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#everything_2"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">744</memo:hasId>
@@ -3693,7 +3693,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <memo:hasImageType rdf:resource="https://purl.org/memo#Cartoon"/>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#TextOnly"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1839</memo:hasId>
@@ -3740,7 +3740,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Advertisement"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#sears"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Pre2010"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Pre2010"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2019</memo:hasId>
@@ -3828,7 +3828,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#mathematical-notation-ambiguity">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Mathematical notation ambiguity</rdfs:label>
     <rdfs:comment xml:lang="en">The meme exploits genuine ambiguity in PEMDAS/BODMAS conventions for implicit multiplication</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#_48293"/>
@@ -3906,7 +3906,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">222</memo:hasId>
@@ -4023,7 +4023,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#brett-kavanaugh-hearings-2018">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Brett Kavanaugh Hearings 2018</rdfs:label>
     <rdfs:comment xml:lang="en">Emerged directly in response to Donald Trump's tweet questioning why Christine Blasey Ford had not reported her alleged assault sooner</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#whyididntreport"/>
@@ -4196,7 +4196,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tumblr-irony-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Tumblr irony culture</rdfs:label>
     <rdfs:comment xml:lang="en">Originated on Tumblr as a format for ironic emotional deflection</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#this-is-so-sad-alexa-play-despacito"/>
@@ -4274,7 +4274,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#Unknown"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Character"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q238330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4301</memo:hasId>
@@ -4342,7 +4342,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#PopCultureReference"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q1136"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2343</memo:hasId>
@@ -4422,7 +4422,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#steven-crowder">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Steven Crowder</rdfs:label>
     <rdfs:comment xml:lang="en">Features conservative commentator Steven Crowder's campus debate setup</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#steven-crowders-change-my-mind-campus-sign"/>
@@ -4484,7 +4484,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#gamer-culture-representation-debates">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Gamer culture representation debates</rdfs:label>
     <rdfs:comment xml:lang="en">Part of ongoing discourse about female character design and representation in games</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#im-already-tracer"/>
@@ -4642,7 +4642,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Remix"/>
     <memo:hasOriginWork rdf:resource="https://purl.org/memo#waiting_film"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Pre2010"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Pre2010"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">209</memo:hasId>
@@ -4686,7 +4686,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Song"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1639</memo:hasId>
@@ -4782,7 +4782,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-emotional-detachment-trend">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok emotional detachment trend</rdfs:label>
     <rdfs:comment xml:lang="en">Part of TikTok's broader genre of performative emotional detachment as self-improvement narrative</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-became-very-nonchalant"/>
@@ -4829,9 +4829,8 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P361 rdf:resource="https://purl.org/memo#talking-to-brick-wall"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#MemeIdea">
-    <rdfs:comment xml:lang="en">The abstract creative idea underlying a meme template; the Work level of the FRBR hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme, independent of any specific image or format.</rdfs:comment>
-    <memo:frbrLevel>Work</memo:frbrLevel>
-    <rdfs:subClassOf rdf:resource="http://iflastandards.info/ns/fr/frbr/frbrer/C1002"/>
+    <rdfs:comment xml:lang="en">The abstract cultural concept that a meme Work crystallizes; a conceptual entity above the Work level, an extension beyond the FRBR/LRM hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme as a cultural phenomenon, independent of any specific Work or Expression.</rdfs:comment>
+    <memo:frbrLevel>ConceptualEntity</memo:frbrLevel>
     <rdfs:label>MemeIdea</rdfs:label>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
   </rdf:Description>
@@ -4851,7 +4850,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#cursed-image-meme-format">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Cursed image meme format</rdfs:label>
     <rdfs:comment xml:lang="en">Belongs to the cursed/liminal image tradition of placing incongruous prehistoric creatures in domestic settings</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#daeodon-at-the-door"/>
@@ -4911,7 +4910,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#everything2-nostalgia-database">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Everything2</rdfs:label>
     <rdfs:comment xml:lang="en">Originated as a nostalgia-format entry on the Everything2 knowledge database</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy"/>
@@ -4950,7 +4949,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#aokigahara-forest-incident-2018">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#HistoricalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Aokigahara Forest Incident 2018</rdfs:label>
     <rdfs:comment xml:lang="en">The specific event: Logan Paul filming a suicide victim's body in Japan's Aokigahara forest</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#logan-pauls-suicide-forest-video"/>
@@ -5030,7 +5029,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P361 rdf:resource="https://purl.org/memo#crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://schema.org/ComicSeries">
-    <rdfs:label>ComicBook</rdfs:label>
+    <rdfs:label>ComicSeries</rdfs:label>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:seeAlso rdf:resource="https://www.wikidata.org/wiki/Q25379"/>
     <rdfs:subClassOf rdf:resource="http://www.wikidata.org/entity/Q386724"/>
@@ -5071,7 +5070,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Character"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#FanArt"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4960</memo:hasId>
@@ -5111,6 +5110,7 @@ https://www.youtube.com/watch?v=Wga5A6R9BJg</memo:captionText>
     <rdf:type rdf:resource="https://purl.org/memo#NarrativeFormat"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MemeFormat"/>
+    <rdf:type rdf:resource="https://purl.org/memo#TransformationExtent"/>
     <rdfs:label>Parody</rdfs:label>
     <memo:isFormatOf rdf:resource="https://purl.org/memo#i-became-very-nonchalant"/>
     <memo:isFormatOf rdf:resource="https://purl.org/memo#im-already-tracer"/>
@@ -5324,7 +5324,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Parody"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#PopCultureReference"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3476</memo:hasId>
@@ -5365,7 +5365,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#christine-blasey-ford">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Christine Blasey Ford</rdfs:label>
     <rdfs:comment xml:lang="en">The hashtag emerged in solidarity with Ford's testimony against Brett Kavanaugh</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#whyididntreport"/>
@@ -5386,7 +5386,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#capture-of-saddam-hussein-2003">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#HistoricalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Capture of Saddam Hussein 2003</rdfs:label>
     <rdfs:comment xml:lang="en">References Operation Red Dawn, December 13 2003, when US forces captured Hussein</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#saddam-husseins-hiding-place"/>
@@ -5429,7 +5429,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ParticipatoryMedia"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Visual_Effect"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1917</memo:hasId>
@@ -5488,7 +5488,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#youtube-absurdist-lore-videos">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>YouTube absurdist lore videos</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the genre of YouTube videos building elaborate fictional lore around real celebrities</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music"/>
@@ -5594,7 +5594,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#looney-tunes">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Looney Tunes</rdfs:label>
     <rdfs:comment xml:lang="en">Derived from Bugs Bunny character in a 1941 Looney Tunes short</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#big-chungus"/>
@@ -5608,7 +5608,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q209330"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">717</memo:hasId>
@@ -5698,17 +5698,18 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#animal-crossing-video-game">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Animal Crossing (Video Game)</rdfs:label>
     <rdfs:comment xml:lang="en">Features Ankha, an Egyptian-themed cat villager from Nintendo's Animal Crossing franchise</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ankha-zone"/>
   </rdf:Description>
-  <rdf:Description rdf:about="http://www.wikidata.org/prop/direct/P2408">
+  <rdf:Description rdf:about="http://www.wikidata.org/prop/direct/P571">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label>hasTimePeriod</rdfs:label>
+    <rdfs:comment xml:lang="en">Wikidata P571 (inception) recontextualized in MEMO as 'hasTimePeriod': the approximate era of a meme's origin, linked to a TimePeriod individual. Wikidata P571 normally expects a point-in-time value; MEMO uses it to reference period individuals (Pre2010, Period2010to2015, etc.). The precise origination year is preserved in dcterms:created on each MemeConcept individual.</rdfs:comment>
     <rdfs:domain rdf:resource="https://purl.org/memo#MemeConcept"/>
     <rdfs:range rdf:resource="http://www.wikidata.org/entity/Q11471"/>
     <owl:inverseOf rdf:resource="https://purl.org/memo#isTimePeriodOf"/>
-    <rdfs:label>hasTimePeriod</rdfs:label>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#hasTransformationDimension">
     <owl:inverseOf rdf:resource="https://purl.org/memo#isTransformationDimensionOf"/>
@@ -5767,7 +5768,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#paleontology-popular-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Paleontology popular culture</rdfs:label>
     <rdfs:comment xml:lang="en">Part of renewed popular interest in prehistoric megafauna driven by social media and paleoart communities</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#daeodon-at-the-door"/>
@@ -5894,7 +5895,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#twitter-gaming-fan-communities">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Twitter gaming fan communities</rdfs:label>
     <rdfs:comment xml:lang="en">Spread through Fire Emblem fan communities on Twitter as a format for ironic advice</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#setethsays"/>
@@ -5916,6 +5917,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <owl:inverseOf rdf:resource="http://www.wikidata.org/prop/direct/P361"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:label>hasVariant</rdfs:label>
+    <rdfs:comment xml:lang="en">Wikidata P527 (has part) recontextualized in MEMO as 'hasVariant': links a MemeConcept Work (lrmoo:F1) to its VariantInstance Expressions (lrmoo:F2). This is a Work-to-Expression relationship in the LRMoo sense: the identity-bearing Work is realised in each specific creative expression.</rdfs:comment>
     <rdfs:domain rdf:resource="https://purl.org/memo#MemeConcept"/>
     <rdfs:range rdf:resource="https://purl.org/memo#VariantInstance"/>
   </rdf:Description>
@@ -5967,7 +5969,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Exploitable"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q918"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4526</memo:hasId>
@@ -6134,7 +6136,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#MultipleSubjects"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#ViralVideo"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q866"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4625</memo:hasId>
@@ -6243,7 +6245,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#twitter-two-panel-exploitable-format">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Twitter two-panel exploitable format</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the genre of two-panel hero/villain exploitables popular on Twitter from 2017 onward</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#always-go-for-this-only-villains-do-that"/>
@@ -6251,7 +6253,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#philippine-internet-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Philippine internet culture</rdfs:label>
     <rdfs:comment xml:lang="en">Reflects the strong presence of Filipino internet culture and Jollibee fandom online</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#jollibot"/>
@@ -6259,7 +6261,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#wholesome-meme-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Wholesome meme culture</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the wholesome/uwu meme tradition emphasizing affective response to endearing content</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#she-looks-so-lovable"/>
@@ -6301,7 +6303,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#consumerism-and-acquisition-joy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Consumerism and acquisition joy</rdfs:label>
     <rdfs:comment xml:lang="en">Taps into the universal experience of excitement about a new purchase as a relatable emotional hook</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-got-a-brand-new-saxophone"/>
@@ -6329,7 +6331,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#SoundEffect"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q48938223"/>
     <wdp:P495 rdf:resource="http://www.wikidata.org/entity/Q30"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2021toPresent"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1152</memo:hasId>
@@ -6420,7 +6422,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#retail-nostalgia-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Retail nostalgia culture</rdfs:label>
     <rdfs:comment xml:lang="en">Part of broader nostalgia for the pre-internet consumer era and its now-defunct retail institutions</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#sears-air-conditioning-commercial"/>
@@ -6461,7 +6463,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#urban-pest-anxiety">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Urban pest anxiety</rdfs:label>
     <rdfs:comment xml:lang="en">Taps into widespread urban anxiety about rodent encounters in domestic and public spaces</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#oh-shit-a-rat"/>
@@ -6498,7 +6500,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#burger-king-corporation">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Burger King</rdfs:label>
     <rdfs:comment xml:lang="en">Directly references the Burger King fast food corporation as the site of the hygiene violation</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#burger-king-foot-lettuce"/>
@@ -6512,7 +6514,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Catchphrase"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Snowclone"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q1136"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#JPEG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1913</memo:hasId>
@@ -6607,7 +6609,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#zone-sama-flash-animations">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Zone-sama flash animations</rdfs:label>
     <rdfs:comment xml:lang="en">Created by adult animator Zone-sama, known for rule 34 content of video game characters</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ankha-zone"/>
@@ -6655,7 +6657,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#saddam-hussein">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Saddam Hussein</rdfs:label>
     <rdfs:comment xml:lang="en">Features the former Iraqi president captured hiding in a spider hole</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#saddam-husseins-hiding-place"/>
@@ -6663,7 +6665,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#retail-investing-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Retail investing culture</rdfs:label>
     <rdfs:comment xml:lang="en">Satirizes amateur retail investor logic and stock market speculation</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#stonks"/>
@@ -6744,7 +6746,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#minecraft-video-game">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Minecraft (Video Game)</rdfs:label>
     <rdfs:comment xml:lang="en">Involves the E skin from Minecraft used in conjunction with Farquaad imagery</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#lord-marquaad-e"/>
@@ -6752,7 +6754,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#creepypasta-narration-format">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Creepypasta narration format</rdfs:label>
     <rdfs:comment xml:lang="en">Later adapted into YouTube narration videos by channels like Suggestive Gaming</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#burger-king-foot-lettuce"/>
@@ -6799,7 +6801,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#anxious-attachment-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Anxious attachment discourse</rdfs:label>
     <rdfs:comment xml:lang="en">Reflects widespread online discourse around attachment styles and anxious attachment in romantic relationships</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#im-this-clingy"/>
@@ -6820,7 +6822,7 @@ Help would be appreciated to find the creator of this meme.</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#logan-paul">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Logan Paul</rdfs:label>
     <rdfs:comment xml:lang="en">Centers on YouTuber Logan Paul's January 2018 video filmed in Aokigahara forest</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#logan-pauls-suicide-forest-video"/>
@@ -6842,7 +6844,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#amazon-alexa">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Amazon Alexa</rdfs:label>
     <rdfs:comment xml:lang="en">References Amazon's voice assistant Alexa as the vehicle for the musical request</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#this-is-so-sad-alexa-play-despacito"/>
@@ -6855,7 +6857,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#spider-man-1967-animated-series">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Spider-Man 1967 (Animated Series)</rdfs:label>
     <rdfs:comment xml:lang="en">The canonical image features Spider-Man pointing at himself from the 1967 animated series</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#me-and-the-boys"/>
@@ -6922,7 +6924,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#the-real-housewives-of-beverly-hills">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>The Real Housewives of Beverly Hills</rdfs:label>
     <rdfs:comment xml:lang="en">Left panel features Taylor Armstrong and Kyle Richards from RHOBH Season 2</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#woman-yelling-at-a-cat"/>
@@ -6969,7 +6971,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#domestic-labor-division">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Domestic labor division</rdfs:label>
     <rdfs:comment xml:lang="en">Resonates with widespread discourse about unequal division of household labor in cohabiting relationships</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#wash-the-fucking-dishes"/>
@@ -6990,7 +6992,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#hailey-welch">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Hailey Welch</rdfs:label>
     <rdfs:comment xml:lang="en">Features Hailey Welch whose viral street interview moment launched the meme in 2024</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#hawk-tuah-girl"/>
@@ -7037,7 +7039,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#_4chan-paranormal-board">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>4chan /x/ paranormal board</rdfs:label>
     <rdfs:comment xml:lang="en">Originated on 4chan's /x/ paranormal board as a creepypasta image post in 2019</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#the-backrooms"/>
@@ -7045,7 +7047,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#political-meme-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Political meme culture</rdfs:label>
     <rdfs:comment xml:lang="en">Became a template for asserting any controversial position as a debate challenge</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#steven-crowders-change-my-mind-campus-sign"/>
@@ -7120,7 +7122,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
     <memo:hasSubjectMatter rdf:resource="https://purl.org/memo#TextOnly"/>
     <wdp:P2283 rdf:resource="https://purl.org/memo#Reaction"/>
     <wdp:P123 rdf:resource="http://www.wikidata.org/entity/Q384060"/>
-    <wdp:P2408 rdf:resource="https://purl.org/memo#Period2016to2020"/>
+    <wdp:P571 rdf:resource="https://purl.org/memo#Period2016to2020"/>
     <dcterms:format rdf:resource="https://purl.org/memo#PNG"/>
     <memo:hasAnimationStatus rdf:resource="https://purl.org/memo#Static"/>
     <memo:hasId rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2099</memo:hasId>
@@ -7161,7 +7163,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#_4chan-pol-board-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>4chan /pol/ board culture</rdfs:label>
     <rdfs:comment xml:lang="en">Originated on 4chan's /pol/ board in 2018 as a political satire template</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#npc-wojak"/>
@@ -7195,7 +7197,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#twitter-relationship-meme-format">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Twitter relationship meme format</rdfs:label>
     <rdfs:comment xml:lang="en">Part of Twitter/X's genre of self-deprecating relationship confession exploitables in 2025</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#im-this-clingy"/>
@@ -7312,7 +7314,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#copypasta-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Copypasta culture</rdfs:label>
     <rdfs:comment xml:lang="en">Circulates as a classic copypasta, one of the earliest self-referential recursive texts</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy"/>
@@ -7361,7 +7363,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#taylor-armstrong">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Taylor Armstrong</rdfs:label>
     <rdfs:comment xml:lang="en">Reality TV personality whose emotional confrontation scene formed the left panel</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#woman-yelling-at-a-cat"/>
@@ -7395,7 +7397,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#pikachu">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Pikachu</rdfs:label>
     <rdfs:comment xml:lang="en">The iconic Pokemon mascot whose expression became the template</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#surprised-pikachu"/>
@@ -7448,7 +7450,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#youtube-creator-accountability">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>YouTube creator accountability</rdfs:label>
     <rdfs:comment xml:lang="en">Became a defining moment in discourse about content creator ethics and platform responsibility</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#logan-pauls-suicide-forest-video"/>
@@ -7495,7 +7497,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#funnyjunk-photoshop-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>FunnyJunk photoshop culture</rdfs:label>
     <rdfs:comment xml:lang="en">Originated on FunnyJunk as a photoshop challenge format</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#brazzers"/>
@@ -7571,9 +7573,9 @@ No, seriously. Who did this, I found this online a while ago and have completely
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#VariantInstance">
     <rdfs:label>VariantInstance</rdfs:label>
-    <rdfs:subClassOf rdf:resource="http://iflastandards.info/ns/fr/frbr/frbrer/C1004"/>
-    <rdfs:comment xml:lang="en">A specific image derived from a meme template; the Manifestation level of the FRBR hierarchy. Represents a single scraped or documented instantiation of a MemeConcept.</rdfs:comment>
-    <memo:frbrLevel>Manifestation</memo:frbrLevel>
+    <rdfs:subClassOf rdf:resource="http://iflastandards.info/ns/lrm/lrmoo/F2"/>
+    <rdfs:comment xml:lang="en">A distinct creative realization (specific image–text combination) of a MemeConcept Work; an Expression (lrmoo:F2) sibling to the Work's originating canonical Expression.</rdfs:comment>
+    <memo:frbrLevel>Expression</memo:frbrLevel>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#she-looks-so-lovable_idea">
@@ -7617,7 +7619,7 @@ No, seriously. Who did this, I found this online a while ago and have completely
   <rdf:Description rdf:about="https://purl.org/memo#millennial-generational-identity">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Millennial generational identity</rdfs:label>
     <rdfs:comment xml:lang="en">Satirizes millennials who adopted boomer nostalgia for an era they did not fully experience</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#_30-year-old-boomer"/>
@@ -7679,7 +7681,7 @@ Credit and praise to the few others where due that also contributed to these wor
   <rdf:Description rdf:about="https://purl.org/memo#retro-commercial-appreciation">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Retro commercial appreciation</rdfs:label>
     <rdfs:comment xml:lang="en">Belongs to the genre of ironic appreciation for low-production-value vintage advertising</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#sears-air-conditioning-commercial"/>
@@ -7841,7 +7843,7 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
   <rdf:Description rdf:about="https://purl.org/memo#wojak-meme-family">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Wojak meme family</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the Wojak/feels guy family of character-based meme templates from 4chan</rdfs:comment>
     <rdfs:comment xml:lang="en">Part of the Wojak character family originating on 4chan</rdfs:comment>
@@ -7927,8 +7929,23 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
     <memo:variantIndex rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</memo:variantIndex>
     <wdp:P361 rdf:resource="https://purl.org/memo#crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy"/>
   </rdf:Description>
-  <rdf:Description rdf:about="http://iflastandards.info/ns/fr/frbr/frbrer/C1002">
-    <rdfs:label xml:lang="en">Work (FRBRer)</rdfs:label>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Work (LRMoo)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Expression (LRMoo)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Manifestation (LRMoo)</rdfs:label>
+    <rdfs:comment xml:lang="en">Manifestation level addressed in MEMO through data properties (imageFilePath, imageFilename) asserted on MemeConcept and VariantInstance individuals.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F5">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Item (LRMoo)</rdfs:label>
+    <rdfs:comment xml:lang="en">Item level addressed in MEMO through data properties (photoURL, variantFilename) asserted on VariantInstance individuals. Note: LRMoo has no F4.</rdfs:comment>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#hasImageType">
     <rdfs:range rdf:resource="https://purl.org/memo#ImageType"/>
@@ -8007,7 +8024,7 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
   <rdf:Description rdf:about="https://purl.org/memo#aave-slang-adoption">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>AAVE slang adoption</rdfs:label>
     <rdfs:comment xml:lang="en">The phrase entered mainstream internet slang from African American Vernacular English</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#let-him-cook-let-that-boy-cook"/>
@@ -8049,7 +8066,7 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
   <rdf:Description rdf:about="https://purl.org/memo#joker-film-2019">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Joker (Film 2019)</rdfs:label>
     <rdfs:comment xml:lang="en">Uses the iconic staircase dance scene from Todd Phillips' 2019 Joker film</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ben-shapiro-joker-laugh"/>
@@ -8082,7 +8099,7 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
   <rdf:Description rdf:about="https://purl.org/memo#keeping-up-with-the-kardashians">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Keeping Up With The Kardashians</rdfs:label>
     <rdfs:comment xml:lang="en">Emerged from the cultural ecosystem of the Kardashian-Jenner media empire</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#kylie-jenner-rise-and-shine"/>
@@ -8190,7 +8207,7 @@ I stole this from here and cropped it a little. The name is from a Conan tweet I
     <memo:isConceptualizedAs rdf:resource="https://purl.org/memo#npc-wojak"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#TransformationExtent">
-    <rdfs:comment xml:lang="en">The degree to which a VariantInstance diverges from its source template (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation.</rdfs:comment>
+    <rdfs:comment xml:lang="en">The degree to which a VariantInstance Expression (lrmoo:F2) diverges from the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison measuring how far the variant has departed from the canonical form (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation.</rdfs:comment>
     <rdfs:label>TransformationExtent</rdfs:label>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
   </rdf:Description>
@@ -8368,7 +8385,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#metoo-movement">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>#MeToo Movement</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the broader #MeToo movement's documentation of systemic barriers to reporting sexual violence</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#whyididntreport"/>
@@ -8402,7 +8419,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#online-cancel-culture-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Online cancel culture discourse</rdfs:label>
     <rdfs:comment xml:lang="en">Satirizes the perceived fragility of public figures or online personas under critical scrutiny</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#gets-criticized-once-fucking-dies"/>
@@ -8410,7 +8427,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#classical-music-meme-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Classical music meme culture</rdfs:label>
     <rdfs:comment xml:lang="en">Engages with the online tradition of applying classical music associations to unexpected subjects</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music"/>
@@ -8496,12 +8513,13 @@ Archive
     <owl:inverseOf rdf:resource="http://www.wikidata.org/prop/direct/P527"/>
     <rdfs:domain rdf:resource="https://purl.org/memo#VariantInstance"/>
     <rdfs:label>isVariantOf</rdfs:label>
+    <rdfs:comment xml:lang="en">Wikidata P361 (part of) recontextualized in MEMO as 'isVariantOf': links a VariantInstance Expression (lrmoo:F2) back to its parent MemeConcept Work (lrmoo:F1). This is an Expression-to-Work relationship in the LRMoo sense: a specific creative realization back-links to the identity-bearing Work.</rdfs:comment>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#twitter-fan-art-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Twitter fan art culture</rdfs:label>
     <rdfs:comment xml:lang="en">Created by artist ayyk92 on Twitter in September 2018 and spread globally within days</rdfs:comment>
     <rdfs:comment xml:lang="en">Created as dystopian fan art reimagining the Jollibee mascot as a mechanized robot</rdfs:comment>
@@ -8604,7 +8622,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-lip-dub-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok lip-dub culture</rdfs:label>
     <rdfs:comment xml:lang="en">Became a TikTok lip-dub trend with creators mouthing the audio while doing unrelated activities</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#wash-the-fucking-dishes"/>
@@ -8634,7 +8652,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#meme-man-character">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Meme Man character</rdfs:label>
     <rdfs:comment xml:lang="en">Features the Meme Man 3D character from surreal meme communities</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#stonks"/>
@@ -8704,7 +8722,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#online-debate-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Online debate culture</rdfs:label>
     <rdfs:comment xml:lang="en">Resonates with the experience of fruitless online argumentation across political and social forums</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#talking-to-brick-wall"/>
@@ -8833,7 +8851,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#moral-framing-in-political-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Moral framing in political discourse</rdfs:label>
     <rdfs:comment xml:lang="en">Used extensively to frame political positions as heroic or villainous through identical action framing</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#always-go-for-this-only-villains-do-that"/>
@@ -8857,6 +8875,7 @@ Archive
     <rdfs:range rdf:resource="http://www.wikidata.org/entity/Q3220391"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:label>hasOriginPlatform</rdfs:label>
+    <rdfs:comment xml:lang="en">Wikidata P123 (publisher) recontextualized in MEMO as 'platform of origin': the social media platform or website where the meme first emerged. The domain is narrowed to memo:MemeConcept individuals.</rdfs:comment>
     <rdfs:domain rdf:resource="https://purl.org/memo#MemeConcept"/>
     <owl:inverseOf rdf:resource="https://purl.org/memo#isOriginPlatformOf"/>
   </rdf:Description>
@@ -8876,7 +8895,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-participatory-trends">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok participatory trends</rdfs:label>
     <rdfs:comment xml:lang="en">Spread through TikTok as a participatory sound meme applied to absurd or trivial group behaviors</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#we-not-making-it-out-the-hood"/>
@@ -8897,6 +8916,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#isConceptualizedAs">
     <rdfs:label>isConceptualizedAs</rdfs:label>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment xml:lang="en">Links a MemeIdea ConceptualEntity to the MemeConcept Work (lrmoo:F1) that crystallizes it. This is the idea-to-Work link: the abstract cultural concept above the Work level is realized as a specific meme Work. Inverse of memo:conceptualizes.</rdfs:comment>
     <owl:inverseOf rdf:resource="https://purl.org/memo#conceptualizes"/>
     <rdfs:domain rdf:resource="https://purl.org/memo#MemeIdea"/>
     <rdfs:range rdf:resource="https://purl.org/memo#MemeConcept"/>
@@ -8931,7 +8951,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#cryptocurrency-and-inflation-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Cryptocurrency and inflation discourse</rdfs:label>
     <rdfs:comment xml:lang="en">Widely adopted in Bitcoin and cryptocurrency communities as anti-fiat monetary argument</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#money-printer-go-brrr"/>
@@ -8964,7 +8984,7 @@ Archive
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#TransformationDimension">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:comment xml:lang="en">The primary dimension along which a VariantInstance transforms the source template (e.g. textual, visual, contextual). Enables typological analysis of meme variation.</rdfs:comment>
+    <rdfs:comment xml:lang="en">The primary dimension along which a VariantInstance Expression (lrmoo:F2) transforms the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison identifying the axis of departure (e.g. textual, visual, contextual). Enables typological analysis of meme variation.</rdfs:comment>
     <rdfs:label>TransformationDimension</rdfs:label>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#let-him-cook-let-that-boy-cook_v08">
@@ -9009,7 +9029,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#nostalgia-and-uncanny-dread">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Nostalgia and uncanny dread</rdfs:label>
     <rdfs:comment xml:lang="en">Taps into collective anxiety about the familiar rendered strange and inescapable</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#the-backrooms"/>
@@ -9017,7 +9037,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#street-interview-viral-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Street interview viral culture</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the broader genre of viral street interview moments that generate detached catchphrases</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#hawk-tuah-girl"/>
@@ -9025,7 +9045,7 @@ Archive
   <rdf:Description rdf:about="https://purl.org/memo#covid-19-stimulus-packages-2020">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>COVID-19 Stimulus Packages 2020</rdfs:label>
     <rdfs:comment xml:lang="en">Emerged in response to US Federal Reserve quantitative easing during the COVID-19 pandemic</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#money-printer-go-brrr"/>
@@ -9179,7 +9199,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#reddit-meme-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Reddit meme culture</rdfs:label>
     <rdfs:comment xml:lang="en">Spread through Reddit gaming communities in 2018</rdfs:comment>
     <rdfs:comment xml:lang="en">Popularized on Reddit through r/me_irl and related subreddits</rdfs:comment>
@@ -9196,7 +9216,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#gen-z-emotional-irony">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Gen Z emotional irony</rdfs:label>
     <rdfs:comment xml:lang="en">Reflects Gen Z's ironic relationship with emotional vulnerability, performing detachment as a coping strategy</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-became-very-nonchalant"/>
@@ -9226,7 +9246,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#academic-deadline-anxiety">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Academic deadline anxiety</rdfs:label>
     <rdfs:comment xml:lang="en">Resonates particularly with student culture and the panic of imminent submission deadlines</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#do-you-know-you-have-30-minutes"/>
@@ -9260,7 +9280,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#iraq-war">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Iraq War</rdfs:label>
     <rdfs:comment xml:lang="en">Situated within the broader context of the 2003 US-led invasion of Iraq</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#saddam-husseins-hiding-place"/>
@@ -9323,7 +9343,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#overwatch-tracer-pose-controversy-2016">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PoliticalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Overwatch Tracer Pose Controversy 2016</rdfs:label>
     <rdfs:comment xml:lang="en">Blizzard removed a victory pose deemed too sexualized, prompting community debate</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#im-already-tracer"/>
@@ -9350,7 +9370,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#ben-shapiro">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Ben Shapiro</rdfs:label>
     <rdfs:comment xml:lang="en">Features conservative political commentator Ben Shapiro's laugh edited into the Joker film</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ben-shapiro-joker-laugh"/>
@@ -9371,7 +9391,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#therian-community">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Therian community</rdfs:label>
     <rdfs:comment xml:lang="en">References the therian subculture of individuals who identify psychologically or spiritually as non-human animals</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-need-a-therian-girlfriend"/>
@@ -9392,7 +9412,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#uwu-kawaii-internet-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Uwu/kawaii internet culture</rdfs:label>
     <rdfs:comment xml:lang="en">Draws on the uwu/kawaii aesthetic tradition of performing cuteness and diminutiveness</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#tiny-tiktok-im-so-small-and-petite"/>
@@ -9423,7 +9443,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#political-polarization-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Political polarization discourse</rdfs:label>
     <rdfs:comment xml:lang="en">Used to dehumanize political opponents as uncritical followers of mainstream narratives</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#npc-wojak"/>
@@ -9431,7 +9451,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#twitter-slang-2017">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Twitter slang 2017</rdfs:label>
     <rdfs:comment xml:lang="en">Emerged from Twitter slang culture as a response format to humble-brag statements</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#weird-flex-but-ok"/>
@@ -9472,7 +9492,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#breaking-bad-television-series">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Breaking Bad (Television Series)</rdfs:label>
     <rdfs:comment xml:lang="en">The cooking metaphor references Walter White's methamphetamine production in Breaking Bad</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#let-him-cook-let-that-boy-cook"/>
@@ -9541,7 +9561,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#smudge-the-cat">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Smudge the Cat</rdfs:label>
     <rdfs:comment xml:lang="en">The cat in the right panel became independently famous as Smudge Lord</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#woman-yelling-at-a-cat"/>
@@ -9556,7 +9576,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#kylie-jenner">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Kylie Jenner</rdfs:label>
     <rdfs:comment xml:lang="en">Features beauty mogul and reality TV personality Kylie Jenner waking her daughter Stormi</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#kylie-jenner-rise-and-shine"/>
@@ -9577,7 +9597,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#instagram-viral-reaction-videos">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Instagram viral reaction videos</rdfs:label>
     <rdfs:comment xml:lang="en">Originated as an Instagram video of a genuine panicked reaction to a rat in an urban environment</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#oh-shit-a-rat"/>
@@ -9625,7 +9645,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#willem-dafoe">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Willem Dafoe</rdfs:label>
     <rdfs:comment xml:lang="en">Features actor Willem Dafoe as the subject of absurdist fictional character elaboration</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#willem-dafoe-hes-gay-but-he-has-a-special-connection-to-classical-music"/>
@@ -9672,7 +9692,7 @@ However, many people today, including stranger 1 in this Omegle chat, seem to ju
   <rdf:Description rdf:about="https://purl.org/memo#shrek-internet-fandom">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Shrek internet fandom</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the broader ironic Shrek worship culture on Tumblr and Reddit</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#lord-marquaad-e"/>
@@ -9696,7 +9716,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#technoviking-anonymous">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#PublicFigure"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Technoviking (anonymous)</rdfs:label>
     <rdfs:comment xml:lang="en">The unidentified man sued Fritsch over the video in 2013 and won, briefly removing it from the internet</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#technoviking"/>
@@ -9704,7 +9724,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#service-industry-labor">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Service industry labor</rdfs:label>
     <rdfs:comment xml:lang="en">Embodies the dynamic of customer entitlement directed at low-wage service workers</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#karen"/>
@@ -9740,7 +9760,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#rule-34-internet-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Rule 34 internet culture</rdfs:label>
     <rdfs:comment xml:lang="en">Exemplifies the rule 34 phenomenon: explicit content exists for every media property</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#ankha-zone"/>
@@ -9754,7 +9774,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#sears-department-stores">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Sears Department Stores</rdfs:label>
     <rdfs:comment xml:lang="en">References the defunct American department store chain Sears, which closed most locations by 2018</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#sears-air-conditioning-commercial"/>
@@ -9762,7 +9782,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#fire-emblem-three-houses-video-game">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Fire Emblem: Three Houses (Video Game)</rdfs:label>
     <rdfs:comment xml:lang="en">Features Seteth, a character from Nintendo's Fire Emblem: Three Houses (2019) known for stern directives</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#setethsays"/>
@@ -9816,7 +9836,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#die-hard-film">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Die Hard (Film)</rdfs:label>
     <rdfs:comment xml:lang="en">Centers on whether the 1988 Bruce Willis action film qualifies as a Christmas movie</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#is-die-hard-a-christmas-movie"/>
@@ -9850,7 +9870,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-audio-participatory-trend">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok audio participatory trend</rdfs:label>
     <rdfs:comment xml:lang="en">Spread as a TikTok audio trend in 2025 with creators replacing saxophone with their own new purchases</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#i-got-a-brand-new-saxophone"/>
@@ -9896,15 +9916,16 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#isTimePeriodOf">
     <rdfs:range rdf:resource="https://purl.org/memo#MemeConcept"/>
-    <owl:inverseOf rdf:resource="http://www.wikidata.org/prop/direct/P2408"/>
+    <owl:inverseOf rdf:resource="http://www.wikidata.org/prop/direct/P571"/>
     <rdfs:label>isTimePeriodOf</rdfs:label>
+    <rdfs:comment xml:lang="en">Inverse of wdp:P571 (hasTimePeriod): links a TimePeriod individual back to the MemeConcept Works that originated in that era.</rdfs:comment>
     <rdfs:domain rdf:resource="http://www.wikidata.org/entity/Q11471"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#waiting-film">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Waiting... (Film)</rdfs:label>
     <rdfs:comment xml:lang="en">Originated from the 2005 film Waiting... set in a restaurant kitchen</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#wash-the-fucking-dishes"/>
@@ -9931,7 +9952,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#overwatch-video-game">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Overwatch (Video Game)</rdfs:label>
     <rdfs:comment xml:lang="en">References Tracer, a character from Blizzard's Overwatch, and debates about her sexualized appearance</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#im-already-tracer"/>
@@ -9940,6 +9961,11 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#TransformationDimension"/>
     <rdfs:label>VisualSubstrate</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://purl.org/memo#LanguageShift">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="https://purl.org/memo#TransformationDimension"/>
+    <rdfs:label>LanguageShift</rdfs:label>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#the-backrooms_v04">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
@@ -9995,7 +10021,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#black-twitter">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Black Twitter</rdfs:label>
     <rdfs:comment xml:lang="en">Popularized through Black Twitter as a vehicle for documenting specific patterns of racial entitlement</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#karen"/>
@@ -10036,7 +10062,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#liminal-space-aesthetic">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Liminal space aesthetic</rdfs:label>
     <rdfs:comment xml:lang="en">Became the defining artifact of the liminal space internet aesthetic genre</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#the-backrooms"/>
@@ -10051,7 +10077,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#early-youtube-meme-era">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Early YouTube meme era</rdfs:label>
     <rdfs:comment xml:lang="en">Originated from early YouTube comment culture and emoticon-based image macros circa 2010</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#talking-to-brick-wall"/>
@@ -10076,10 +10102,10 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#MemeConcept">
-    <rdfs:subClassOf rdf:resource="http://iflastandards.info/ns/fr/frbr/frbrer/C1003"/>
-    <rdfs:comment xml:lang="en">A meme template or canonical format; the Expression level of the FRBR hierarchy. Represents the stable, recognisable form of a meme as documented on Know Your Meme.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://iflastandards.info/ns/lrm/lrmoo/F1"/>
+    <rdfs:comment xml:lang="en">The named meme template as the identity-bearing Work (lrmoo:F1): the abstract creation realized by its canonical image and all its variants. Pre-iconographical properties asserted on MemeConcept individuals describe the canonical representative image, the originating Expression of the Work, recorded directly on the Work individual since this Expression is unique per Work.</rdfs:comment>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <memo:frbrLevel>Expression</memo:frbrLevel>
+    <memo:frbrLevel>Work</memo:frbrLevel>
     <rdfs:label>MemeConcept</rdfs:label>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#Conspiracy_Theory">
@@ -10104,12 +10130,13 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MemeIdea"/>
     <rdfs:label>Daeodon at the Door (idea)</rdfs:label>
+    <memo:conceptDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Daeodon at the Door is a cursed image meme featuring a realistic depiction of Daeodon (Dinohyus), an extinct North American entelodont informally known as the &apos;hell pig,&apos; rendered as though appearing outside a residential door and visible through a security camera or peephole. The image belongs to the genre of paleontology-themed cursed content that superimposes prehistoric megafauna into mundane domestic settings to produce an uncanny, unsettling effect.</memo:conceptDescription>
     <memo:isConceptualizedAs rdf:resource="https://purl.org/memo#daeodon-at-the-door"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#shrek-film">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Shrek (Film)</rdfs:label>
     <rdfs:comment xml:lang="en">References Lord Farquaad, the villain of the DreamWorks Shrek franchise</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#lord-marquaad-e"/>
@@ -10117,7 +10144,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-sound-meme-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok sound meme culture</rdfs:label>
     <rdfs:comment xml:lang="en">Spread as a TikTok audio meme applied to moments of sudden deadline awareness</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#do-you-know-you-have-30-minutes"/>
@@ -10130,7 +10157,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#influencer-culture-commodification">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Influencer culture commodification</rdfs:label>
     <rdfs:comment xml:lang="en">Exemplifies the commodification of domestic moments by celebrity influencer culture</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#kylie-jenner-rise-and-shine"/>
@@ -10143,7 +10170,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#white-privilege-discourse">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>White privilege discourse</rdfs:label>
     <rdfs:comment xml:lang="en">The archetype emerged from discussions of entitled behavior as a racially coded social phenomenon</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#karen"/>
@@ -10157,7 +10184,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#_4chan-imageboard-culture">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>4chan imageboard culture</rdfs:label>
     <rdfs:comment xml:lang="en">Originated on 4chan; embodies imageboard humor conventions around transgressive enjoyment</rdfs:comment>
     <rdfs:comment xml:lang="en">Originated on 4chan as a character template for generational humor</rdfs:comment>
@@ -10180,7 +10207,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#fuckparade-berlin-2000">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#HistoricalEvent"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Fuckparade Berlin 2000</rdfs:label>
     <rdfs:comment xml:lang="en">Filmed at the Fuckparade techno street festival in Berlin in 2000 by artist Matthias Fritsch</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#technoviking"/>
@@ -10188,7 +10215,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#tiktok-viral-catchphrases">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>TikTok viral catchphrases</rdfs:label>
     <rdfs:comment xml:lang="en">Spread primarily through TikTok as an audio meme and catchphrase</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#hawk-tuah-girl"/>
@@ -10215,6 +10242,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <rdfs:domain rdf:resource="https://purl.org/memo#MemeConcept"/>
     <owl:inverseOf rdf:resource="https://purl.org/memo#isConceptualizedAs"/>
     <rdfs:label>conceptualizes</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a MemeConcept Work (lrmoo:F1) to the MemeIdea ConceptualEntity it crystallizes. This is a Work-to-ConceptualEntity link: the identity-bearing Work is the specific meme instantiation of the broader abstract cultural concept. Inverse of memo:isConceptualizedAs.</rdfs:comment>
     <rdfs:range rdf:resource="https://purl.org/memo#MemeIdea"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
   </rdf:Description>
@@ -10236,7 +10264,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#brazzers-entertainment">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Brazzers Entertainment</rdfs:label>
     <rdfs:comment xml:lang="en">References the adult entertainment company's logo as the recontextualizing signifier</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#brazzers"/>
@@ -10281,7 +10309,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#new-super-mario-bros-u-deluxe">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#MediaProperty"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>New Super Mario Bros. U Deluxe</rdfs:label>
     <rdfs:comment xml:lang="en">Inspired by the Toadette/Peachette transformation mechanic announced for this game</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#bowsette"/>
@@ -10306,7 +10334,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#genre-classification-debates">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#SocialPhenomenon"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Genre classification debates</rdfs:label>
     <rdfs:comment xml:lang="en">Emblematic of Christmas-season debates about the boundaries of genre categories</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#is-die-hard-a-christmas-movie"/>
@@ -10314,7 +10342,7 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
   <rdf:Description rdf:about="https://purl.org/memo#facebook-viral-math-problems">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdf:type rdf:resource="https://purl.org/memo#WebCulture"/>
-    <rdf:type rdf:resource="https://purl.org/memo#CulturalReference"/>
+    <rdf:type rdf:resource="http://www.wikidata.org/entity/Q96622155"/>
     <rdfs:label>Facebook viral math problems</rdfs:label>
     <rdfs:comment xml:lang="en">Part of the genre of viral math problems designed to generate argument through ambiguous notation</rdfs:comment>
     <memo:isReferencedIn rdf:resource="https://purl.org/memo#_48293"/>
@@ -10397,8 +10425,10 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <memo:conceptDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">"Always Go For This / Only Villains Do That" is an exploitable piece of My Hero Academia fan art in which the character "All Might," alias of Toshinori Yagi, explains that one should "always go for this" next to an image of a character or action, and "only villains do that" next to the character or action's opposite.</memo:conceptDescription>
     <memo:isConceptualizedAs rdf:resource="https://purl.org/memo#always-go-for-this-only-villains-do-that"/>
   </rdf:Description>
-  <rdf:Description rdf:about="http://iflastandards.info/ns/fr/frbr/frbrer/C1004">
-    <rdfs:label xml:lang="en">Manifestation (FRBRer)</rdfs:label>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Manifestation (LRMoo)</rdfs:label>
+    <rdfs:comment xml:lang="en">Manifestation level addressed in MEMO through data properties (imageFilePath, imageFilename) asserted on MemeConcept and VariantInstance individuals.</rdfs:comment>
   </rdf:Description>
   <rdf:Description rdf:about="https://purl.org/memo#zone-sama">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
@@ -10430,7 +10460,8 @@ minus8 version: https://youtu.be/0UU4hMT-FlI</memo:captionText>
     <rdf:type rdf:resource="http://www.wikidata.org/entity/Q235557"/>
     <rdfs:label>BMP</rdfs:label>
   </rdf:Description>
-  <rdf:Description rdf:about="http://iflastandards.info/ns/fr/frbr/frbrer/C1003">
-    <rdfs:label xml:lang="en">Expression (FRBRer)</rdfs:label>
+  <rdf:Description rdf:about="http://iflastandards.info/ns/lrm/lrmoo/F2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Expression (LRMoo)</rdfs:label>
   </rdf:Description>
 </rdf:RDF>

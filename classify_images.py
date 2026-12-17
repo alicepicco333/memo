@@ -15,7 +15,7 @@ SCHEMA = Namespace("https://schema.org/")
 DC     = Namespace("http://purl.org/dc/elements/1.1/")
 WD     = Namespace("http://www.wikidata.org/entity/")
 WDP    = Namespace("http://www.wikidata.org/prop/direct/")
-FRBRER = Namespace("http://iflastandards.info/ns/fr/frbr/frbrer/")
+LRMOO  = Namespace("http://iflastandards.info/ns/lrm/lrmoo/")
 
 try:
     import clip
@@ -454,7 +454,7 @@ WD_CLASS_MAP = {
 # P3 — Wikidata P-item properties that replace memo: object property declarations
 WD_PROP_MAP = {
     "hasRegion":         WDP.P495,
-    "hasTimePeriod":     WDP.P2408,
+    "hasTimePeriod":     WDP.P571,
     "hasVariant":        WDP.P527,
     "isVariantOf":       WDP.P361,
     "hasFormat":         WDP.P2283,
@@ -646,7 +646,7 @@ OBJ_PROPS = [
     ("isOriginWorkOf",     "OriginWork",      "MemeConcept"),
     ("hasRegion",          "MemeConcept",     "GeographicRegion"),  # → WDP.P495
     ("isRegionOf",         "GeographicRegion","MemeConcept"),
-    ("hasTimePeriod",      "MemeConcept",     "TimePeriod"),        # → WDP.P2408
+    ("hasTimePeriod",      "MemeConcept",     "TimePeriod"),        # → WDP.P571
     ("isTimePeriodOf",     "TimePeriod",      "MemeConcept"),
     ("hasAnimationStatus", "MemeConcept",     "AnimationStatus"),
     ("isAnimationStatusOf","AnimationStatus", "MemeConcept"),
@@ -708,10 +708,10 @@ INVERSE_LOOKUP.update({inv: fwd for fwd, inv in INVERSE_PAIRS})
 
 # Fix: rdfs:comment for all memo: classes (external classes get theirs via WD_CLASS_META)
 MEMO_CLASS_COMMENTS = {
-    "MemeConcept":             "A meme template or canonical format; the Expression level of the FRBR hierarchy. Represents the stable, recognisable form of a meme as documented on Know Your Meme.",
-    "MemeIdea":                "The abstract creative idea underlying a meme template; the Work level of the FRBR hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme, independent of any specific image or format.",
+    "MemeConcept":             "The named meme template as the identity-bearing Work (lrmoo:F1): the abstract creation realized by its canonical image and all its variants.",
+    "MemeIdea":                "The abstract cultural concept that a meme Work crystallizes; a conceptual entity above the Work level, an extension beyond the FRBR/LRM hierarchy.",
     "SubjectMatter":           "The primary visual subject category depicted in a meme image (e.g. PersonPresent, AnimalPresent, ObjectOnly). Corresponds to Panofsky's pre-iconographic description level.",
-    "VariantInstance":         "A specific image derived from a meme template; the Manifestation level of the FRBR hierarchy. Represents a single scraped or documented instantiation of a MemeConcept.",
+    "VariantInstance":         "A distinct creative realization (specific image\u2013text combination) of a MemeConcept Work; an Expression (lrmoo:F2) sibling to the Work's originating canonical Expression.",
     "ImageType":               "The visual medium or rendering technique of a meme image (e.g. Photograph, Drawing, Cartoon). Corresponds to Panofsky's pre-iconographic description.",
     "TextPresence":            "Whether visible text is present in a meme image (ContainsText or NoText). Detected automatically via CLIP and EasyOCR.",
     "ColorMode":               "Whether a meme image uses colour or is monochromatic (Color or Monochrome). Determined by per-pixel colour range analysis.",
@@ -799,9 +799,9 @@ MEME_FORMAT_GROUPS = {
 
 # FRBR level and Panofsky semantic level annotations for classes
 FRBR_LEVELS = {
-    "MemeConcept":    "Expression",
-    "MemeIdea":       "Work",
-    "VariantInstance":"Manifestation",
+    "MemeConcept":    "Work",
+    "MemeIdea":       "ConceptualEntity",
+    "VariantInstance":"Expression",
 }
 SEMANTIC_LEVELS = {
     "MemeFormat":        "Iconographical",
@@ -835,7 +835,7 @@ def _inject_owl_xmlns(xml_str: str) -> str:
     but only if the serializer didn't already include them (avoids duplicate-attr errors).
     """
     CANDIDATES = [
-        ('frbrer', 'http://iflastandards.info/ns/fr/frbr/frbrer/'),
+        ('lrmoo',  'http://iflastandards.info/ns/lrm/lrmoo/'),
         ('wd',     'http://www.wikidata.org/entity/'),
         ('wdp',    'http://www.wikidata.org/prop/direct/'),
         ('schema', 'https://schema.org/'),
@@ -876,7 +876,7 @@ def build_ontology(results, owl_path, meta_lookup=None, variants_path=None,
     g.bind("wd",      WD)
     g.bind("wdp",     WDP)
     g.bind("dc",      DC)
-    g.bind("frbrer",  FRBRER)
+    g.bind("lrmoo",  LRMOO)
 
     g.add((ONTO_URI, RDF.type,        OWL.Ontology))
     g.add((ONTO_URI, OWL.versionInfo, Literal("1.0")))
@@ -927,20 +927,20 @@ def build_ontology(results, owl_path, meta_lookup=None, variants_path=None,
         if _cmt:
             g.add((_wd_cls, RDFS.comment, Literal(_cmt, lang="en")))
 
-    # IFLA FRBR subclass declarations
-    g.add((FRBRER.C1002, RDFS.label, Literal("Work (FRBRer)", lang="en")))
-    g.add((FRBRER.C1003, RDFS.label, Literal("Expression (FRBRer)", lang="en")))
-    g.add((FRBRER.C1004, RDFS.label, Literal("Manifestation (FRBRer)", lang="en")))
-    g.add((MEME.MemeIdea,        RDFS.subClassOf, FRBRER.C1002))  # Work
-    g.add((MEME.MemeConcept,     RDFS.subClassOf, FRBRER.C1003))  # Expression
-    g.add((MEME.VariantInstance, RDFS.subClassOf, FRBRER.C1004))  # Manifestation
+    # IFLA LRMoo subclass declarations
+    g.add((LRMOO.F1, RDFS.label, Literal("Work (LRMoo)", lang="en")))
+    g.add((LRMOO.F2, RDFS.label, Literal("Expression (LRMoo)", lang="en")))
+    g.add((LRMOO.F3, RDFS.label, Literal("Manifestation (LRMoo)", lang="en")))
+    g.add((MEME.MemeIdea,        RDFS.subClassOf, LRMOO.F1))  # Work — but MemeIdea is actually above the Work level; kept for compatibility
+    g.add((MEME.MemeConcept,     RDFS.subClassOf, LRMOO.F1))  # Work
+    g.add((MEME.VariantInstance, RDFS.subClassOf, LRMOO.F2))  # Expression
 
     # schema.org OriginWork subtypes — declared as subclasses of wd:Q386724
     for schema_cls, label, comment, wd_qid in [
         (SCHEMA.TVSeries,    "TvSeries",   "Television or web series from which the meme derives; subclass of wd:Q386724.", "Q5398426"),
         (SCHEMA.Movie,       "Movie",      "Film from which the meme derives; subclass of wd:Q386724.",                    "Q11424"),
         (SCHEMA.VideoGame,   "VideoGame",  "Video game from which the meme derives; subclass of wd:Q386724.",              "Q7889"),
-        (SCHEMA.ComicSeries, "ComicBook",  "Comic strip, webcomic or graphic novel from which the meme derives; subclass of wd:Q386724.", "Q25379"),
+        (SCHEMA.ComicSeries, "ComicSeries",  "Comic strip, webcomic or graphic novel from which the meme derives; subclass of wd:Q386724.", "Q25379"),
         (SCHEMA.MusicAlbum,  "MusicAlbum", "Song, album or music video from which the meme derives; subclass of wd:Q386724.", "Q482994"),
         (SCHEMA.Book,        "Book",       "Book, novel or short story from which the meme derives; subclass of wd:Q386724.", "Q571"),
     ]:

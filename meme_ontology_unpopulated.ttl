@@ -1,6 +1,6 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix frbrer: <http://iflastandards.info/ns/fr/frbr/frbrer/> .
+@prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix memo: <https://purl.org/memo#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
@@ -181,7 +181,7 @@ schema:Book a owl:Class ;
     rdfs:subClassOf wd:Q386724 .
 
 schema:ComicSeries a owl:Class ;
-    rdfs:label "ComicBook" ;
+    rdfs:label "ComicSeries" ;
     rdfs:comment "Comic strip, webcomic or graphic novel from which the meme derives; subclass of wd:Q386724."@en ;
     rdfs:seeAlso <https://www.wikidata.org/wiki/Q25379> ;
     rdfs:subClassOf wd:Q386724 .
@@ -225,11 +225,19 @@ schema:url a owl:AnnotationProperty ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range xsd:string .
 
-frbrer:C1002 rdfs:label "Work (FRBRer)"@en .
+lrmoo:F1 a owl:Class ;
+    rdfs:label "Work (LRMoo)"@en .
 
-frbrer:C1003 rdfs:label "Expression (FRBRer)"@en .
+lrmoo:F2 a owl:Class ;
+    rdfs:label "Expression (LRMoo)"@en .
 
-frbrer:C1004 rdfs:label "Manifestation (FRBRer)"@en .
+lrmoo:F3 a owl:Class ;
+    rdfs:label "Manifestation (LRMoo)"@en ;
+    rdfs:comment "Manifestation level addressed in MEMO through data properties (imageFilePath, imageFilename) asserted on MemeConcept and VariantInstance individuals."@en .
+
+lrmoo:F5 a owl:Class ;
+    rdfs:label "Item (LRMoo)"@en ;
+    rdfs:comment "Item level addressed in MEMO through data properties (photoURL, variantFilename) asserted on VariantInstance individuals. Note: LRMoo has no F4."@en .
 
 prov:wasDerivedFrom a owl:ObjectProperty ;
     rdfs:label "wasDerivedFrom" ;
@@ -244,6 +252,7 @@ wd:Q235557 a owl:Class ;
 
 wdp:P123 a owl:ObjectProperty ;
     rdfs:label "hasOriginPlatform" ;
+    rdfs:comment "Wikidata P123 (publisher) recontextualized in MEMO as 'platform of origin': the social media platform or website where the meme first emerged. The domain is narrowed to memo:MemeConcept individuals."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range wd:Q3220391 ;
     owl:inverseOf memo:isOriginPlatformOf .
@@ -254,14 +263,16 @@ wdp:P2283 a owl:ObjectProperty ;
     rdfs:range memo:MemeFormat ;
     owl:inverseOf memo:isFormatOf .
 
-wdp:P2408 a owl:ObjectProperty ;
+wdp:P571 a owl:ObjectProperty ;
     rdfs:label "hasTimePeriod" ;
+    rdfs:comment "Wikidata P571 (inception) recontextualized in MEMO as 'hasTimePeriod': the approximate era of a meme's origin, linked to a TimePeriod individual. Wikidata P571 normally expects a point-in-time value; MEMO uses it to reference period individuals (Pre2010, Period2010to2015, etc.). The precise origination year is preserved in dcterms:created on each MemeConcept individual."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range wd:Q11471 ;
     owl:inverseOf memo:isTimePeriodOf .
 
 wdp:P361 a owl:ObjectProperty ;
     rdfs:label "isVariantOf" ;
+    rdfs:comment "Wikidata P361 (part of) recontextualized in MEMO as 'isVariantOf': links a VariantInstance Expression (lrmoo:F2) back to its parent MemeConcept Work (lrmoo:F1). This is an Expression-to-Work relationship in the LRMoo sense: a specific creative realization back-links to the identity-bearing Work."@en ;
     rdfs:domain memo:VariantInstance ;
     rdfs:range memo:MemeConcept ;
     owl:inverseOf wdp:P527 .
@@ -274,12 +285,14 @@ wdp:P495 a owl:ObjectProperty ;
 
 wdp:P527 a owl:ObjectProperty ;
     rdfs:label "hasVariant" ;
+    rdfs:comment "Wikidata P527 (has part) recontextualized in MEMO as 'hasVariant': links a MemeConcept Work (lrmoo:F1) to its VariantInstance Expressions (lrmoo:F2). This is a Work-to-Expression relationship in the LRMoo sense: the identity-bearing Work is realised in each specific creative expression."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range memo:VariantInstance ;
     owl:inverseOf wdp:P361 .
 
 memo:conceptualizes a owl:ObjectProperty ;
     rdfs:label "conceptualizes" ;
+    rdfs:comment "Links a MemeConcept Work (lrmoo:F1) to the MemeIdea ConceptualEntity it crystallizes. This is a Work-to-ConceptualEntity link: the identity-bearing Work is the specific meme instantiation of the broader abstract cultural concept. Inverse of memo:isConceptualizedAs."@en ;
     rdfs:domain memo:MemeConcept ;
     rdfs:range memo:MemeIdea ;
     owl:inverseOf memo:isConceptualizedAs .
@@ -337,6 +350,7 @@ memo:isAnimationStatusOf a owl:ObjectProperty ;
 
 memo:isConceptualizedAs a owl:ObjectProperty ;
     rdfs:label "isConceptualizedAs" ;
+    rdfs:comment "Links a MemeIdea ConceptualEntity to the MemeConcept Work (lrmoo:F1) that crystallizes it. This is the idea-to-Work link: the abstract cultural concept above the Work level is realized as a specific meme Work. Inverse of memo:conceptualizes."@en ;
     rdfs:domain memo:MemeIdea ;
     rdfs:range memo:MemeConcept ;
     owl:inverseOf memo:conceptualizes .
@@ -387,9 +401,10 @@ memo:isSubjectMatterOf a owl:ObjectProperty ;
 
 memo:isTimePeriodOf a owl:ObjectProperty ;
     rdfs:label "isTimePeriodOf" ;
+    rdfs:comment "Inverse of wdp:P571 (hasTimePeriod): links a TimePeriod individual back to the MemeConcept Works that originated in that era."@en ;
     rdfs:domain wd:Q11471 ;
     rdfs:range memo:MemeConcept ;
-    owl:inverseOf wdp:P2408 .
+    owl:inverseOf wdp:P571 .
 
 memo:isTransformationDimensionOf a owl:ObjectProperty ;
     rdfs:label "isTransformationDimensionOf" ;
@@ -435,17 +450,16 @@ memo:SubjectMatter a owl:Class ;
 
 memo:TransformationDimension a owl:Class ;
     rdfs:label "TransformationDimension" ;
-    rdfs:comment "The primary dimension along which a VariantInstance transforms the source template (e.g. textual, visual, contextual). Enables typological analysis of meme variation."@en .
+    rdfs:comment "The primary dimension along which a VariantInstance Expression (lrmoo:F2) transforms the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison identifying the axis of departure (e.g. textual, visual, contextual). Enables typological analysis of meme variation."@en .
 
 memo:TransformationExtent a owl:Class ;
     rdfs:label "TransformationExtent" ;
-    rdfs:comment "The degree to which a VariantInstance diverges from its source template (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation."@en .
+    rdfs:comment "The degree to which a VariantInstance Expression (lrmoo:F2) diverges from the MemeConcept Work's originating canonical Expression: an Expression-to-Expression comparison measuring how far the variant has departed from the canonical form (e.g. Minimal, Moderate, Major). Enables quantitative analysis of meme mutation."@en .
 
 memo:MemeIdea a owl:Class ;
     rdfs:label "MemeIdea" ;
-    rdfs:comment "The abstract creative idea underlying a meme template; the Work level of the FRBR hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme, independent of any specific image or format."@en ;
-    rdfs:subClassOf frbrer:C1002 ;
-    memo:frbrLevel "Work" .
+    rdfs:comment "The abstract cultural concept that a meme Work crystallizes; a conceptual entity above the Work level, an extension beyond the FRBR/LRM hierarchy. Represents the core concept, emotional register, or rhetorical function of a meme as a cultural phenomenon, independent of any specific Work or Expression."@en ;
+    memo:frbrLevel "ConceptualEntity" .
 
 wd:Q96622155 a owl:Class ;
     rdfs:label "CulturalReference"@en ;
@@ -465,13 +479,13 @@ wd:Q386724 a owl:Class ;
 
 memo:VariantInstance a owl:Class ;
     rdfs:label "VariantInstance" ;
-    rdfs:comment "A specific image derived from a meme template; the Manifestation level of the FRBR hierarchy. Represents a single scraped or documented instantiation of a MemeConcept."@en ;
-    rdfs:subClassOf frbrer:C1004 ;
-    memo:frbrLevel "Manifestation" .
+    rdfs:comment "A distinct creative realization (specific image–text combination) of a MemeConcept Work; an Expression (lrmoo:F2) sibling to the Work's originating canonical Expression."@en ;
+    rdfs:subClassOf lrmoo:F2 ;
+    memo:frbrLevel "Expression" .
 
 memo:MemeConcept a owl:Class ;
     rdfs:label "MemeConcept" ;
-    rdfs:comment "A meme template or canonical format; the Expression level of the FRBR hierarchy. Represents the stable, recognisable form of a meme as documented on Know Your Meme."@en ;
-    rdfs:subClassOf frbrer:C1003 ;
-    memo:frbrLevel "Expression" .
+    rdfs:comment "The named meme template as the identity-bearing Work (lrmoo:F1): the abstract creation realized by its canonical image and all its variants. Pre-iconographical properties asserted on MemeConcept individuals describe the canonical representative image, the originating Expression of the Work, recorded directly on the Work individual since this Expression is unique per Work."@en ;
+    rdfs:subClassOf lrmoo:F1 ;
+    memo:frbrLevel "Work" .
 
