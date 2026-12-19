@@ -18,3 +18,6 @@ __pycache__/
 
 # Node
 node_modules/
+
+# LLM classification run log
+llm_classification/run.log

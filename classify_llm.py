@@ -40,6 +40,7 @@ import math
 import os
 import random
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -60,7 +61,7 @@ SERVER = "http://127.0.0.1:8090"
 USER_AGENT = "memo-classifier/1.0"  # project-only, no contact details
 KEEP_FREE_GB = 4.0  # never let a model download take the disk below this
 MIN_FREE_GB = 2.0   # labelling pauses below this
-NEED_RAM_GB, NEED_COMMIT_GB = 5, 9  # free memory needed before a model is loaded
+NEED_RAM_GB, NEED_COMMIT_GB = 4, 8  # free memory needed before a model is loaded (Gemma measured: 3.2 and 4.1)
 MAX_UNLABELLED = 25  # run-all moves on if a judge could not answer for this few images
 MIN_BATTERY = 50    # labelling pauses below this percentage when not plugged in
 
@@ -650,8 +651,31 @@ def with_server(judge, job):
         proc.wait(timeout=60)
 
 
+class Tee:
+    """Print to the window and to llm_classification/run.log."""
+
+    def __init__(self, path):
+        self.out, self.log = sys.stdout, open(path, "a", encoding="utf-8")
+
+    def write(self, text):
+        self.out.write(text)
+        self.log.write(text)
+
+    def flush(self):
+        self.out.flush()
+        self.log.flush()
+
+
 def cmd_run_all(args):
     """Everything that is still to do, in order. Safe to stop and start again at any point."""
+    OUT_DIR.mkdir(exist_ok=True)
+    sys.stdout = sys.stderr = Tee(OUT_DIR / "run.log")
+    print(f"\n#### started {dt.datetime.now():%Y-%m-%d %H:%M}", flush=True)
+    lock = socket.socket()  # held until the process ends
+    try:
+        lock.bind(("127.0.0.1", 8091))
+    except OSError:
+        sys.exit("The classification is already running in another window.")
     try:
         urllib.request.urlopen(SERVER + "/health", timeout=3)
         sys.exit("Something already answers on port 8090. Close that window first.")
