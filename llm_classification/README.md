@@ -70,6 +70,13 @@ precision matters more than coverage. Every judge's vote and description is kept
 
 ## Running it
 
+Double-click `run_llm_classification.bat` in the repo root. It does everything still to do: the three
+judges, the tie-breaks and the report. Close the window to stop, double-click again to continue; every
+label is saved as it is made. It waits until enough memory is free before loading a model (about 5 GB of
+RAM), so close the browser and dev servers first.
+
+The same steps by hand:
+
 Model files and llama.cpp live in `C:\Users\awlic\llama.cpp` (override with `MEMO_LLAMA_DIR`).
 Disk is tight, so the judges run one at a time and each model is deleted after its pass.
 

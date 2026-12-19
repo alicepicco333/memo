@@ -16,6 +16,7 @@ Pipeline
   6. report             agreement statistics and comparison with CLIP -> report.md
   7. audit              blind labelling page for a gold sample (audit.html)
      report --gold FILE precision of CLIP and of the LLM consensus against the gold sample
+  run-all               steps 1 to 6 for everything still to do (run_llm_classification.bat)
   drop <judge>          delete a judge's model files (disk space)
 
 Fields (same ontology classes as the CLIP pass)
@@ -55,9 +56,12 @@ HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "llm_classification"
 VOTES_DIR = OUT_DIR / "votes"
 LLAMA_DIR = Path(os.environ.get("MEMO_LLAMA_DIR", Path.home() / "llama.cpp"))
+SERVER = "http://127.0.0.1:8090"
 USER_AGENT = "memo-classifier/1.0"  # project-only, no contact details
 KEEP_FREE_GB = 4.0  # never let a model download take the disk below this
 MIN_FREE_GB = 2.0   # labelling pauses below this
+NEED_RAM_GB, NEED_COMMIT_GB = 5, 9  # free memory needed before a model is loaded
+MAX_UNLABELLED = 25  # run-all moves on if a judge could not answer for this few images
 MIN_BATTERY = 50    # labelling pauses below this percentage when not plugged in
 
 
@@ -266,17 +270,25 @@ def download(repo, filename, dest):
     os.replace(part, dest)
 
 
-def cmd_serve(args):
-    j = JUDGES[args.judge]
-    model, mmproj = model_paths(args.judge)
+def server_command(judge, port=8090, ctx=8192, parallel=2):
+    model, mmproj = model_paths(judge)
+    return [str(LLAMA_DIR / "bin" / "llama-server.exe"), "-m", str(model), "--mmproj", str(mmproj),
+            "--host", "127.0.0.1", "--port", str(port),
+            "-ngl", "99", "-c", str(ctx), "--parallel", str(parallel),
+            "-fa", "on", "--no-webui", "--reasoning-budget", "0",
+            "-cram", "0"]  # no prompt cache in RAM: the default may take 8 GB
+
+
+def fetch_model(judge):
+    j = JUDGES[judge]
+    model, mmproj = model_paths(judge)
     download(j["repo"], j["model"], model)
     download(j["repo"], j["mmproj"], mmproj)
-    exe = LLAMA_DIR / "bin" / "llama-server.exe"
-    cmd = [str(exe), "-m", str(model), "--mmproj", str(mmproj),
-           "--host", "127.0.0.1", "--port", str(args.port),
-           "-ngl", "99", "-c", str(args.ctx), "--parallel", str(args.parallel),
-           "-fa", "on", "--no-webui", "--reasoning-budget", "0",
-           "-cram", "0"]  # no prompt cache in RAM: the default may take 8 GB
+
+
+def cmd_serve(args):
+    fetch_model(args.judge)
+    cmd = server_command(args.judge, args.port, args.ctx, args.parallel)
     print(" ".join(cmd), flush=True)
     sys.exit(subprocess.call(cmd))
 
@@ -301,6 +313,30 @@ def keep_awake(on=True):
 class PowerStatus(ctypes.Structure):
     _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("percent", ctypes.c_ubyte),
                 ("saver", ctypes.c_ubyte), ("left", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+
+
+class MemoryStatus(ctypes.Structure):
+    _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+        (n, ctypes.c_ulonglong) for n in ("ram", "ram_free", "commit", "commit_free", "virt", "virt_free", "ext")]
+
+
+def wait_for_memory():
+    """Before loading a model: wait until the laptop has room for it."""
+    if os.name != "nt":
+        return
+    said = False
+    while True:
+        m = MemoryStatus(length=ctypes.sizeof(MemoryStatus))
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        ram, commit = m.ram_free / 2**30, m.commit_free / 2**30
+        if ram >= NEED_RAM_GB and commit >= NEED_COMMIT_GB:
+            return
+        if not said:
+            print(f"WAITING FOR MEMORY: {ram:.1f} GB RAM and {commit:.1f} GB total memory free, "
+                  f"needs {NEED_RAM_GB} and {NEED_COMMIT_GB}. Close the browser, Claude sessions and "
+                  f"dev servers; this starts by itself.", flush=True)
+            said = True
+        time.sleep(15)
 
 
 def why_pause():
@@ -379,7 +415,7 @@ def cmd_judge(args):
             labels, usage, secs = None, {}, 0
             for attempt in range(2):
                 try:
-                    labels, usage, secs = chat(args.server, content, JUDGE_SCHEMA, max_tokens=160)
+                    labels, usage, secs = chat(args.server, content, JUDGE_SCHEMA, max_tokens=300)
                     break
                 except (json.JSONDecodeError, KeyError):
                     if attempt:
@@ -509,15 +545,12 @@ def cmd_aggregate(args):
 # ── adjudicate ─────────────────────────────────────────────────────────────────
 
 
-def cmd_adjudicate(args):
-    data = find_data_dir()
-    meta = {e["id"]: e for e in load_json(data / "metadata.json")}
+def split_cases():
+    """(id, {field: candidate labels}) for items that still need a tie-break."""
     votes = {j: latest_votes(j) for j in JUDGE_ORDER}
     done = latest_adjudications()
     cases = []
-    for iid in sorted(set.intersection(*(set(v) for v in votes.values()))):
-        if iid in done:
-            continue
+    for iid in sorted(set.intersection(*(set(v) for v in votes.values())) - set(done)):
         split = {}
         for f in FIELDS:
             labels = [votes[j][iid][f] for j in JUDGE_ORDER]
@@ -525,6 +558,13 @@ def cmd_adjudicate(args):
                 split[f] = sorted(set(labels), key=labels.index)
         if split:
             cases.append((iid, split))
+    return cases
+
+
+def cmd_adjudicate(args):
+    data = find_data_dir()
+    meta = {e["id"]: e for e in load_json(data / "metadata.json")}
+    done, cases = latest_adjudications(), split_cases()
     print(f"adjudication: {len(done)} done, {len(cases)} to do", flush=True)
     out = OUT_DIR / "adjudication.jsonl"
     lock = threading.Lock()
@@ -569,6 +609,77 @@ def cmd_adjudicate(args):
             n += 1
             if n % 25 == 0 or n == len(cases):
                 print(f"[adjudicate] {n}/{len(cases)}", flush=True)
+
+
+# ── run-all ────────────────────────────────────────────────────────────────────
+
+
+def start_server(judge):
+    log = open(LLAMA_DIR / f"server-{judge}.log", "w", encoding="utf-8")
+    proc = subprocess.Popen(server_command(judge), stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(300):
+        if proc.poll() is not None:
+            sys.exit(f"llama-server stopped while loading {judge}; see {log.name}")
+        try:
+            with urllib.request.urlopen(SERVER + "/health", timeout=3) as r:
+                if r.status == 200:
+                    return proc
+        except OSError:
+            pass
+        time.sleep(1)
+    proc.terminate()
+    sys.exit(f"{judge} did not load within 5 minutes; see {log.name}")
+
+
+def remaining(judge):
+    data = find_data_dir()
+    have = {e["id"] for e in load_json(data / "metadata.json") if image_path(data, e["image_filename"])}
+    return len(have - set(latest_votes(judge)))
+
+
+def with_server(judge, job):
+    wait_until_safe()
+    fetch_model(judge)
+    wait_for_memory()
+    print(f"loading {JUDGES[judge]['label']}", flush=True)
+    proc = start_server(judge)
+    try:
+        job()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=60)
+
+
+def cmd_run_all(args):
+    """Everything that is still to do, in order. Safe to stop and start again at any point."""
+    try:
+        urllib.request.urlopen(SERVER + "/health", timeout=3)
+        sys.exit("Something already answers on port 8090. Close that window first.")
+    except OSError:
+        pass
+    opts = argparse.Namespace(server=SERVER, workers=2, limit=None, sample=None, ids=None, out=None,
+                              every=100, seed=7)
+    for judge in JUDGE_ORDER:
+        left = remaining(judge)
+        print(f"\n== {JUDGES[judge]['label']}: {left} images to do", flush=True)
+        if left:
+            with_server(judge, lambda: cmd_judge(argparse.Namespace(**{**vars(opts), "judge": judge})))
+        left = remaining(judge)
+        if left > MAX_UNLABELLED:
+            sys.exit(f"{left} images still have no label from {judge}. Start again to retry them.")
+        if left:
+            print(f"note: {left} images got no valid answer from {judge}; they are left out of the result")
+        if judge != ADJUDICATOR:
+            cmd_drop(argparse.Namespace(judge=judge))
+    if split_cases():
+        print("\n== Tie-breaks", flush=True)
+        with_server(ADJUDICATOR, lambda: cmd_adjudicate(opts))
+    if split_cases():
+        sys.exit(f"{len(split_cases())} tie-breaks failed. Start again to retry them.")
+    cmd_drop(argparse.Namespace(judge=ADJUDICATOR))
+    cmd_aggregate(args)
+    cmd_report(argparse.Namespace(gold=None))
+    print("\nALL DONE. Results: llm_classification/report.md", flush=True)
 
 
 # ── statistics ─────────────────────────────────────────────────────────────────
@@ -776,6 +887,9 @@ def cmd_audit(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("run-all", help="everything still to do: three judges, tie-breaks, report")
+    s.set_defaults(fn=cmd_run_all)
 
     s = sub.add_parser("serve", help="download a judge and run llama-server")
     s.add_argument("judge", choices=JUDGES)
