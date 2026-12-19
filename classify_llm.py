@@ -30,6 +30,7 @@ import argparse
 import base64
 import collections
 import concurrent.futures as cf
+import ctypes
 import datetime as dt
 import hashlib
 import io
@@ -37,6 +38,7 @@ import json
 import math
 import os
 import random
+import shutil
 import subprocess
 import sys
 import threading
@@ -54,6 +56,9 @@ OUT_DIR = HERE / "llm_classification"
 VOTES_DIR = OUT_DIR / "votes"
 LLAMA_DIR = Path(os.environ.get("MEMO_LLAMA_DIR", Path.home() / "llama.cpp"))
 USER_AGENT = "memo-classifier/1.0"  # project-only, no contact details
+KEEP_FREE_GB = 4.0  # never let a model download take the disk below this
+MIN_FREE_GB = 2.0   # labelling pauses below this
+MIN_BATTERY = 50    # labelling pauses below this percentage when not plugged in
 
 
 def find_data_dir():
@@ -105,23 +110,23 @@ FIELDS = {
 }
 
 DEFINITIONS = {
-    "image_type": """image_type: the visual medium or rendering technique of the image as a whole.
-- Photograph: a photo or video still of real people, animals, objects or places, including photos with captions added and screenshots of videos.
+    "image_type": """image_type: the visual medium or rendering technique of the main picture. Judge the picture itself, not what was added to it: a photo stays Photograph when captions, tweets, stickers, arrows, filters or collage frames are added.
+- Photograph: photos and video stills of the real world, including film and TV stills with real actors, screenshots of videos, edited photos and collages of photos.
 - Drawing: hand-drawn or sketch-like line work: pencil, ink, MS Paint, stick figures, rage-comic faces, simple doodles.
-- Illustration: polished digital or print artwork, graphic design, 3D renders, and digital interface graphics such as screenshots of posts, chats or websites, or text on a plain background.
-- Cartoon: cartoons, animation stills, comic strips, anime or manga panels, video game graphics.
+- Illustration: polished digital or print artwork, graphic design, logos, and digital interface graphics such as screenshots of posts, chats, maps or websites, or text on a plain background.
+- Cartoon: stills from 2D or 3D animation, comic strips, anime or manga, and video game graphics, including realistic 3D games.
 - Painting: an oil, acrylic or watercolour painting, including classical artworks.
 If several apply, choose the one that covers most of the image.""",
     "text_presence": """text_presence: is there readable text in the image?
 - ContainsText: readable words, letters or numbers are part of the image (captions, overlays, speech bubbles, signs, interface text).
 - NoText: no readable text, or only a tiny website watermark in a corner.""",
-    "subject": """subject: the main visual subject. Captions and text overlays do not change the subject (an image macro of a person is PersonPresent). Objects that are held or in the background do not count.
-- PersonPresent: one or more human beings, photographed, painted or realistically drawn.
+    "subject": """subject: the kind of thing the image is mainly about. Captions and text overlays do not change it (a captioned photo of a person is PersonPresent). Objects that are held or in the background do not count. The number does not matter: two men, a crowd or a collage of several people is PersonPresent, three cats are AnimalPresent, a group of cartoon characters is CharacterPresent.
+- PersonPresent: one or more human beings, photographed, painted or realistically drawn, including actors in film stills, or part of a body.
 - AnimalPresent: one or more real animals.
-- CharacterPresent: one or more fictional characters: cartoon, animated, game, comic or mascot characters, stylised drawn faces such as rage comics, cartoon animals.
+- CharacterPresent: one or more fictional characters: cartoon, animated, comic, video game or mascot characters, puppets and costumes, stylised drawn faces such as rage comics, cartoon animals.
 - ObjectOnly: only objects, food, vehicles, places, scenery or abstract graphics; no people, animals or characters.
-- TextOnly: the image is essentially text (a post, a caption, a sign) with no people, animals or characters.
-- MultipleSubjects: two or more of the kinds above share the focus (for example a person with an animal, or real people with a cartoon character).""",
+- TextOnly: the image is essentially text (a post, a chat, a caption, a sign) with no people, animals or characters; small profile pictures do not count.
+- MultipleSubjects: only when two DIFFERENT kinds among person, animal and character share the focus, for example a person next to a dog, or a real person next to a cartoon character.""",
     "person": """person: is a real person shown, and are they famous?
 - PublicFigure: a real person who is recognisably famous (celebrity, politician, athlete, streamer, historical figure).
 - UnknownPerson: real people who are not recognisably famous.
@@ -148,6 +153,12 @@ JUDGE_SCHEMA = {
 PROMPT_VERSION = hashlib.sha256(
     (JUDGE_PROMPT + json.dumps(JUDGE_SCHEMA, sort_keys=True)).encode()
 ).hexdigest()[:12]
+
+# Random sample (seed 11) used to test and tighten the definitions on 2026-12-19.
+# These images are left out when accuracy is scored against the gold sample.
+PILOT_IDS = {123, 247, 293, 344, 488, 518, 743, 772, 1162, 1291, 1513, 1526, 1556, 1559, 1601, 1915, 1982,
+             2410, 2486, 2673, 3246, 3609, 3659, 3702, 3706, 3711, 3801, 3815, 3898, 4095, 4161, 4194, 4253,
+             4329, 4413, 4586, 4812, 4842, 4878, 4913}
 
 MAX_SIDE = 768  # images are downscaled to this before sending (speed; KYM images are rarely larger)
 
@@ -244,6 +255,12 @@ def download(repo, filename, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = f"https://huggingface.co/{repo}/resolve/main/{filename}"
     part = dest.with_suffix(dest.suffix + ".part")
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        need = int(r.headers.get("Content-Length", 0)) / 1e9
+    have = shutil.disk_usage(dest.parent).free / 1e9 + (part.stat().st_size / 1e9 if part.exists() else 0)
+    if have - need < KEEP_FREE_GB:
+        sys.exit(f"{filename} needs {need:.1f} GB, {have:.1f} GB free: would leave under {KEEP_FREE_GB} GB")
     print(f"downloading {repo}/{filename}", flush=True)
     subprocess.run(["curl", "-L", "-sS", "-f", "-C", "-", "-A", USER_AGENT, "-o", str(part), url], check=True)
     os.replace(part, dest)
@@ -258,7 +275,8 @@ def cmd_serve(args):
     cmd = [str(exe), "-m", str(model), "--mmproj", str(mmproj),
            "--host", "127.0.0.1", "--port", str(args.port),
            "-ngl", "99", "-c", str(args.ctx), "--parallel", str(args.parallel),
-           "-fa", "on", "--no-webui", "--reasoning-budget", "0"]
+           "-fa", "on", "--no-webui", "--reasoning-budget", "0",
+           "-cram", "0"]  # no prompt cache in RAM: the default may take 8 GB
     print(" ".join(cmd), flush=True)
     sys.exit(subprocess.call(cmd))
 
@@ -272,6 +290,41 @@ def cmd_drop(args):
 
 
 # ── judge ──────────────────────────────────────────────────────────────────────
+
+
+def keep_awake(on=True):
+    """Windows: no automatic sleep while labelling. Ends with the process."""
+    if os.name == "nt":
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | (0x00000001 if on else 0))
+
+
+class PowerStatus(ctypes.Structure):
+    _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("percent", ctypes.c_ubyte),
+                ("saver", ctypes.c_ubyte), ("left", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+
+
+def why_pause():
+    """A reason to pause (battery or disk running low), or None."""
+    free = shutil.disk_usage(HERE).free / 1e9
+    if free < MIN_FREE_GB:
+        return f"disk has {free:.1f} GB free"
+    if os.name == "nt":
+        ps = PowerStatus()
+        if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(ps)) and ps.ac == 0 and ps.percent < MIN_BATTERY:
+            return f"on battery, {ps.percent}%"
+    return None
+
+
+def wait_until_safe():
+    reason = why_pause()
+    if not reason:
+        return
+    print(f"PAUSED: {reason}", flush=True)
+    keep_awake(False)
+    while why_pause():
+        time.sleep(30)
+    keep_awake()
+    print("RESUMED", flush=True)
 
 
 def server_info(server):
@@ -307,6 +360,7 @@ def cmd_judge(args):
     print(f"{args.judge}: {len(done)} done, {len(todo)} to do  (prompt {PROMPT_VERSION})", flush=True)
     info = server_info(args.server)
     print(f"server: {info}", flush=True)
+    keep_awake()
 
     lock = threading.Lock()
     stats = {"n": 0, "err": 0, "t": 0.0}
@@ -349,7 +403,11 @@ def cmd_judge(args):
         return rec
 
     with cf.ThreadPoolExecutor(max_workers=args.workers) as ex:
-        list(ex.map(work, todo))
+        for k in range(0, len(todo), 20):
+            wait_until_safe()
+            list(ex.map(work, todo[k:k + 20]))
+            if stats["n"] >= 20 and stats["err"] == stats["n"]:
+                sys.exit("every request failed: is llama-server running?")
     print(f"[{args.judge}] finished: {stats['n']} labelled, {stats['err']} errors", flush=True)
 
 
@@ -663,7 +721,7 @@ def cmd_report(args):
 
     if args.gold:
         gold = load_json(args.gold)
-        gold = {int(k): v for k, v in gold.get("labels", gold).items()}
+        gold = {int(k): v for k, v in gold.get("labels", gold).items() if int(k) not in PILOT_IDS}
         w("## Accuracy against the gold sample\n")
         w(f"{len(gold)} images labelled by hand in `audit.html`, blind to both classifications.\n")
         rows = []

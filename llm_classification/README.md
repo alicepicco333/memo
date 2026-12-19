@@ -20,7 +20,11 @@ The same ontology classes as the CLIP pass, so the output can replace its visual
 | `hasPersonType` | PublicFigure, UnknownPerson, NoPerson (new; CLIP only stored a public-figure score) |
 
 `hasColorMode` (pixel analysis) and all fields from KYM metadata are copied from `classifications.json`.
-The written definitions are in `DEFINITIONS` in the script. Two choices worth knowing:
+The written definitions are in `DEFINITIONS` in the script. They were tightened once, after a test on
+40 random images (`PILOT_IDS`, left out of the accuracy scores). Choices worth knowing:
+- A photo stays `Photograph` when captions, tweets or collage frames are added. Film stills with actors are
+  `Photograph`; 2D and 3D animation, anime and video games are `Cartoon`.
+- `MultipleSubjects` needs two different kinds (a person and a dog). Several people are `PersonPresent`.
 - Screenshots of posts, chats or websites count as `Illustration` (digital interface graphics), because
   the ontology has no Screenshot class.
 - A tiny site watermark alone does not count as `ContainsText`.
@@ -78,6 +82,9 @@ py classify_llm.py adjudicate
 py classify_llm.py aggregate
 py classify_llm.py report
 ```
+
+Labelling pauses by itself when the laptop is on battery under 50% or C: has under 2 GB free, and
+continues when that changes. Sleep is blocked only while it is labelling.
 
 `judge --sample 40` runs a pilot on a random sample; `--out` writes it to a separate file.
 
