@@ -535,8 +535,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 
 /* hero: the first screen is the poster alone. Title, tagline and button (24 / 32 apart) sit in the
-   middle, lifted above the characters' heads; the characters stand on the ground line 32 px above the
-   foot of the screen; after a 64 px pause Arrange and the wall start below the fold */
+   middle, lifted above the characters' heads; the characters stand on the ground line, which is the
+   foot of the screen, so scrolling starts on the line; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
   position: relative;
   z-index: 2;
@@ -545,8 +545,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   align-items: center;
   justify-content: center;
   gap: 24px;
-  height: calc(100vh - var(--nav-h) - 36px);    /* 4 px under the bar, 32 px of paper under the line */
-  height: calc(100svh - var(--nav-h) - 36px);
+  height: calc(100vh - var(--nav-h) - 4px);     /* 4 px under the bar; the line is the foot of the first screen */
+  height: calc(100svh - var(--nav-h) - 4px);
   min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
   margin-bottom: 64px;
   padding: 0 20px 72px;
