@@ -893,7 +893,8 @@ body.collage-done .home-hero .hero-images {
 /* sections: 96 px apart; 32 px from the top of a section to its first line,
    32 px from the header to what follows */
 .viz-section + .viz-section { margin-top: 96px; }
-#sec-flow { margin-bottom: 128px; }
+#app { padding-bottom: 160px; }   /* room between the last chart and the memes on the footer */
+@media (max-width: 768px) { #app { padding-bottom: 96px; } }
 .sec-header {
   flex-shrink: 0;
   z-index: 1;
