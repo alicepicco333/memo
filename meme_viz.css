@@ -567,7 +567,23 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   paint-order: stroke fill;
 }
 .home-hero .hero-title { white-space: nowrap; }
-.home-hero .hero-title span + span { margin-left: .22em; }
+.home-hero .hero-title b { display: inline-block; font-weight: 400; transform-origin: 50% 100%; }
+/* the opening: the three words drop in one after the other and land with a small squash, the button follows,
+   and then the memes fall (pile.js waits for this to end) */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero .hero-title b { animation: word-drop .62s backwards; }
+  .home-hero .hero-title b + b { animation-delay: .17s; }
+  .home-hero .hero-title span + span b { animation-delay: .34s; }
+  .home-hero .hero-cta { animation: cta-in .24s cubic-bezier(.23, 1, .32, 1) .86s backwards; }
+}
+@keyframes word-drop {
+  0% { transform: translateY(-62vh); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  56% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  70% { transform: scale(1.05, .82); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  87% { transform: scale(.99, 1.04); }
+  100% { transform: none; }
+}
+@keyframes cta-in { from { opacity: 0; transform: translateY(10px); } }
 .home-hero .hero-cta {
   display: inline-flex;
   align-items: center;
@@ -772,7 +788,7 @@ body.collage-done .home-hero .hero-images {
   .home-hero .hero-content { padding: max(0px, calc(39vh - var(--nav-h) - 32px - (32vw + 84px) / 2)) 16px 0; }
   .home-hero .hero-title { font-size: clamp(2.6rem, 17vw, 6.4rem); }      /* two lines on a phone */
   .home-hero .hero-title span { display: block; }
-  .home-hero .hero-title span + span { margin: .02em 0 0; }
+  .home-hero .hero-title span + span { margin-top: .02em; }
   .collage-sort button { font-size: 1rem; }
   .collage-sort button.active { font-size: 1.05rem; }
 

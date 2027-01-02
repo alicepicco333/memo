@@ -318,7 +318,10 @@
       img.src = 'img/cutouts/' + s.s + '.webp';
       return img.decode().catch(function() {});
     });
-    return soon(Promise.all(ready), 2500).then(function() {
+    // the title lands first (meme_viz.css); the room is measured once nothing in it moves
+    var title = layer.parentNode.getAnimations ? layer.parentNode.getAnimations({ subtree: true }) : [];
+    title = Promise.all(title.map(function(a) { return a.finished.catch(function() {}); }));
+    return Promise.all([soon(Promise.all(ready), 2500), soon(title, 2500)]).then(function() {
       shapes = rows;
       start(still.matches);
     });
