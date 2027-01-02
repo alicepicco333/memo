@@ -110,8 +110,8 @@ a { text-underline-offset: 3px; }
 
 
 /* ── Floating bar ─────────────────────────────────────────────────────────── */
-/* the doge floats on its own at the left edge; the links sit at the right edge in one box as wide as they are,
-   drawn like the meme captions. The page scrolls and the memes fall behind both */
+/* the doge floats on its own at the left edge; the links sit at the right edge in one white box as wide as they are.
+   The page scrolls and the memes fall behind both */
 .topnav {
   position: fixed;
   top: 12px;
@@ -121,7 +121,6 @@ a { text-underline-offset: 3px; }
   align-items: center;
   height: 48px;
   padding: 0 6px;
-  border: 2px solid var(--ink);
   background: #fff;
 }
 
