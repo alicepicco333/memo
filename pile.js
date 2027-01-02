@@ -64,13 +64,13 @@
   }
 
   /* ── How many, how large, and where they fall ── */
-  function sizeOf() { return Math.max(66, Math.min(Math.sqrt(W * H) * 0.095, 150)); }
+  function sizeOf() { return Math.max(60, Math.min(Math.sqrt(W * H) * 0.084, 140)); }
   function plan() {
     var size = sizeOf();   // side of a square with the cutout's area
     // cutout surface: a heap that fills the paper under the button, whatever the window
     var cta = layer.parentNode.querySelector('.hero-cta');
     var room = H - (cta.getBoundingClientRect().bottom - layer.getBoundingClientRect().top) - 24;
-    var area = W * Math.max(Math.min(room * 0.7, H * 0.42), 110) * 0.6;
+    var area = W * Math.max(Math.min(room * 0.7, H * 0.34), 110) * 0.6;
     var count = Math.round(area / (size * size));
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more

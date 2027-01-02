@@ -548,9 +548,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   height: calc(100svh - var(--nav-h) - 4px);
   min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
   margin-bottom: 64px;
-  /* title and button stand midway between the bar and the heap, which starts about half way down:
-     half of what is left there after the bar, the title (6.84vw) and the gap and button (84px) */
-  padding: max(20px, calc((48vh - var(--nav-h) - 6.84vw - 84px) / 2)) 20px 0;
+  /* the middle of the title (6.84vw) with its gap and button (84px) stands 39% down the screen, just above the heap */
+  padding: max(20px, calc(39vh - var(--nav-h) - 4px - (6.84vw + 84px) / 2)) 20px 0;
   border-bottom: 1px solid var(--ink);   /* the ground line: the floor the cutouts stack on */
   overflow: visible;
   text-align: center;
@@ -770,7 +769,7 @@ body.collage-done .home-hero .hero-images {
 }
 /* phone, 3 columns, square rows */
 @media (max-width: 640px) {
-  .home-hero .hero-content { padding: max(0px, calc((48vh - var(--nav-h) - 32vw - 116px) / 2)) 16px 0; }
+  .home-hero .hero-content { padding: max(0px, calc(39vh - var(--nav-h) - 32px - (32vw + 84px) / 2)) 16px 0; }
   .home-hero .hero-title { font-size: clamp(2.6rem, 17vw, 6.4rem); }      /* two lines on a phone */
   .home-hero .hero-title span { display: block; }
   .home-hero .hero-title span + span { margin: .02em 0 0; }
