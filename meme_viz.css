@@ -178,9 +178,9 @@ a { text-underline-offset: 3px; }
    the site's caption face, in ink; no underline */
 .topnav-link.active {
   font-family: var(--impact);
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   font-weight: 400;
-  letter-spacing: .045em;
+  letter-spacing: .065em;      /* open enough to read Impact at this size */
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -218,8 +218,8 @@ a { text-underline-offset: 3px; }
 .rm-btn svg circle { fill: currentColor; stroke: none; }
 .rm-btn:hover svg { transform: rotate(-12deg); transition: transform .2s; }
 /* open: the label takes the selected state (Impact), like the current page. It keeps the resting width, so the links stay put */
-.rm-btn span { min-width: 7.6rem; text-align: left; }
-.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: 1.15rem; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+.rm-btn span { min-width: 8.6rem; text-align: left; }
+.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: 1.3rem; font-weight: 400; letter-spacing: .055em; text-transform: uppercase; }
 .rm-card {
   position: fixed;
   top: 68px;
