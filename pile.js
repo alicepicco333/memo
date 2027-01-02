@@ -50,11 +50,11 @@
 
   /* ── How many, how large, and where they fall ── */
   function plan() {
-    var size = Math.max(50, Math.min(W * 0.058, 105));   // side of a square with the cutout's area
-    // cutout surface: past half the screen on a wide window; on phones the pile stays under the button
+    var size = Math.max(50, Math.min(W * 0.052, 96));   // side of a square with the cutout's area
+    // cutout surface: a low heap that stays under the button, whatever the window
     var cta = layer.parentNode.querySelector('.hero-cta');
     var room = H - (cta.getBoundingClientRect().bottom - layer.getBoundingClientRect().top) - 24;
-    var area = W > 760 ? W * H * 0.42 : W * Math.max(room, 120) * 0.66;
+    var area = W * Math.max(Math.min(room, H * 0.36), 110) * 0.6;
     var count = Math.round(area / (size * size));
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more
@@ -62,11 +62,15 @@
     var picks = shuffle(shuffle(shapes.slice(0, FIRST)).concat(shuffle(shapes.slice(FIRST))).slice(0, Math.max(FIRST, count)));
     while (picks.length < count) picks = picks.concat(shuffle(shapes.slice()));
     picks = picks.slice(0, Math.max(FIRST, count));
+    // the drops go round every part of the floor before coming back to one, so the heap stays level
+    var lanes = Math.max(3, Math.round(W / (size * 1.5))), round = [];
     queue = picks.map(function(s, i) {
+      if (!round.length) round = shuffle(Array.from({ length: lanes }, function(_, n) { return n; }));
+      var lane = (round.pop() + Math.random()) / lanes;
       var k = size * (0.84 + Math.random() * 0.36) / Math.sqrt(s.a);
       k = Math.min(k, size * 1.75 / Math.max(s.w, s.h));
       var w = s.w * k, h = s.h * k, pad = Math.hypot(w, h) / 2;
-      return { shape: s, k: k, w: w, h: h, x: pad + Math.random() * Math.max(0, W - 2 * pad),
+      return { shape: s, k: k, w: w, h: h, x: pad + lane * Math.max(0, W - 2 * pad),
         y: -pad - 20, at: i * DROP_EVERY };
     });
   }
@@ -90,8 +94,8 @@
 
   function drop(q) {
     var body = world.createBody({
-      type: 'dynamic', position: { x: q.x / PX, y: q.y / PX }, angle: (Math.random() - 0.5) * 1.2,
-      linearVelocity: { x: (Math.random() - 0.5) * 3, y: 6 }, angularVelocity: (Math.random() - 0.5) * 4,
+      type: 'dynamic', position: { x: q.x / PX, y: q.y / PX }, angle: (Math.random() - 0.5) * 0.9,
+      linearVelocity: { x: (Math.random() - 0.5) * 2, y: 6 }, angularVelocity: (Math.random() - 0.5) * 2,
       linearDamping: 0.05, angularDamping: 0.5
     });
     q.shape.p.forEach(function(p) {
@@ -100,7 +104,7 @@
         pts.push({ x: (p[i] - q.shape.w / 2) * q.k / PX, y: (p[i + 1] - q.shape.h / 2) * q.k / PX });
       }
       body.createFixture(new planck.Polygon(pts), {
-        density: 1, friction: 0.55, restitution: 0.16
+        density: 1, friction: 0.55, restitution: 0.1
       });
     });
     var item = { body: body, el: makeElement(q), w: q.w, h: q.h, ox: q.x, oy: q.y, oa: body.getAngle() };
@@ -115,24 +119,24 @@
       drop(queue.shift());
       quiet = 0;
     }
-    items.forEach(function(it) {
-      var p = it.body.getPosition();
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], p = it.body.getPosition();
       it.ox = p.x * PX;
       it.oy = p.y * PX;
       it.oa = it.body.getAngle();
-    });
+    }
     world.step(STEP, 6, 2);
     if (quiet > 3.5) items.forEach(function(it) { it.body.setAwake(false); });   // end the last small shivers
   }
 
   // between two physics steps, draw the position in between: smooth at any refresh rate
   function draw(mix) {
-    items.forEach(function(it) {
-      var p = it.body.getPosition();
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], p = it.body.getPosition();
       var x = it.ox + (p.x * PX - it.ox) * mix, y = it.oy + (p.y * PX - it.oy) * mix;
       var a = it.oa + (it.body.getAngle() - it.oa) * mix;
       it.el.style.transform = 'translate3d(' + (x - it.w / 2).toFixed(2) + 'px,' + (y - it.h / 2).toFixed(2) + 'px,0) rotate(' + a.toFixed(4) + 'rad)';
-    });
+    }
   }
 
   function resting() {

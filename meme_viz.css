@@ -532,8 +532,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   background: var(--bg);
 }
 
-/* hero: the first screen is the poster alone. Title, tagline and button (24 / 32 apart) sit in the
-   middle; the cutouts (pile.js) fall behind them and stack on the ground line, which is the
+/* hero: the first screen is the poster alone. Title, tagline and button stand on clean paper; the
+   cutouts (pile.js) fall behind them and settle in a low heap on the ground line, which is the
    foot of the screen, so scrolling starts on the line; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
   position: relative;
@@ -541,13 +541,13 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
+  justify-content: flex-start;
+  gap: 28px;
   height: calc(100vh - var(--nav-h) - 4px);     /* 4 px under the bar; the line is the foot of the first screen */
   height: calc(100svh - var(--nav-h) - 4px);
   min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
   margin-bottom: 64px;
-  padding: 0 20px 72px;
+  padding: clamp(20px, 5vh, 64px) 20px 0;
   border-bottom: 1px solid var(--ink);   /* the ground line: the floor the cutouts stack on */
   overflow: visible;
   text-align: center;
@@ -556,7 +556,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title {
   display: inline-block;
   font-family: var(--impact);
-  font-size: clamp(3.4rem, min(20vw, 26vh), 18rem);   /* as large as leaves the pile its room below and beside */
+  font-size: clamp(3.4rem, min(19vw, 24vh), 18rem);   /* as large as leaves the pile its room below */
   font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
   line-height: .95;
   letter-spacing: .01em;                 /* neighbouring letters share one black line */
@@ -566,8 +566,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 .home-hero .hero-title span { display: block; }
 .home-hero .hero-title span + span { margin-top: .02em; }
-/* the tagline is one triple of the site's graph: two boxed nodes and the directed edge between them. Only the
-   words are on paper; the edge crosses the pile */
+/* the tagline is one triple of the site's graph: two nodes and the directed edge between them. The thin paper
+   outline keeps the words readable while a cutout falls past */
 .home-hero .hero-tagline {
   display: flex;
   align-items: center;
@@ -576,16 +576,17 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   line-height: 1.2;
   color: var(--ink);
   white-space: nowrap;
+  gap: 12px;
+  -webkit-text-stroke: 6px var(--bg);
+  paint-order: stroke fill;
 }
-.ht-node { padding: 8px 14px; border: 2px solid var(--ink); background: var(--bg); }
 .ht-edge {
   display: flex;
   align-items: center;
   padding: 0;
-  background: linear-gradient(var(--bg), var(--bg)) center / 100% 30px no-repeat;
   font-family: var(--mono);
-  font-size: .9375rem;
-  font-weight: 500;
+  font-size: .875rem;
+  font-weight: 400;
 }
 .ht-edge::before, .ht-edge::after {
   content: '';
@@ -609,7 +610,6 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   margin: 8px 0 0;
   padding: 0 24px;
   background: var(--ink);
-  box-shadow: 0 0 0 4px var(--bg);       /* keeps its edge over black cutouts */
   color: #fff;
   font-size: 1rem;
   font-weight: 600;
@@ -819,8 +819,8 @@ body.collage-done .home-hero .hero-images {
 }
 /* narrow: the triple stands upright */
 @media (max-width: 760px) {
-  .home-hero .hero-tagline { flex-direction: column; font-size: 1.1rem; }
-  .ht-edge { flex-direction: column; background: none; }
+  .home-hero .hero-tagline { flex-direction: column; gap: 6px; font-size: 1.1rem; }
+  .ht-edge { flex-direction: column; }
   .ht-edge::before, .ht-edge::after {
     width: 12px;
     height: 12px;
