@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- nerd face for the browser tab: every edge lies on the 16 px grid, so it stays sharp at the smallest size -->
-  <circle cx="16" cy="16" r="16" fill="#ffcb2e"/>
-  <path d="M0 8h32v4H0zM2 8h12v12H2zM18 8h12v12H18zM10 22h12v6H10z" fill="#141414"/>
-  <path d="M4 10h8v8H4zM20 10h8v8h-8zM12 22h3.600v4H12zM16.400 22H20v4h-3.600z" fill="#fff"/>
-  <path d="M6 12h4v4H6zM22 12h4v4h-4z" fill="#141414"/>
+  <!-- Impact M for the browser tab; the letter's box lies on the 16 px grid, so its stems stay sharp at the smallest size -->
+  <path d="M0 0h32v32H0z" fill="#141414"/>
+  <path d="M28 2V30H21.2V11.1L18.48 30H13.66L10.8 11.53V30H4V2H14.07Q14.51 4.53 15.01 7.95L16.08 15.07L17.86 2Z" fill="#f7f5f0"/>
 </svg>

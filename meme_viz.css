@@ -71,7 +71,7 @@ button, input, select, textarea { font-family: inherit; }
 a { text-underline-offset: 3px; }
 ::selection { background: var(--tint); color: var(--ink); }
 
-/* Scrollbars: a slim ink bar; on the page itself the nerd face from the browser tab rides in the middle of it.
+/* Scrollbars: a slim ink bar; on the page itself the nerd face (scrollbar-face.svg) rides in the middle of it.
    Chromium and Safari read the ::-webkit- rules; Firefox allows only the two colours of the standard property
    (kept out of Chromium, where it would switch the ::-webkit- styling off). Touch screens keep their own thin bars. */
 @media (any-hover: hover) and (any-pointer: fine) {
@@ -84,7 +84,7 @@ a { text-underline-offset: 3px; }
     min-height: 72px;
     border: 0;
     background:
-      url("favicon.svg") center / 22px 22px no-repeat,
+      url("scrollbar-face.svg") center / 22px 22px no-repeat,
       linear-gradient(var(--ink), var(--ink)) center / 6px 100% no-repeat;
   }
   :is(html, body, .page)::-webkit-scrollbar-thumb:is(:hover, :active) { background-size: 24px 24px, 10px 100%; }
@@ -139,7 +139,7 @@ a { text-underline-offset: 3px; }
   align-items: center;
   height: 44px;
 }
-.topnav-brand img { display: block; width: auto; height: 34px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.topnav-brand img { display: block; width: auto; height: 38px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 @media (hover: hover) { .topnav-brand:hover img { transform: scale(1.12) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .topnav-brand img { transition: none; } }
 .topnav-links {
@@ -278,7 +278,7 @@ a { text-underline-offset: 3px; }
     padding: 10px 0 0;
   }
   .topnav-brand { align-self: flex-start; height: 40px; padding: 0 16px; }
-  .topnav-brand img { height: 30px; }
+  .topnav-brand img { height: 34px; }
   .topnav-links {
     gap: 2px;
     margin-left: 0;
