@@ -555,49 +555,52 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title, .home-hero .hero-tagline, .home-hero .hero-cta { position: relative; z-index: 3; }
 .home-hero .hero-title {
   display: inline-block;
-  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  font-size: clamp(3.4rem, min(14vw, 22vh), 15rem);   /* as large as leaves the pile its room below and beside */
-  font-weight: 900;
+  font-family: var(--impact);
+  font-size: clamp(3.4rem, min(20vw, 26vh), 18rem);   /* as large as leaves the pile its room below and beside */
+  font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
   line-height: .95;
-  letter-spacing: .035em;
+  letter-spacing: .01em;                 /* neighbouring letters share one black line */
   color: #fff;                           /* a meme caption: white letters, black outline, readable over any cutout */
-  -webkit-text-stroke: .075em var(--ink);
+  -webkit-text-stroke: .08em var(--ink);
   paint-order: stroke fill;
 }
 .home-hero .hero-title span { display: block; }
-.home-hero .hero-title span + span { margin-top: .08em; }
-/* the tagline is one triple of the site's graph: two nodes and the dashed edge between them, on paper,
-   so the pile passes behind it and the words stay readable */
+.home-hero .hero-title span + span { margin-top: .02em; }
+/* the tagline is one triple of the site's graph: two boxed nodes and the directed edge between them. Only the
+   words are on paper; the edge crosses the pile */
 .home-hero .hero-tagline {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: var(--bg);
   font-size: clamp(1.1rem, 1.5vw, 1.5rem);
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
   white-space: nowrap;
 }
+.ht-node { padding: 8px 14px; border: 2px solid var(--ink); background: var(--bg); }
 .ht-edge {
   display: flex;
   align-items: center;
-  gap: 10px;
+  padding: 0;
+  background: linear-gradient(var(--bg), var(--bg)) center / 100% 30px no-repeat;
   font-family: var(--mono);
-  font-size: .8125rem;
-  font-weight: 400;
-  color: var(--muted);
+  font-size: .9375rem;
+  font-weight: 500;
 }
-.ht-edge::before, .ht-edge::after {       /* a dot at the node, then the dashed line */
+.ht-edge::before, .ht-edge::after {
   content: '';
-  width: clamp(32px, 4vw, 64px);
-  height: 7px;
-  background:
-    radial-gradient(circle closest-side, var(--ink) 92%, transparent) left / 7px 7px no-repeat,
-    repeating-linear-gradient(90deg, #8a8378 0 3px, transparent 3px 7px) right / calc(100% - 9px) 1px no-repeat;
+  width: clamp(28px, 3.4vw, 56px);
+  height: 12px;
+  margin-right: 10px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 9px) left / 100% 2px no-repeat;
 }
-.ht-edge::after { transform: scaleX(-1); }
+.ht-edge::after {                          /* the arrowhead lands on the second node */
+  margin: 0 0 0 10px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) right / 10px 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 9px) left / calc(100% - 10px) 2px no-repeat;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
 .home-hero .hero-cta {
   display: inline-flex;
   align-items: center;
@@ -605,29 +608,35 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   min-height: 48px;
   margin: 8px 0 0;
   padding: 0 24px;
-  border: 1px solid var(--ink);
   background: var(--ink);
+  box-shadow: 0 0 0 4px var(--bg);       /* keeps its edge over black cutouts */
   color: #fff;
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
+  transition: transform .14s cubic-bezier(.23, 1, .32, 1);
 }
 .home-hero .hero-cta:hover { background: #3a3733; }
+.home-hero .hero-cta:active { transform: scale(.97); }
+.home-hero .hero-cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 /* the pile: cutouts moved by pile.js, stacking on the ground line under and beside the title. The layer takes
    the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
 .pile { position: absolute; inset: 0; z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
-.cutout img { display: block; width: 100%; height: 100%; }
-/* stop, or drop again: a text action just under the ground line, on the wall's right edge */
+.cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.cutout.captioned { z-index: 1; }
+.cutout.captioned img { transform: scale(1.14); }
+/* stop, or drop again: a paper tab standing on the ground line, in sight while the memes fall */
 .pile-btn {
   position: absolute;
-  top: calc(100% + 1px);
-  right: var(--edge);
+  bottom: 0;
+  right: 0;
   z-index: 3;
   min-height: 44px;
+  padding: 0 var(--edge) 0 16px;
   border: 0;
-  background: none;
+  background: var(--bg);
   color: var(--ink);
   font-size: .9rem;
   font-weight: 600;
@@ -648,7 +657,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   width: max-content;
   margin: 0 var(--edge) 4px;
 }
-.collage-sort-title { padding: 0 10px 0 0; font-size: 1rem; font-weight: 500; color: var(--muted); }
+.collage-sort-title { padding: 0 10px 0 0; font-size: 1.2rem; font-weight: 500; color: var(--muted); }
 .collage-sort button {
   min-height: 44px;
   padding: 0 12px;
@@ -656,7 +665,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 500;
   cursor: pointer;
   transition: color .15s;
@@ -664,7 +673,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .collage-sort button:hover { color: var(--ink); }
 .collage-sort button.active {
   font-family: var(--impact);
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   font-weight: 400;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -701,8 +710,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   will-change: transform;
   scroll-margin: calc(var(--nav-h) + 16px) 0 16px;   /* a tile reached by Tab never lands under the bar */
 }
-.home-tile img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; transition: transform .35s ease; }
-.home-tile:hover img { position: relative; z-index: 2; opacity: .7; transform: scale(1.04); }
+.home-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; cursor: pointer; transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.home-tile.captioned img { transform: scale(1.04); }
+.home-tile:focus-visible { z-index: 2; outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
 /* in Shuffle only (no year or format labels, no colour strips) two tiles in every 13 are twice the size,
    so the wall has two scales; the arranged orders stay a regular grid that reads in sequence */
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+2),
@@ -729,30 +739,43 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-tile-swatch { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
 .home-collage-sentinel { width: 100%; height: 1px; margin: 0; }
 
-/* the hover graph on the wall (drawTip in index.html): a small piece of the ontology graph, the meme's
-   name as a caption, the meme as a round node, dashed edges to its values written as triples. A paper card
-   lifted by its shadow alone (like the random meme card), so it stays calm over the colourful wall */
-.home-graph-tip {
-  position: fixed;
-  top: 0;
+/* the hover caption (drawTip in index.html): the meme's name in the title's lettering, white with a black
+   outline, and two properties under it. No card and no fade: the image keeps its colours */
+.meme-cap {
+  position: absolute;
   left: 0;
-  z-index: 250;
-  background: var(--bg);
-  box-shadow: 0 2px 6px rgba(20, 20, 20, .08), 0 18px 40px -14px rgba(20, 20, 20, .38);
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: block;
+  padding: 0 10px 14px;
+  color: #fff;
+  text-align: center;
+  paint-order: stroke fill;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .12s ease, visibility 0s linear .12s;
 }
-.home-graph-tip.show { opacity: 1; visibility: visible; transition: opacity .12s ease; }
-.home-graph-tip svg { display: block; }
-.home-graph-tip .hg-cap { font-family: var(--impact); font-size: 19px; letter-spacing: .04em; fill: var(--ink); }
-.home-graph-tip .hg-edge { fill: none; stroke: #8a8378; stroke-width: 1; stroke-dasharray: 3 4; }   /* the site's graph edge */
-.home-graph-tip .hg-node { fill: #ecebe6; }
-.home-graph-tip .hg-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.home-graph-tip .hg-dot { fill: #8a8378; }
-.home-graph-tip .hg-prop { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
-.home-graph-tip .hg-value { font-family: var(--ui); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.meme-cap.on-pile { position: fixed; top: 0; right: auto; bottom: auto; z-index: 90; width: max-content; max-width: 270px; padding: 4px 6px; }
+.meme-cap-name {
+  display: block;
+  font-family: var(--impact);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  -webkit-text-stroke: .16em var(--ink);
+}
+.meme-cap-prop {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--ui);
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-text-stroke: 3.5px var(--ink);
+}
+.meme-cap-prop span { font-weight: 500; }
 
 /* the end of the wall fades out; the link stands below it, on the edge */
 body.collage-done .home-hero .hero-images {
@@ -796,21 +819,22 @@ body.collage-done .home-hero .hero-images {
 }
 /* narrow: the triple stands upright */
 @media (max-width: 760px) {
-  .home-hero .hero-tagline { flex-direction: column; gap: 4px; font-size: 1.1rem; }
-  .ht-edge { flex-direction: column; gap: 2px; }
+  .home-hero .hero-tagline { flex-direction: column; font-size: 1.1rem; }
+  .ht-edge { flex-direction: column; background: none; }
   .ht-edge::before, .ht-edge::after {
-    width: 7px;
-    height: 20px;
-    background:
-      radial-gradient(circle closest-side, var(--ink) 92%, transparent) top / 7px 7px no-repeat,
-      repeating-linear-gradient(#8a8378 0 3px, transparent 3px 7px) bottom / 1px calc(100% - 9px) no-repeat;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    background: repeating-linear-gradient(var(--ink) 0 4px, transparent 4px 7px) center / 2px 100% no-repeat;
   }
-  .ht-edge::after { transform: scaleY(-1); }
+  .ht-edge::after { height: 9px; margin-bottom: 1px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 }
 /* phone, 3 columns, square rows */
 @media (max-width: 640px) {
   .home-hero .hero-content { padding: 0 16px; }
-  .home-hero .hero-title { font-size: clamp(2.8rem, 21vw, 7rem); }
+  .home-hero .hero-title { font-size: clamp(2.8rem, 22vw, 7.6rem); }
+  .collage-sort button { font-size: 1rem; }
+  .collage-sort button.active { font-size: 1.05rem; }
 
   .collage-sort-title { display: none; }
   .collage-sort { margin-left: calc(var(--edge) - 12px); }   /* the first choice's text on the edge */
@@ -820,7 +844,7 @@ body.collage-done .home-hero .hero-images {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-graph-tip, .home-graph-tip.show { transition: none; }
+  .home-tile img, .cutout img, .home-hero .hero-cta { transition: none; }
 }
 
 

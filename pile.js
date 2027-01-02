@@ -4,7 +4,7 @@
    Shapes come from img/cutouts/cutouts.json (build_cutouts.py), the physics
    from vendor/planck (Box2D in JavaScript, MIT).
    The title block lies over the pile: cutouts fall and rest behind it.
-   Exposes window.memoPile.at(event) for the wall's hover graph (index.html).
+   Exposes window.memoPile.at(event) for the hover caption (index.html).
    ══════════════════════════════════════════════════════════════════════════ */
 (function() {
   'use strict';
@@ -51,7 +51,10 @@
   /* ── How many, how large, and where they fall ── */
   function plan() {
     var size = Math.max(50, Math.min(W * 0.058, 105));   // side of a square with the cutout's area
-    var area = W * H * (W > 760 ? 0.42 : 0.33);                             // cutout surface: the pile rises past half the screen, lower on phones
+    // cutout surface: past half the screen on a wide window; on phones the pile stays under the button
+    var cta = layer.parentNode.querySelector('.hero-cta');
+    var room = H - (cta.getBoundingClientRect().bottom - layer.getBoundingClientRect().top) - 24;
+    var area = W > 760 ? W * H * 0.42 : W * Math.max(room, 120) * 0.66;
     var count = Math.round(area / (size * size));
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more

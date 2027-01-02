@@ -42,7 +42,7 @@
         <button type="button" data-sort="colour" aria-pressed="false">Colour</button>
         <button type="button" data-sort="format" aria-pressed="false">Format A&ndash;Z</button>
       </div>
-      <p class="collage-sort-note" id="collage-sort-note" aria-live="polite">A random mix of memes and their variants. Hover a tile to see its properties.</p>
+      <p class="collage-sort-note" id="collage-sort-note" aria-live="polite">Memes and their variants, picked at random.</p>
       <div id="hero-images" class="hero-images"></div>
       <div id="hero-collage-sentinel" class="home-collage-sentinel"></div>
     </section>
@@ -70,19 +70,17 @@
       var missing = { gone: {}, failed: {} };
       var isLoading = false;
       var exhausted = false;
-      var allItems = [];
+      var deck = [];             // every meme and variant, shuffled; the wall shows its first HOME_LIMIT
       var sortMode = 'shuffle';
       var lastGroupLabel = null;
       var colours = null;
       var sentinelObs = null;
       var itemsByKey = {};
-      var SVG_NS = 'http://www.w3.org/2000/svg';
-      var TIP_W = 340;
-      var tip = null;            // the hover graph's card, made on first use
-      var tipBody = null;        // the group inside its one SVG, redrawn for each tile
-      var tipTile = null;        // the tile it shows
-      var tipMode = null;        // 'pointer' (follows it) or 'focus' (beside the focused tile)
-      var dismissedTile = null;  // after Escape the card stays away until another tile is reached
+      var tip = null;            // the hover caption, made on first use and moved from meme to meme
+      var tipTile = null;        // the tile or cutout it captions
+      var tipMode = null;        // 'pointer' or 'focus'
+      var tipFrame = 0;          // follows a cutout while it moves
+      var dismissedTile = null;  // after Escape the caption stays away until another tile is reached
 
       function toMemoLocal(str) {
         return String(str || '')
@@ -114,141 +112,96 @@
         return item.type + ':' + (item.photoId || item.slug);
       }
 
-      /* ── Hover graph: a tile's meme as one node with a few of its properties, drawn like the
-         Knowledge-graph walk on the visualizations page, but static and small ── */
-      function shortCount(n) {
-        if (n >= 999500) return (n / 1e6).toFixed(n >= 9950000 ? 0 : 1).replace(/\.0$/, '') + 'M';
-        if (n >= 1000) return Math.round(n / 1000) + 'k';
-        return String(n);
-      }
-
-      // the edges it draws, named as in the ontology (meme_ontology.ttl)
-      function triplesOf(item, onPile) {
+      /* ── Hover caption: the meme gets its name in meme lettering and two properties from the ontology.
+         On the wall it lies along the foot of the tile; on the pile it stands over the cutout ── */
+      // the properties, named as in the ontology (meme_ontology.ttl)
+      function propertiesOf(item) {
         var rows = [];
         if (item.type === 'variant') {
-          if (item.parentName) rows.push(['isVariantOf', item.parentName]);
           if (item.title) rows.push(['variantTitle', item.title]);
           // the uploader's handle stays in the data, not on the home page
         } else {
           if (item.format) rows.push(['hasFormat', item.format]);
           if (item.year) rows.push(['created', item.year]);
-          // the classifier typed the entry's own image, which is not always the picture that was cut out
-          if (item.imageType && !onPile) rows.push(['hasImageType', item.imageType]);
-          if (item.views > 0) rows.push(['views', shortCount(item.views)]);
         }
         return rows;
       }
 
-      function svgEl(tag, attrs, parent) {
-        var el = document.createElementNS(SVG_NS, tag);
-        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
-        if (parent) parent.appendChild(el);
-        return el;
-      }
-
-      // a value cut with an ellipsis to fit its pill
-      function fitText(el, text, maxW) {
-        var s = shortText(text, 40);
-        el.textContent = s;
-        while (el.getComputedTextLength() > maxW && s.length > 1) {
-          s = s.slice(0, -1).trim();
-          el.textContent = s + '…';
+      function drawTip(item) {
+        if (!tip) {
+          tip = document.createElement('span');
+          tip.setAttribute('aria-hidden', 'true');   // the tile's link already carries the meme's name
         }
-      }
-
-      function ensureTip() {
-        if (tip) return;
-        tip = document.createElement('div');
-        tip.className = 'home-graph-tip';
-        tip.setAttribute('aria-hidden', 'true');   // the tile's link already carries the meme's name
-        var svg = svgEl('svg', { width: TIP_W, height: 100, viewBox: '0 0 ' + TIP_W + ' 100' });
-        var clip = svgEl('clipPath', { id: 'home-graph-clip', clipPathUnits: 'objectBoundingBox' }, svgEl('defs', {}, svg));
-        svgEl('circle', { cx: .5, cy: .5, r: .5 }, clip);
-        tipBody = svgEl('g', {}, svg);
-        tip.appendChild(svg);
-        document.body.appendChild(tip);
-      }
-
-      // A small piece of the ontology graph, in the same language as the hero, the trail and the
-      // ontology view: the meme's name as a caption, the meme as a round node, the site's dashed edge to
-      // a dot for each value (coloured like the Knowledge-graph walk where the walk has the property),
-      // and each value written as a triple, "property · value"
-      var TIP_DOT = { hasFormat: '#c8742a', hasImageType: '#8e5cc9' };
-      function drawTip(item, img, onPile) {
-        var rows = triplesOf(item, onPile);
-        var PAD = 16, R = 30, PITCH = 28, CAP = 40;          // CAP: the caption's band
-        var block = rows.length ? PITCH * (rows.length - 1) : 0;
-        var gh = Math.max(2 * R + 8, block + 20);            // the graph's band
-        var H = CAP + gh + PAD - 4;
-        var cx = PAD + R + 2, cy = CAP + gh / 2, DX = cx + R + 40;   // DX: where the dots sit
-        var svg = tipBody.ownerSVGElement;
-        svg.setAttribute('height', H);
-        svg.setAttribute('viewBox', '0 0 ' + TIP_W + ' ' + H);
-        tipBody.textContent = '';
-        var cap = svgEl('text', { 'class': 'hg-cap', x: PAD, y: PAD + 15 }, tipBody);
-        fitText(cap, String(item.type === 'variant' ? (item.parentName || item.label) : item.label).toUpperCase(), TIP_W - 2 * PAD);
-        rows.forEach(function(row, i) {
-          var y = cy - block / 2 + i * PITCH, a = Math.atan2(y - cy, DX - cx);
-          var sx = cx + (R + 3) * Math.cos(a), sy = cy + (R + 3) * Math.sin(a);
-          svgEl('path', { 'class': 'hg-edge', d: 'M' + sx + ',' + sy + 'Q' + ((sx + DX) / 2) + ',' + y + ' ' + (DX - 6) + ',' + y }, tipBody);
-          var dot = svgEl('circle', { 'class': 'hg-dot', cx: DX, cy: y, r: 4 }, tipBody);
-          if (TIP_DOT[row[0]]) dot.style.fill = TIP_DOT[row[0]];
-          var line = svgEl('text', { 'class': 'hg-triple', x: DX + 11, y: y + 4 }, tipBody);
-          var prop = svgEl('tspan', { 'class': 'hg-prop' }, line);
-          prop.textContent = row[0] + ' · ';
-          var value = svgEl('tspan', { 'class': 'hg-value' }, line);
-          fitText(value, row[1], TIP_W - PAD - (DX + 11) - prop.getComputedTextLength());
+        tip.className = 'meme-cap';
+        tip.textContent = '';
+        var name = document.createElement('span');
+        name.className = 'meme-cap-name';
+        name.textContent = shortText(item.type === 'variant' ? (item.parentName || item.label) : item.label, 60);
+        tip.appendChild(name);
+        propertiesOf(item).forEach(function(row) {
+          var line = document.createElement('span');
+          line.className = 'meme-cap-prop';
+          var prop = document.createElement('span');
+          prop.textContent = row[0];
+          line.appendChild(prop);
+          line.appendChild(document.createTextNode(' ' + shortText(row[1], 40)));
+          tip.appendChild(line);
         });
-        svgEl('circle', { 'class': 'hg-node', cx: cx, cy: cy, r: R }, tipBody);
-        svgEl('image', {
-          href: img.currentSrc || img.src, x: cx - R, y: cy - R, width: 2 * R, height: 2 * R,
-          preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#home-graph-clip)'
-        }, tipBody);
-        svgEl('circle', { 'class': 'hg-ring', cx: cx, cy: cy, r: R }, tipBody);
+        return name;
       }
 
-      // pointer: below and right of it, flipped near the edges; focus: beside the tile, or under it on phones
-      function placeTip(e) {
-        var pad = 12, w = tip.offsetWidth, h = tip.offsetHeight, x, y;
-        var minY = document.getElementById('topnav').getBoundingClientRect().bottom + pad;
-        if (tipMode === 'pointer') {
-          x = e.clientX + 16;
-          y = e.clientY + 16;
-          if (x + w > window.innerWidth - pad) x = e.clientX - 16 - w;
-          if (y + h > window.innerHeight - pad) y = e.clientY - 16 - h;
-        } else {
-          // the page may still be scrolling the focused tile into view: wait for it
-          var r = tipTile.getBoundingClientRect();
-          var inView = r.bottom > minY && r.top < window.innerHeight;
-          tip.classList.toggle('show', inView);
-          if (!inView) return;
-          x = r.right + pad;
-          y = r.top + (r.height - h) / 2;
-          if (x + w > window.innerWidth - pad) x = r.left - pad - w;
-          if (x < pad) {
-            x = r.left + (r.width - w) / 2;
-            y = r.bottom + pad;
-            if (y + h > window.innerHeight - pad) y = r.top - pad - h;
-          }
+      // the largest lettering that keeps the name inside its room
+      function fitName(name, size, least, maxH) {
+        name.style.fontSize = size + 'px';
+        while (size > least && (name.offsetHeight > maxH || name.scrollWidth > name.clientWidth)) {
+          size -= 2;
+          name.style.fontSize = size + 'px';
         }
-        tip.style.left = Math.max(pad, Math.min(x, window.innerWidth - w - pad)) + 'px';
-        tip.style.top = Math.max(minY, Math.min(y, window.innerHeight - h - pad)) + 'px';
       }
 
-      function showTip(tile, mode, e) {
+      // over the cutout; under it where the caption would cover the title, the tagline or the button
+      function placeOnPile() {
+        tipFrame = 0;
+        if (!tipTile || !tipTile.isConnected) return hideTip();
+        var r = tipTile.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        var x = Math.max(8, Math.min(r.left + (r.width - w) / 2, document.documentElement.clientWidth - w - 8));
+        var y = r.top - h - 2;
+        var covers = Array.prototype.some.call(document.querySelectorAll('.topnav, .hero-title, .ht-node, .ht-edge, .hero-cta'), function(el) {
+          var b = el.getBoundingClientRect();
+          return x < b.right && x + w > b.left && y < b.bottom && y + h > b.top;
+        });
+        if (covers) y = Math.min(r.bottom + 2, window.innerHeight - h - 4);
+        tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        tipFrame = requestAnimationFrame(placeOnPile);
+      }
+
+      function showTip(tile, mode) {
+        tipMode = mode;
+        if (tile === tipTile) return;
         var item = itemsByKey[tile.dataset.key];
-        var img = tile.querySelector('img');
-        if (!item || !img) return;
-        ensureTip();
-        if (tile !== tipTile) drawTip(item, img, tile.classList.contains('cutout'));
+        if (!item) return hideTip();
+        hideTip();
+        var name = drawTip(item), onPile = tile.classList.contains('cutout');
         tipTile = tile;
         tipMode = mode;
-        tip.classList.add('show');
-        placeTip(e);
+        tile.classList.add('captioned');
+        if (onPile) {
+          tip.classList.add('on-pile');
+          document.body.appendChild(tip);
+          fitName(name, 30, 18, 72);
+          placeOnPile();
+        } else {
+          tile.appendChild(tip);
+          tip.style.transform = '';
+          fitName(name, Math.max(18, Math.min(tile.clientWidth * 0.15, 52)), 14, tile.clientHeight * 0.5);
+        }
       }
 
       function hideTip() {
-        if (tip) tip.classList.remove('show');
+        if (tipFrame) cancelAnimationFrame(tipFrame);
+        tipFrame = 0;
+        if (tip) tip.remove();
+        if (tipTile) tipTile.classList.remove('captioned');
         tipTile = null;
         tipMode = null;
       }
@@ -262,7 +215,7 @@
           if (tipMode === 'pointer') hideTip();
           return;
         }
-        showTip(tile, 'pointer', e);
+        showTip(tile, 'pointer');
       }
 
       function keyboardFocus(el) {
@@ -336,7 +289,7 @@
             a.appendChild(chip);
           }
           lastGroupLabel = group;
-          if (sortMode === 'colour' && colours && colours[item.slug]) {
+          if (sortMode === 'colour' && item.type === 'meme' && colours && colours[item.slug]) {
             var c = colours[item.slug], sw = document.createElement('span');
             sw.className = 'home-tile-swatch';
             sw.style.background = 'hsl(' + c.h + ',' + c.s + '%,' + c.l + '%)';
@@ -402,9 +355,9 @@
         (gaps.failed || []).forEach(function(name) { missing.failed[name] = true; });
         var shuffledQueue = buildQueue(memeRows, variantData);
 
-        queue = shuffledQueue;
-        allItems = shuffledQueue.slice();
-        allItems.forEach(function(item) { itemsByKey[tileKey(item)] = item; });
+        deck = shuffledQueue;
+        queue = deck.slice(0, HOME_LIMIT);
+        deck.forEach(function(item) { itemsByKey[tileKey(item)] = item; });
 
         appendBatch();
         appendBatch();
@@ -423,11 +376,8 @@
         if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', function(e) {
           if (e.matches || HOME_LIMIT >= 360) return;
           HOME_LIMIT = 360;
-          exhausted = cursor >= queue.length;
-          if (exhausted) return;
-          document.body.classList.remove('collage-done');
-          sentinelObs.disconnect();
-          sentinelObs.observe(sentinel);
+          applySort(sortMode);
+          setNote(sortMode);
         });
       }
 
@@ -439,6 +389,9 @@
         return c.s < 12 ? 400 + (100 - c.l) : c.h;
       }
       function sortedItems(mode) {
+        // Arrange orders the memes already on the wall; Shuffle pressed twice draws new ones
+        if (mode === 'shuffle' && sortMode === 'shuffle') deck = shuffle(deck);
+        var allItems = deck.slice(0, HOME_LIMIT);
         if (mode === 'shuffle') return shuffle(allItems);
         var memesOnly = allItems.filter(function(i) { return i.type === 'meme'; });
         var rest = shuffle(allItems.filter(function(i) { return i.type !== 'meme'; }));
@@ -459,9 +412,9 @@
           if (r.top < window.innerHeight * 2) first[t.dataset.key] = r;
         });
         hideTip();
+        queue = sortedItems(mode);
         sortMode = mode;
         lastGroupLabel = null;
-        queue = sortedItems(mode);
         cursor = 0;
         exhausted = false;
         document.body.classList.remove('collage-done'); // set again once the last tile is back in
@@ -495,21 +448,20 @@
           });
         });
       }
-      // the hover graph only exists where there is hover; on touch a tap opens the meme
-      var SHUFFLE_NOTE = desktopHover
-        ? 'A random mix of memes and their variants. Hover a tile to see its properties.'
-        : 'A random mix of memes and their variants. Tap a tile to open it.';
-      document.getElementById('collage-sort-note').textContent = SHUFFLE_NOTE;
+      // the caption only exists where there is hover; on touch a tap opens the meme
+      function setNote(mode) {
+        document.getElementById('collage-sort-note').textContent = {
+          shuffle: HOME_LIMIT + ' memes and variants, picked at random. ' + (desktopHover ? 'Hover one to see its name and properties.' : 'Tap one to open it.'),
+          year: 'The same ' + HOME_LIMIT + ', oldest to newest. A label marks where each year starts. Variants follow at the end.',
+          colour: 'The same ' + HOME_LIMIT + ' by average colour, from red to purple, then greys. The strip on each tile is its colour. Variants follow at the end.',
+          format: 'The same ' + HOME_LIMIT + ' by main format, A to Z. A label marks where each format starts. Variants follow at the end.'
+        }[mode];
+      }
+      setNote('shuffle');
       document.querySelectorAll('.collage-sort button').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var mode = btn.dataset.sort;
-          var NOTES = {
-            shuffle: SHUFFLE_NOTE,
-            year: 'Oldest to newest, by the year each meme appeared. A label marks where each year starts. Variants follow at the end.',
-            colour: 'By average colour, from red through yellow, green and blue to purple, then greys and black and white. The strip on each tile is its colour.',
-            format: 'Grouped by main format, A to Z. A label marks where each format starts. Variants follow at the end.'
-          };
-          document.getElementById('collage-sort-note').textContent = NOTES[mode];
+          setNote(mode);
           document.querySelectorAll('.collage-sort button').forEach(function(b) {
             var on = b === btn;
             b.classList.toggle('active', on);
@@ -547,7 +499,7 @@
           heroContainer.innerHTML = '<p style="grid-column:1 / -1; color:#666; font-size:.85rem; padding: 20px;">Unable to load collage data.</p>';
         });
 
-      // the hover graph: on hover (pointer devices) and on keyboard focus; Escape, scroll and leaving hide it
+      // the caption: on hover (pointer devices) and on keyboard focus; Escape, scroll and leaving hide it
       if (desktopHover) {
         document.addEventListener('mousemove', onPointerMove);
         document.addEventListener('mouseleave', hideTip);
@@ -567,10 +519,9 @@
           hideTip();
         }
       });
-      // a focused tile keeps its card while the page scrolls to it; the pointer's card goes
+      // a focused tile keeps its caption while the page scrolls to it; the pointer's goes
       window.addEventListener('scroll', function() {
-        if (tipMode === 'focus') placeTip();
-        else if (tipMode) hideTip();
+        if (tipMode === 'pointer') hideTip();
       }, { passive: true });
       window.addEventListener('resize', hideTip);
       window.addEventListener('blur', hideTip);
