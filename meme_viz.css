@@ -970,6 +970,8 @@ body.collage-done .home-hero .hero-images {
 }
 .graph-wrap svg { display: block; width: 100%; height: 100%; }
 /* charts made of memes: an ink outline on hover */
+#graph-time svg:focus { outline: none; }
+#graph-time > svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .pic-edge { fill: none; stroke: none; pointer-events: all; }
 .stack:hover .pic-edge, .pic:hover .pic-edge { stroke: var(--ink); stroke-width: 3; }
 .graph-wrap canvas { display: block; }

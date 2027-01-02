@@ -925,10 +925,15 @@ function buildTimeline() {
     (counts[fmt] = counts[fmt] || {})[yr] = (counts[fmt][yr] || 0) + (l.value || 1);
   });
   const mobile = isMobile();
-  const PER = 0.55, PIC = 34;            // pixels per entry; side of the picture beside a name
+  const PER = 0.55, PIC = 42;            // pixels per entry; side of the picture beside a name
   let bottom = 0;
   const rows = nodes.filter(d => d.group === 'format' && counts[d.id]).sort((a, b) => b.count - a.count).map(d => {
-    const points = d3.range(from, to + 1).map(year => ({ year, count: counts[d.id][year] || 0 }));
+    // the links leave out years with a single entry: count those from the lists
+    const all = nodeToMemes[d.id] || [];
+    const points = d3.range(from, to + 1).map(year => {
+      const inYear = new Set(nodeToMemes[String(year)] || []);
+      return { year, count: counts[d.id][year] || all.filter(s => inYear.has(s)).length };
+    });
     const peak = points[d3.maxIndex(points, p => p.count)];
     const h = Math.max(PIC + 18, peak.count * PER + 22);
     bottom += h;
@@ -947,6 +952,9 @@ function buildTimeline() {
   const x = d3.scaleLinear().domain([from, to]).range([0, iW]);
   const g = d3.select(svgEl).append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
+  // the year being read: a line through every row, its year at both ends
+  const reader = g.append('g').style('display', 'none').style('pointer-events', 'none');
+
   const ticks = d3.range(from, to + 1).filter(y => y % (mobile ? 10 : 5) === 0);
   const marks = g.append('g').selectAll('g').data(ticks).join('g').attr('transform', d => `translate(${x(d)},0)`);
   marks.append('line').attr('y2', bottom).attr('stroke', '#d9d4ca').attr('stroke-width', 1);
@@ -962,45 +970,106 @@ function buildTimeline() {
     .style('font-size', TICK_PX + 'px').style('font-weight', 600).style('fill', '#141414')
     .text(d => `${d.peak.count} in ${d.peak.year}`);
 
-  // the year under the pointer; years with one entry or none are not in the data, so it goes to the nearest that is
-  const cursor = row.append('g').style('display', 'none').style('pointer-events', 'none');
-  cursor.append('line').attr('stroke', '#141414').attr('stroke-width', 1);
-  cursor.append('circle').attr('r', 5).attr('fill', '#fff').attr('stroke', '#141414').attr('stroke-width', 2);
-  const nearest = (e, d) => {
-    const year = x.invert(d3.pointer(e, g.node())[0]);
-    return d3.least(d.points.filter(p => p.count), p => Math.abs(p.year - year));
-  };
-  row.append('rect')
-    .attr('y', d => -d.h).attr('width', iW).attr('height', d => d.h).attr('fill', 'transparent').style('cursor', 'pointer')
-    .on('mousemove', function(e, d) {
-      const p = nearest(e, d), c = d3.select(this.parentNode).select('g').style('display', null).attr('transform', `translate(${x(p.year)},0)`);
-      c.select('line').attr('y2', -p.count * PER);
-      c.select('circle').attr('cy', -p.count * PER);
-      showTip(`<b>${d.fmt}</b><br>${p.year}: <b>${p.count}</b> entries<br><small>Click to browse</small>`, e);
-      moveTip(e);
-    })
-    .on('mouseout', function() { d3.select(this.parentNode).select('g').style('display', 'none'); hideTip(); })
-    .on('click', (e, d) => {
-      const p = nearest(e, d), inYear = new Set(nodeToMemes[String(p.year)] || []);
-      const all = nodeToMemes[d.fmt] || [], some = all.filter(s => inYear.has(s));
-      openPanel(`${d.fmt} in ${p.year}`, some.length ? some : all, 'time', d.fmt);
-    });
+  const dots = row.append('circle').attr('r', 4).attr('fill', '#fff').attr('stroke', '#141414').attr('stroke-width', 2).style('display', 'none');
 
-  // name and picture stand in the quiet early years, on the title's left edge
-  const name = row.append('g').attr('transform', d => `translate(0,${-PIC - 12})`).style('cursor', 'pointer')
-    .on('mouseover', (e, d) => {
-      const cell = ATLAS.time && (ATLAS.time.groups[d.fmt] || [])[0];
-      showTip(`<b>${d.fmt}</b><br>` + (cell != null ? `Most viewed of ${d.peak.year}: ${escHtml(slugTitle(ATLAS.time.slugs[cell]))}<br>` : '') +
-        '<small>Click to browse the format</small>', e);
-    })
-    .on('mousemove', moveTip).on('mouseout', hideTip)
-    .on('click', (e, d) => openPanel(d.fmt, nodeToMemes[d.fmt] || [], 'time', 'format'));
-  name.append('g').attr('class', 'pic').each(function(d) {
-    drawPicture(d3.select(this), 'time', ATLAS.time && (ATLAS.time.groups[d.fmt] || [])[0], PIC);
+  // Each row: the format, and its most viewed meme of the year being read (of its peak year at rest).
+  // They stand in the quiet early years, on the title's left edge.
+  const cellOf = (d, year) => ATLAS.time ? (ATLAS.time.groups[`${d.fmt}|${year}`] || [])[0] : null;
+  const browse = (d, year) => {
+    const inYear = new Set(nodeToMemes[String(year)] || []);
+    openPanel(`${d.fmt} in ${year}`, (nodeToMemes[d.fmt] || []).filter(s => inYear.has(s)), 'time', d.fmt);
+  };
+  row.append('rect').attr('y', d => -d.h).attr('width', iW).attr('height', d => d.h).attr('fill', 'transparent')
+    .style('cursor', 'pointer')
+    .on('click', (e, d) => {
+      const year = yearAt(e);
+      if (d.points[year - from].count) browse(d, year);
+    });
+  const name = row.append('g').attr('transform', `translate(0,${-PIC - 8})`).style('cursor', 'pointer');
+  const pics = name.append('g').attr('class', 'pic').on('click', (e, d) => {
+    const cell = cellOf(d, reading || d.peak.year);
+    if (cell != null) location.hash = '#meme/' + encodeURIComponent(ATLAS.time.slugs[cell]);
   });
-  name.append('text').attr('x', PIC + 9).attr('y', PIC / 2).attr('dy', '.35em')
-    .style('font-size', (mobile ? TICK_PX : 15) + 'px').style('font-weight', 600).style('fill', '#141414')
-    .style('paint-order', 'stroke').style('stroke', '#f7f5f0').style('stroke-width', '4px').text(d => d.fmt);
+  pics.each(function(d) { drawPicture(d3.select(this), 'time', cellOf(d, d.peak.year) ?? 0, PIC); });
+  const halo = t => t.style('paint-order', 'stroke').style('stroke', '#f7f5f0').style('stroke-width', '4px').style('stroke-linejoin', 'round');
+  name.append('text').attr('x', PIC + 10).attr('y', 16).call(halo)
+    .style('font-size', (mobile ? 14 : 15) + 'px').style('font-weight', 600).style('fill', '#141414').text(d => d.fmt)
+    .on('click', (e, d) => openPanel(d.fmt, nodeToMemes[d.fmt] || [], 'time', 'format'));
+  const titles = name.append('text').attr('x', PIC + 10).attr('y', 34).call(halo)
+    .style('font-size', TICK_PX + 'px').style('fill', MUTED_INK).style('pointer-events', 'none');
+  tops.call(halo);
+  const longest = mobile ? 20 : 44;
+
+  const bar = reader.append('line').attr('y1', -4).attr('y2', bottom + 4).attr('stroke', '#141414').attr('stroke-width', 1);
+  const badges = reader.selectAll('g').data([-15, bottom + 15]).join('g').attr('transform', y => `translate(0,${y})`);
+  badges.append('rect').attr('x', -24).attr('y', -11).attr('width', 48).attr('height', 22).attr('fill', '#141414');
+  badges.append('text').attr('text-anchor', 'middle').attr('dy', '.35em').attr('fill', '#fff')
+    .style('font-size', TICK_PX + 'px').style('font-weight', 600);
+  reader.raise();
+
+  let reading = -1;   // the year being read; null at rest
+  function read(year) {
+    if (year === reading) return;
+    reading = year;
+    reader.style('display', year ? null : 'none');
+    dots.style('display', d => year && d.points[year - from].count ? null : 'none');
+    if (year) {
+      bar.attr('x1', x(year)).attr('x2', x(year));
+      badges.attr('transform', y => `translate(${Math.max(24, Math.min(iW - 24, x(year)))},${y})`).select('text').text(year);
+      dots.attr('cx', x(year)).attr('cy', d => -d.points[year - from].count * PER);
+    }
+    tops.each(function(d) {
+      const n = year ? d.points[year - from].count : d.peak.count, at = x(year || d.peak.year);
+      const end = at > iW - 46;
+      d3.select(this).attr('x', year ? at + (end ? -9 : 9) : at).attr('y', -n * PER - 6)
+        .attr('text-anchor', !year ? 'middle' : end ? 'end' : 'start')
+        .text(year ? n || '' : `${n} in ${d.peak.year}`);
+    });
+    pics.each(function(d) {
+      const cell = cellOf(d, year || d.peak.year), a = ATLAS.time, pic = d3.select(this);
+      pic.style('visibility', cell == null ? 'hidden' : null);
+      if (cell != null) pic.select('svg').attr('viewBox', `${cell % a.cols * a.cell} ${Math.floor(cell / a.cols) * a.cell} ${a.cell} ${a.cell}`);
+    });
+    titles.text(d => {
+      const y = year || d.peak.year, cell = cellOf(d, y);
+      if (cell == null) return d.points[y - from].count ? '' : 'No entries';
+      let t = ATLAS.time.slugs[cell];
+      try { t = decodeURIComponent(t); } catch (e) { /* not encoded */ }
+      t = slugTitle(t);
+      return t.length > longest ? t.slice(0, longest - 1).trim() + '…' : t;
+    });
+    svgEl.setAttribute('aria-valuenow', year || to);
+    svgEl.setAttribute('aria-valuetext', year
+      ? `${year}: ` + [...rows].sort((a, b) => b.points[year - from].count - a.points[year - from].count).slice(0, 3)
+        .map(d => `${d.fmt} ${d.points[year - from].count}`).join(', ')
+      : 'Peak year of each format');
+  }
+  function yearAt(e) {
+    return Math.max(from, Math.min(to, Math.round(x.invert(d3.pointer(e, g.node())[0]))));
+  }
+  read(null);
+
+  svgEl.style.touchAction = 'pan-y';   // a finger moves through the years sideways and still scrolls the page
+  svgEl.setAttribute('tabindex', '0');
+  svgEl.setAttribute('role', 'slider');
+  svgEl.setAttribute('aria-label', 'Year');
+  svgEl.setAttribute('aria-valuemin', from);
+  svgEl.setAttribute('aria-valuemax', to);
+  d3.select(svgEl)
+    .on('pointerdown pointermove', e => read(yearAt(e)))
+    .on('pointerleave', e => { if (e.pointerType === 'mouse') read(null); })
+    .on('blur', () => read(null))
+    .on('keydown', e => {
+      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[e.key];
+      if (step) read(Math.max(from, Math.min(to, reading ? reading + step : 2019)));
+      else if (e.key === 'Home' || e.key === 'End') read(e.key === 'Home' ? from : to);
+      else if (e.key === 'Enter' && reading) {
+        const d = d3.greatest(rows, r => r.points[reading - from].count);
+        browse(d, reading);
+      } else if (e.key === 'Escape') read(null);
+      else return;
+      e.preventDefault();
+    });
 
   if (CALM) return;
   hills.attr('transform', 'scale(1,0)');

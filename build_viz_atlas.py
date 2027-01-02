@@ -1,6 +1,6 @@
 """Picture sheets for two charts on visualizations.html, written to img/viz/.
 
-  time.webp        one meme per format, from the year in which the format has most entries
+  time.webp        the most viewed meme of each format in each year
   popularity.webp  the most viewed memes of each format, enough for one per 10,000 average views
   atlas.json     for each sheet its cell size and columns, and for each group the cells' numbers and slugs
 
@@ -63,22 +63,15 @@ def sheet(name, cell, groups):
 os.makedirs(OUT, exist_ok=True)
 graphs = data['graphs']
 
-time_groups, used = {}, set()
+time_groups = {}
 node = graphs['time']['nodeToMemes']
 formats = [n for n in graphs['time']['nodes'] if n['group'] == 'format']
-counts = {}
-for link in graphs['time']['links']:
-    years = counts.setdefault(link['target'], {})
-    years[int(link['source'])] = years.get(int(link['source']), 0) + link.get('value', 1)
-for fmt in sorted(formats, key=lambda n: n['count']):       # small formats choose first
-    years = counts[fmt['id']]
-    peak = min(y for y in years if years[y] == max(years.values()))
-    in_year = set(node.get(str(peak), []))
-    pick = ranked([s for s in node.get(fmt['id'], []) if s in in_year])
-    if pick:
-        one = next((s for s in pick if s not in used), pick[0])
-        used.add(one)
-        time_groups[fmt['id']] = [one]
+for fmt in formats:
+    for year in (n['year'] for n in graphs['time']['nodes'] if n['group'] == 'year'):
+        in_year = set(node.get(str(year), []))
+        pick = ranked([s for s in node.get(fmt['id'], []) if s in in_year])
+        if pick:
+            time_groups[f"{fmt['id']}|{year}"] = pick[:1]
 
 pop = graphs['popularity']
 # no meme (and no picture) appears twice: the formats with the least to spare choose first
@@ -96,7 +89,7 @@ for fmt in sorted(need, key=lambda f: len(choice[f]) - need[f]):
     if len(pop_groups[fmt]) < need[fmt]:
         print(fmt, 'has', len(pop_groups[fmt]), 'pictures for', need[fmt])
 
-atlas = {'time': sheet('time', 104, time_groups), 'popularity': sheet('popularity', 68, pop_groups)}
+atlas = {'time': sheet('time', 84, time_groups), 'popularity': sheet('popularity', 68, pop_groups)}
 atlas['popularity']['perPicture'] = PER_PICTURE
 with open(os.path.join(OUT, 'atlas.json'), 'w', encoding='utf-8', newline='\n') as f:
     json.dump(atlas, f, ensure_ascii=False, separators=(',', ':'))
