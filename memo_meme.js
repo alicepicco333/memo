@@ -98,6 +98,24 @@
     }, { capture: true, passive: true });
     window.addEventListener('hashchange', function() { root.classList.remove('nav-away'); });
 
+    // the doge turns once when clicked, then goes home; on the home page it goes back to the top
+    var doge = document.querySelector('.topnav-brand');
+    doge.addEventListener('click', function(e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;      // a new tab or window, as usual
+      var home = doge.hasAttribute('aria-current');
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm && !home) return;
+      e.preventDefault();
+      if (home) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      if (calm || doge.dataset.turning) return;
+      doge.dataset.turning = '1';
+      doge.firstElementChild.animate({ rotate: ['0deg', '360deg'] }, { duration: 500, easing: 'cubic-bezier(.45, 0, .2, 1)' });
+      setTimeout(function() {
+        delete doge.dataset.turning;
+        if (!home) location.href = doge.href;
+      }, 480);
+    });
+
     card = document.createElement('div');
     card.className = 'rm-card';
     card.id = 'rm-card';
