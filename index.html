@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>The Meme Ontology</title>
   <meta name="description" content="5,000 internet memes from Know Your Meme, modelled as an OWL 2 knowledge graph."/>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23111%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-family=%22Impact,sans-serif%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%23fff%22%3EM%3C/text%3E%3C/svg%3E"/>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
@@ -13,9 +14,8 @@
 </head>
 <body class="home-page">
   <nav class="topnav" id="topnav">
-    <a class="topnav-brand" href="index.html">The Meme Ontology</a>
+    <a class="topnav-brand" aria-current="page" href="index.html">The Meme Ontology</a>
     <div class="topnav-links">
-      <a class="topnav-link active" aria-current="page" href="index.html">Home</a>
       <a class="topnav-link" href="visualizations.html">Visualizations</a>
       <a class="topnav-link" href="visualizations.html#dataset">Dataset</a>
       <a class="topnav-link" href="visualizations.html#ontology">Ontology</a>
@@ -147,16 +147,6 @@
           line.appendChild(document.createTextNode(' ' + shortText(row[1], 40)));
           tip.appendChild(line);
         });
-        return name;
-      }
-
-      // the largest lettering that keeps the name inside its room
-      function fitName(name, size, least, maxH) {
-        name.style.fontSize = size + 'px';
-        while (size > least && (name.offsetHeight > maxH || name.scrollWidth > name.clientWidth)) {
-          size -= 2;
-          name.style.fontSize = size + 'px';
-        }
       }
 
       // over the cutout; under it where the caption would cover the title, the tagline or the button
@@ -181,19 +171,18 @@
         var item = itemsByKey[tile.dataset.key];
         if (!item) return hideTip();
         hideTip();
-        var name = drawTip(item), onPile = tile.classList.contains('cutout');
+        drawTip(item);
+        var onPile = tile.classList.contains('cutout');
         tipTile = tile;
         tipMode = mode;
         tile.classList.add('captioned');
         if (onPile) {
           tip.classList.add('on-pile');
           document.body.appendChild(tip);
-          fitName(name, 30, 18, 72);
           placeOnPile();
         } else {
           tile.appendChild(tip);
           tip.style.transform = '';
-          fitName(name, Math.max(18, Math.min(tile.clientWidth * 0.15, 52)), 14, tile.clientHeight * 0.5);
         }
       }
 

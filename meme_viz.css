@@ -66,22 +66,19 @@ button, input, select, textarea { font-family: inherit; }
 a { text-underline-offset: 3px; }
 ::selection { background: var(--tint); color: var(--ink); }
 
-/* Scrollbars: a square grey thumb set into the paper (3.4:1, like the input lines), ink while in use.
+/* Scrollbars: a square white thumb with an ink outline, solid ink while held.
    Chromium and Safari read the ::-webkit- rules; Firefox reads the standard properties (kept out of
    Chromium, where they would switch the ::-webkit- styling off). Mouse and trackpad only: touch screens
    keep their own thin overlay bars, which take no room. */
 @media (hover: hover) and (pointer: fine) {
-  ::-webkit-scrollbar { width: 12px; height: 12px; }
-  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    min-height: 40px;
-    border: 3px solid transparent;
-    background: var(--line) padding-box;
-  }
-  ::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted); }
-  ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--ink); }
+  /* in the title's lettering: white with a thin ink outline, solid ink when held */
+  ::-webkit-scrollbar { width: 16px; height: 16px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { min-height: 48px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
+  ::-webkit-scrollbar-thumb:hover { background: #d9d4ca; }
+  ::-webkit-scrollbar-thumb:active { background: var(--ink); }
   @supports (-moz-appearance: none) {
-    * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    * { scrollbar-color: var(--ink) var(--bg); }
   }
 }
 
@@ -143,16 +140,16 @@ a { text-underline-offset: 3px; }
   margin-left: auto;
   padding-left: 24px;   /* never closer than this to the brand */
 }
-/* the bar's destinations in capitals, lightly tracked (the dropdown's chart names stay in sentence case) */
+/* the bar's destinations: body font, all lowercase at rest; Impact capitals when selected */
 .topnav-link, .rm-btn span {
-  font-size: .75rem;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font-size: .95rem;
+  text-transform: lowercase;
 }
+@media (min-width: 1180px), (max-width: 768px) { .topnav-link, .rm-btn span { font-size: 1rem; } }
 /* tablets: the same bar, tighter, and Random meme as its icon alone */
 @media (min-width: 769px) and (max-width: 1179px) {
   .topnav-links { gap: 0; }
-  .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; letter-spacing: .03em; }
+  .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; }
 }
 @media (min-width: 769px) and (max-width: 999px) {
   .rm-btn { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
@@ -173,10 +170,24 @@ a { text-underline-offset: 3px; }
    the site's caption face, in ink; no underline */
 .topnav-link.active {
   font-family: var(--impact);
-  font-size: .85rem;
+  font-size: 1.2rem;
   font-weight: 400;
-  letter-spacing: .05em;
+  letter-spacing: .045em;
+  text-transform: uppercase;
   color: var(--ink);
+}
+/* a newly selected link lands with two small bounces: on a new page, and when the view changes in place */
+@keyframes nav-bounce {
+  0%   { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  28%  { transform: translateY(-10px); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  54%  { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  70%  { transform: translateY(-4px);  animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  86%  { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  93%  { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .topnav-link.active, .rm-btn[aria-expanded="true"] span { animation: nav-bounce .62s both; }
 }
 
 
@@ -198,8 +209,9 @@ a { text-underline-offset: 3px; }
 .rm-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .rm-btn svg circle { fill: currentColor; stroke: none; }
 .rm-btn:hover svg { transform: rotate(-12deg); transition: transform .2s; }
-/* open: the label takes the selected state (Impact), like the current page */
-.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: .85rem; font-weight: 400; letter-spacing: .05em; }
+/* open: the label takes the selected state (Impact), like the current page. It keeps the resting width, so the links stay put */
+.rm-btn span { min-width: 7.6rem; text-align: left; }
+.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: 1.15rem; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
 .rm-card {
   position: fixed;
   top: calc(var(--nav-h) + 10px);
@@ -231,14 +243,17 @@ a { text-underline-offset: 3px; }
   paint-order: stroke fill;
   text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
 }
-.rm-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px 0; font-size: .66rem; color: var(--muted); }
+.rm-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 12px 12px 0; font-size: .95rem; color: var(--ink); }
 .rm-actions { display: flex; gap: 8px; padding: 10px 12px 12px; }
 .rm-again, .rm-open {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 7px 10px;
   border: 1px solid var(--ink);
-  font-size: .85rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -286,7 +301,7 @@ a { text-underline-offset: 3px; }
   .topnav-brand { font-size: 1rem; line-height: 1; }
 }
 @media (min-width: 769px) and (max-width: 859px) {
-  .topnav-link { padding: 0 5px; letter-spacing: .02em; }
+  .topnav-link { padding: 0 5px; }
 }
 
 
@@ -296,7 +311,7 @@ a { text-underline-offset: 3px; }
   z-index: 60;
   background: #141414;
   color: #d9d4ca;
-  font-size: .9rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 body.home-page .site-footer { z-index: 290; }   /* above the wall, below the bar (300) */
@@ -322,7 +337,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 .site-footer-about p { margin: 0; max-width: 48ch; color: #bdb6a9; }
 .site-footer-col { display: flex; flex-direction: column; gap: 6px; }
-.site-footer-col span { margin-bottom: 6px; font-size: .85rem; font-weight: 600; color: #a19a8f; }
+.site-footer-col span { margin-bottom: 6px; font-size: .9375rem; font-weight: 600; color: #a19a8f; }
 .site-footer a { color: #f2efe8; text-decoration: none; }
 .site-footer-col a:hover, .site-footer-col a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .site-footer-base {
@@ -331,7 +346,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   justify-content: space-between;
   gap: 8px 24px;
   padding: 0 var(--edge) 22px;
-  font-size: .78rem;
+  font-size: .9375rem;
   color: #8a8378;
 }
 @media (max-width: 768px) {
@@ -585,7 +600,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   align-items: center;
   padding: 0;
   font-family: var(--mono);
-  font-size: .875rem;
+  font-size: 1rem;
   font-weight: 400;
 }
 .ht-edge::before, .ht-edge::after {
@@ -638,7 +653,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   border: 0;
   background: var(--bg);
   color: var(--ink);
-  font-size: .9rem;
+  font-size: 1rem;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -684,9 +699,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .collage-sort-note {
   max-width: 70ch;
   margin: 0 var(--edge) 24px;
-  font-size: .9rem;
+  font-size: 1.05rem;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--ink);
 }
 
 /* the wall: on the page's edge, 4 px gutters */
@@ -739,44 +754,34 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-tile-swatch { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
 .home-collage-sentinel { width: 100%; height: 1px; margin: 0; }
 
-/* the hover caption (drawTip in index.html): the meme's name in the title's lettering, white with a black
-   outline, and two properties under it. No card and no fade: the image keeps its colours */
+/* the hover label (drawTip in index.html): a small white rectangle in the tile's corner, with the meme's name
+   in the body font and two properties in mono. The image around it keeps its colours */
 .meme-cap {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 8px;
+  bottom: 8px;
   z-index: 3;
   display: block;
-  padding: 0 10px 14px;
-  color: #fff;
-  text-align: center;
-  paint-order: stroke fill;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+  max-width: calc(100% - 16px);
+  padding: 7px 10px 8px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
   pointer-events: none;
 }
-.meme-cap.on-pile { position: fixed; top: 0; right: auto; bottom: auto; z-index: 90; width: max-content; max-width: 270px; padding: 4px 6px; }
+.meme-cap.on-pile { position: fixed; top: 0; left: 0; bottom: auto; z-index: 90; width: max-content; max-width: 270px; }
+.meme-cap-name, .meme-cap-prop { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .meme-cap-name {
-  display: block;
-  font-family: var(--impact);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  -webkit-text-stroke: 2px var(--ink);
-}
-.meme-cap-prop {
-  display: block;
-  margin-top: 4px;
+  -webkit-line-clamp: 3;
+  margin-bottom: 3px;
   font-family: var(--ui);
-  font-size: .9rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  line-height: 1.25;
-  -webkit-text-stroke: 2px var(--ink);
+  line-height: 1.2;
 }
-.meme-cap-prop span { font-weight: 500; }
+.meme-cap-name::first-letter { text-transform: uppercase; }
+.meme-cap-prop { -webkit-line-clamp: 2; font-family: var(--mono); font-size: .875rem; line-height: 1.35; }
 
 /* the end of the wall fades out; the link stands below it, on the edge */
 body.collage-done .home-hero .hero-images {
@@ -950,9 +955,9 @@ body.collage-done .home-hero .hero-images {
   text-wrap: pretty;
 }
 .viz-finding-memes { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.viz-finding-memes a { display: block; width: 64px; height: 64px; }
-.viz-finding-memes img { display: block; width: 64px; height: 64px; object-fit: cover; background: #ecebe6; }
-.viz-finding-memes a:hover img { opacity: .85; }
+.viz-finding-memes a { display: block; width: 64px; height: 64px; overflow: hidden; }
+.viz-finding-memes img { display: block; width: 64px; height: 64px; object-fit: cover; background: #ecebe6; transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.viz-finding-memes a:hover img { transform: scale(1.06); }   /* images never fade or whiten on hover, here or anywhere */
 /* how the chart encodes the data, under the chart */
 .viz-howto { max-width: calc(72ch + 32px + var(--gutter-l)); margin: 0; padding: 16px 32px 0 var(--gutter-l); font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .viz-howto-label { font-weight: 600; color: var(--ink); }
@@ -1220,8 +1225,7 @@ body.collage-done .home-hero .hero-images {
 .fam-link { fill: none; stroke-width: 1.6; stroke-opacity: .55; transition: stroke-opacity .15s, stroke-width .15s; }
 .fam-link.hot { stroke-opacity: 1; stroke-width: 3; }
 .fam-link.dim { stroke-opacity: .12; }
-.fam-node { cursor: pointer; transition: opacity .15s; }
-.fam-node.dim { opacity: .3 !important; }
+.fam-node { cursor: pointer; }
 .fam-node:focus { outline: none; }
 .fam-node:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
 .fam-caption { font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
@@ -1345,10 +1349,7 @@ body.collage-done .home-hero .hero-images {
   padding: 12px;
   overflow-y: scroll;
 }
-.node-panel ::-webkit-scrollbar { width: 8px; }
-.node-panel ::-webkit-scrollbar-track { background: var(--bg); }
-.node-panel ::-webkit-scrollbar-thumb { background: #ccc; }
-.node-panel ::-webkit-scrollbar-thumb:hover { background: #999; }
+.node-panel ::-webkit-scrollbar { width: 12px; }
 .meme-thumb { display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
 .meme-thumb-img { flex-shrink: 0; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
 .meme-thumb-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1756,7 +1757,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .onto-graph .og-node.og-meme .og-meme-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: stroke-width 160ms ease-out; }
 .onto-graph .og-node.og-meme:hover .og-meme-ring { stroke-width: 3; }
 .onto-graph.focus .og-link, .onto-graph.focus .og-node { opacity: .15; }
-.onto-graph.focus .og-link.on, .onto-graph.focus .og-node.on { opacity: 1; }
+.onto-graph.focus .og-link.on, .onto-graph.focus .og-node.on, .onto-graph.focus .og-node.og-meme { opacity: 1; }
 .onto-graph.focus .og-plabel.on { opacity: 1; }
 .onto-graph.no-individuals .og-node.individual:not(.og-meme), .onto-graph.no-individuals .og-link.inst { display: none; }
 .onto-graph-info { min-height: 4.5em; max-width: 80ch; padding: 12px 0 16px; font-size: .9rem; color: var(--text); }
