@@ -92,6 +92,7 @@ JUDGES = {
         "repo": "ggml-org/InternVL3-8B-Instruct-GGUF",
         "model": "InternVL3-8B-Instruct-Q4_K_M.gguf",
         "mmproj": "mmproj-InternVL3-8B-Instruct-Q8_0.gguf",
+        "server_args": ["--load-mode", "none"],  # measured: RAM 4.8 -> 1.0 GB, same speed
     },
     "qwen3vl-8b": {
         "label": "Qwen3-VL-8B-Instruct (Alibaba Qwen)",
@@ -277,7 +278,8 @@ def server_command(judge, port=8090, ctx=8192, parallel=2):
             "--host", "127.0.0.1", "--port", str(port),
             "-ngl", "99", "-c", str(ctx), "--parallel", str(parallel),
             "-fa", "on", "--no-webui", "--reasoning-budget", "0",
-            "-cram", "0"]  # no prompt cache in RAM: the default may take 8 GB
+            "-cram", "0",  # no prompt cache in RAM: the default may take 8 GB
+            *JUDGES[judge].get("server_args", [])]
 
 
 def fetch_model(judge):
