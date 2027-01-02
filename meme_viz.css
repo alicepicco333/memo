@@ -31,12 +31,28 @@
   --serif:     'Newsreader', 'Iowan Old Style', Georgia, serif;
   --ui:        'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
   --mono:      'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  /* the title scale, about 1.5 a step: page, chapter, section, small heading. The home title stands above it */
+  --t-page:    clamp(3.25rem, 6.4vw, 6rem);
+  --t-long:    clamp(2.75rem, 4.4vw, 4.25rem);   /* page titles of a sentence or a meme's name */
+  --t-chapter: clamp(2.5rem, 4.4vw, 4.25rem);
+  --t-section: clamp(2rem, 2.8vw, 2.5rem);
+  --t-small:   1.35rem;
   --panel-w:   400px;
   --dot-nav-w: 208px;
-  --nav-h:     48px;
+  --nav-h:     72px;      /* the floating bar (12 + 48) and the space under it */
+  --edge:      24px;      /* the one left edge: logo, Arrange, wall, footer (16 px on tablets and phones, like the bar) */
+}
+@media (max-width: 1024px) { :root { --edge: 16px; } }
+@media (max-width: 768px) {
+  :root { --t-page: clamp(2.5rem, 13vw, 4.5rem); --t-long: clamp(2.1rem, 10.5vw, 3.5rem); --t-chapter: clamp(1.9rem, 9.4vw, 3.25rem); --t-section: 1.7rem; --t-small: 1.25rem; }
 }
 
 html { scroll-behavior: smooth; }
+/* pulled past its end, the page shows the footer's ink, not paper (the body paints the paper above it) */
+@supports (animation-timeline: scroll()) {
+  html { animation: past-the-end linear both; animation-timeline: scroll(root); }
+  @keyframes past-the-end { 0%, 60% { background-color: #f7f5f0; } 61%, 100% { background-color: #141414; } }
+}
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -64,22 +80,25 @@ button, input, select, textarea { font-family: inherit; }
 a { text-underline-offset: 3px; }
 ::selection { background: var(--tint); color: var(--ink); }
 
-/* Scrollbars: a square grey thumb set into the paper (3.4:1, like the input lines), ink while in use.
-   Chromium and Safari read the ::-webkit- rules; Firefox reads the standard properties (kept out of
-   Chromium, where they would switch the ::-webkit- styling off). Mouse and trackpad only: touch screens
-   keep their own thin overlay bars, which take no room. */
-@media (hover: hover) and (pointer: fine) {
+/* Scrollbars: a slim ink bar; on the page itself the nerd face (scrollbar-face.svg) rides in the middle of it.
+   Chromium and Safari read the ::-webkit- rules; Firefox allows only the two colours of the standard property
+   (kept out of Chromium, where it would switch the ::-webkit- styling off). Touch screens keep their own thin bars. */
+@media (any-hover: hover) and (any-pointer: fine) {
   ::-webkit-scrollbar { width: 12px; height: 12px; }
-  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    min-height: 40px;
-    border: 3px solid transparent;
-    background: var(--line) padding-box;
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid var(--bg); border-radius: 0; background: var(--ink); }
+  ::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+  :is(html, body, .page)::-webkit-scrollbar { width: 24px; }
+  :is(html, body, .page)::-webkit-scrollbar-thumb {
+    min-height: 72px;
+    border: 0;
+    background:
+      url("scrollbar-face.svg") center / 22px 22px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 6px 100% no-repeat;
   }
-  ::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: var(--muted); }
-  ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--ink); }
+  :is(html, body, .page)::-webkit-scrollbar-thumb:is(:hover, :active) { background-size: 24px 24px, 10px 100%; }
   @supports (-moz-appearance: none) {
-    * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    * { scrollbar-color: var(--ink) var(--bg); }
   }
 }
 
@@ -88,8 +107,8 @@ a { text-underline-offset: 3px; }
 .onto-graph-legend i[style*="border-radius"] { border-radius: 50% !important; }
 
 /* Titles: Impact, in capitals, like a meme caption */
-.sec-header h2, .page-inner h1, .ds-sec-title, .onto-doc-header h1, .onto-doc-sec h2, .meme-page-info h1,
-.story-step h3, .stat-num, .ds-ov-num, .loader-text {
+.viz-chapter h2, .sec-header h3, .page-inner h1, .about-part, .ds-sec-title, .onto-doc-header h1, .onto-doc-sec h2, .meme-page-info h1,
+.stat-num, .ds-ov-num, .loader-text {
   font-family: var(--impact);
   font-weight: 400;
   letter-spacing: .045em;
@@ -99,58 +118,55 @@ a { text-underline-offset: 3px; }
 }
 
 
-/* ── Top bar ──────────────────────────────────────────────────────────────── */
+/* ── Floating bar ─────────────────────────────────────────────────────────── */
+/* the doge floats on its own at the left edge; the links sit at the right edge in one white box as wide as they are.
+   The page scrolls and the memes fall behind both */
 .topnav {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 12px;
+  right: var(--edge);
   z-index: 300;
-  height: var(--nav-h);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px 0 24px;
-  background: var(--bg);
-}
-/* a hairline only once content scrolls under the bar (browsers without scroll-linked animation keep none) */
-@supports (animation-timeline: scroll()) {
-  .topnav {
-    animation: nav-edge linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 72px;
-  }
-}
-@keyframes nav-edge {
-  from { box-shadow: 0 1px 0 rgba(20, 20, 20, 0); }
-  to   { box-shadow: 0 1px 0 rgba(20, 20, 20, .12); }
+  height: 48px;
+  padding: 0 6px;
+  background: #fff;
 }
 
+/* scrolling down puts the links away, scrolling up brings them back (memo_meme.js). They stay reachable with Tab,
+   which brings them back too; the doge stays, except on phones */
+.topnav, .topnav-brand { transition: transform .24s cubic-bezier(.23, 1, .32, 1); }
+.nav-away .topnav:not(:has(:focus-visible)) { transform: translateY(-64px); }
+@media (max-width: 768px) { .nav-away .topnav-brand:not(:focus-visible) { transform: translateY(-72px); } }
+@media (prefers-reduced-motion: reduce) { .topnav, .topnav-brand { transition: none; } }
+
 .topnav-brand {
-  font-family: var(--impact);
-  font-size: 1.3rem;
-  font-weight: 400;
-  letter-spacing: .045em;
-  line-height: 1.08;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-decoration: none;
+  position: fixed;
+  top: 8px;
+  left: var(--edge);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  height: 56px;
 }
+.topnav-brand img { display: block; width: auto; height: 56px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) { .topnav-brand:hover img { transform: scale(1.12) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .topnav-brand img { transition: none; } }
 .topnav-links {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
-  padding-left: 24px;   /* never closer than this to the brand */
 }
-/* the bar's destinations in capitals, lightly tracked (the dropdown's chart names stay in sentence case) */
+/* the bar's destinations: body font, all lowercase at rest; Impact capitals when selected */
 .topnav-link, .rm-btn span {
-  font-size: .75rem;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font-size: .95rem;
+  text-transform: lowercase;
 }
+@media (min-width: 1180px), (max-width: 768px) { .topnav-link, .rm-btn span { font-size: 1rem; } }
 /* tablets: the same bar, tighter, and Random meme as its icon alone */
 @media (min-width: 769px) and (max-width: 1179px) {
   .topnav-links { gap: 0; }
-  .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; letter-spacing: .03em; }
+  .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; }
 }
 @media (min-width: 769px) and (max-width: 999px) {
   .rm-btn { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
@@ -171,10 +187,24 @@ a { text-underline-offset: 3px; }
    the site's caption face, in ink; no underline */
 .topnav-link.active {
   font-family: var(--impact);
-  font-size: .85rem;
+  font-size: 1.4rem;
   font-weight: 400;
-  letter-spacing: .05em;
+  letter-spacing: .065em;      /* open enough to read Impact at this size */
+  text-transform: uppercase;
   color: var(--ink);
+}
+/* a newly selected link lands with two small bounces: on a new page, and when the view changes in place */
+@keyframes nav-bounce {
+  0%   { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  28%  { transform: translateY(-10px); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  54%  { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  70%  { transform: translateY(-4px);  animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  86%  { transform: translateY(0);     animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  93%  { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .topnav-link.active, .rm-btn[aria-expanded="true"] span { animation: nav-bounce .62s both; }
 }
 
 
@@ -196,16 +226,17 @@ a { text-underline-offset: 3px; }
 .rm-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .rm-btn svg circle { fill: currentColor; stroke: none; }
 .rm-btn:hover svg { transform: rotate(-12deg); transition: transform .2s; }
-/* open: the label takes the selected state (Impact), like the current page */
-.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: .85rem; letter-spacing: .05em; }
+/* open: the label takes the selected state (Impact), like the current page. It keeps the resting width, so the links stay put */
+.rm-btn span { min-width: 8.6rem; text-align: left; }
+.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: 1.3rem; font-weight: 400; letter-spacing: .055em; text-transform: uppercase; }
 .rm-card {
   position: fixed;
-  top: calc(var(--nav-h) + 10px);
-  right: 16px;
+  top: 68px;
+  right: var(--edge);
   z-index: 450;
   width: 300px;
-  background: var(--surface);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, .2);
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(20, 20, 20, .07);
   opacity: 0;
   transform: translateY(-6px);
   pointer-events: none;
@@ -215,27 +246,20 @@ a { text-underline-offset: 3px; }
 .rm-figure { position: relative; height: 260px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #111; }
 .rm-figure img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .2s; }
 .rm-card.loading .rm-figure img { opacity: .35; }
-.rm-caption {
-  position: absolute;
-  left: 8px; right: 8px; bottom: 8px;
-  font-family: var(--impact);
-  font-size: 1.45rem;
-  line-height: 1.05;
-  text-align: center;
-  text-transform: uppercase;
-  color: #fff;
-  -webkit-text-stroke: 1.5px #000;
-  paint-order: stroke fill;
-  text-shadow: 0 2px 0 #000;
-}
-.rm-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px 0; font-size: .66rem; color: var(--muted); }
+/* name and properties as on the home page's hover labels: body font, then mono */
+.rm-name { margin: 0; padding: 12px 14px 4px; font-size: 1.15rem; font-weight: 600; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.rm-name::first-letter { text-transform: uppercase; }
+.rm-meta { display: grid; padding: 0 14px; font-family: var(--mono); font-size: .875rem; line-height: 1.4; color: var(--ink); }
 .rm-actions { display: flex; gap: 8px; padding: 10px 12px 12px; }
 .rm-again, .rm-open {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 7px 10px;
   border: 1px solid var(--ink);
-  font-size: .85rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -253,37 +277,28 @@ a { text-underline-offset: 3px; }
 .rm-open { background: var(--ink); color: #fff; }
 
 @media (max-width: 768px) {
-  .topnav {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 10px 0 0;
-  }
-  .topnav-brand { padding: 0 16px; font-size: 1.1rem; }
+  /* phones: the bar takes the rest of the row beside the doge; its links scroll */
+  .topnav { left: calc(var(--edge) + 56px); padding: 0 2px 0 4px; }
+  .topnav-brand img { height: 48px; }
   .topnav-links {
+    flex: 1 1 0;
+    min-width: 0;
     gap: 2px;
-    margin-left: 0;
-    padding: 0 12px;
+    padding-right: 24px;   /* the last link clears the fade */
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
   .topnav-links::-webkit-scrollbar { display: none; }
   .topnav-link { flex-shrink: 0; justify-content: center; white-space: nowrap; }
-  .rm-btn { position: absolute; top: 2px; right: 4px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
+  .rm-btn { flex: 0 0 44px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
-  .rm-card { left: 12px; right: 12px; width: auto; }
-}
-@media (min-width: 769px) and (max-width: 1024px) {
-  .topnav { padding: 0 16px; }
-}
-/* tablets: the name sits on two lines on purpose, set tight */
-@media (min-width: 769px) and (max-width: 1023px) {
-  .topnav-brand { font-size: 1rem; line-height: 1; }
+  .rm-card { left: var(--edge); right: var(--edge); width: auto; }
 }
 @media (min-width: 769px) and (max-width: 859px) {
-  .topnav-link { padding: 0 5px; letter-spacing: .02em; }
+  .topnav-link { padding: 0 5px; }
 }
 
 
@@ -293,35 +308,40 @@ a { text-underline-offset: 3px; }
   z-index: 60;
   background: #141414;
   color: #d9d4ca;
-  font-size: .9rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 body.home-page .site-footer { z-index: 290; }   /* above the wall, below the bar (300) */
 /* the visualizations app's overlay views (about, dataset, ontology...) carry their own copy */
-.page > .site-footer { z-index: auto; margin-top: 48px; }
-#page-ontology > .site-footer { margin-top: 0; }
+.site-footer { margin-top: 236px; }
+.page { overscroll-behavior-y: none; }
+.page > .site-footer { z-index: auto; }
 body:has(.page:not(.hidden)) > .site-footer { display: none; }
+/* a few cutouts stand on the footer's edge; each opens its meme */
+.site-footer-crowd { position: absolute; right: var(--edge); bottom: 100%; left: var(--edge); display: flex; align-items: flex-end; justify-content: space-between; }
+.site-footer-crowd a { display: block; }
+.site-footer-crowd img { display: block; width: auto; height: var(--h); margin-bottom: -2px; transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) { .site-footer-crowd a:hover img { transform: scale(1.1); } }
 .site-footer-inner {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 32px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 40px 32px 28px;
+  padding: 56px var(--edge) 72px;
 }
 .site-footer-brand {
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
   font-family: var(--impact);
-  font-size: 1.6rem;
-  letter-spacing: .05em;
+  font-size: calc(var(--t-long) * .85);   /* under every page title */
+  line-height: .96;
+  letter-spacing: .02em;
   text-transform: uppercase;
   color: #fff;
   text-decoration: none;
 }
 .site-footer-about p { margin: 0; max-width: 48ch; color: #bdb6a9; }
 .site-footer-col { display: flex; flex-direction: column; gap: 6px; }
-.site-footer-col span { margin-bottom: 6px; font-size: .85rem; font-weight: 600; color: #a19a8f; }
+.site-footer-col span { margin-bottom: 6px; font-size: .9375rem; font-weight: 600; color: #a19a8f; }
 .site-footer a { color: #f2efe8; text-decoration: none; }
 .site-footer-col a:hover, .site-footer-col a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .site-footer-base {
@@ -329,15 +349,20 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 32px 22px;
-  font-size: .78rem;
+  padding: 0 var(--edge) 22px;
+  font-size: .9375rem;
   color: #8a8378;
+}
+@media (min-width: 769px) and (max-width: 1240px) {
+  .site-footer-crowd img { height: calc(var(--h) * .82); }
+  .site-footer-crowd a:nth-child(n+7) { display: none; }
 }
 @media (max-width: 768px) {
   .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px 16px 20px; }
   .site-footer-about { grid-column: 1 / -1; }
+  .site-footer { margin-top: 150px; }
+  .site-footer-crowd img { height: calc(var(--h) * .56); }
+  .site-footer-crowd a:nth-child(n+5) { display: none; }
   .site-footer-base { padding: 0 16px 20px; }
 }
 
@@ -485,10 +510,11 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   order: 1;
   margin: 0;
   font-family: var(--impact);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-size: var(--t-page);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: .03em;
+  line-height: .98;
+  letter-spacing: .01em;
+  text-wrap: balance;
   text-align: left;
   text-transform: uppercase;
   color: var(--ink);
@@ -518,9 +544,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 
 
 /* ══ HOME ═══════════════════════════════════════════════════════════════════
-   A poster first, then a working wall: the centred title with its characters
-   on the ground line, a pause, then memes at two sizes with the Arrange
-   controls on the wall's own edge. */
+   A poster first, then a working wall: cutouts piling up on a title that
+   runs from margin to margin, a pause, then memes at two sizes with the Arrange
+   controls on the same left edge. */
 .home-main { padding-top: 0; }
 .home-hero {
   position: relative;
@@ -534,260 +560,82 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   background: var(--bg);
 }
 
-/* hero: the first screen is the poster alone. Title, tagline and button (24 / 32 apart) sit in the
-   middle, lifted above the characters' heads; the characters stand on the ground line, which is the
-   foot of the screen, so scrolling starts on the line; after a 64 px pause Arrange and the wall follow */
+/* hero: the first screen is the poster alone. The title stands at its foot, from margin to margin (pile.js sets
+   the exact size), and is the ground the cutouts fall on; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
+  --foot: 28px;                          /* under the letters: the same margin as at the sides, and the years */
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  height: calc(100vh - var(--nav-h) - 4px);     /* 4 px under the bar; the line is the foot of the first screen */
+  align-items: flex-start;
+  justify-content: flex-end;
+  container-type: inline-size;
+  height: calc(100vh - var(--nav-h) - 4px);
   height: calc(100svh - var(--nav-h) - 4px);
-  min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
+  min-height: 460px;                     /* short windows scroll rather than squeeze the poster */
   margin-bottom: 64px;
-  padding: 0 20px 72px;
-  border-bottom: 1px solid var(--ink);   /* the ground line: the floor the characters stand on */
-  overflow: visible;
-  text-align: center;
+  padding: 0 var(--edge) var(--foot);
 }
-.home-hero .hero-title, .home-hero .hero-tagline, .home-hero .hero-cta { position: relative; z-index: 3; }
 .home-hero .hero-title {
-  display: inline-block;
-  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  font-size: clamp(3.4rem, 9vw, 8rem);
-  font-weight: 900;
-  line-height: .95;
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--impact);
+  font-size: calc((100cqw - 2 * var(--edge)) / 8.2);
+  font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
+  line-height: .8;
   letter-spacing: .01em;
+  white-space: nowrap;
   color: var(--ink);
 }
-.home-hero .hero-title span { display: block; }
-.home-hero .hero-title span + span { margin-top: .08em; }
-.home-hero .hero-tagline {
-  max-width: 44ch;
-  font-size: 1.1rem;
-  font-weight: 400;
-  letter-spacing: .01em;
-  color: var(--muted);
-  text-wrap: balance;
+.home-hero .hero-title b { display: inline-block; font-weight: 400; }
+/* the opening: each word slides up into its line from behind a straight edge, and then the
+   memes fall (pile.js waits for this to end) */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero .hero-title b { animation: word-in .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .home-hero .hero-title b + b { animation-delay: .1s; }
+  .home-hero .hero-title span + span b { animation-delay: .2s; }
 }
-.home-hero .hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin: 8px 0 0;
-  padding: 0 24px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: #fff;
+@keyframes word-in {
+  from { transform: translateY(100%); clip-path: inset(0 0 100%); }
+  to { transform: none; clip-path: inset(0); }
+}
+
+/* the pile: cutouts moved by pile.js, stacking on the title's letters. The layer takes
+   the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
+.pile { position: absolute; inset: calc(-4px - var(--nav-h)) 0 var(--foot);   /* up to the top of the screen, behind the bar */
+  z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
+.cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.cutout.captioned { z-index: 1; }
+.cutout.captioned img { transform: scale(1.14); }
+.pile, .home-hero .hero-title, .home-hero .hero-title span { transition: none !important; }   /* measured the moment they change */
+/* the heap sorted by year: one label under each stack, a tick where the stack begins */
+.pile-years { position: absolute; inset: auto 0 0; z-index: 3; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--foot); }
+.pile-years[hidden] { display: none; }
+.pile-years span { padding: 7px 0 0 10px; font-size: .875rem; font-weight: 600; line-height: 21px; text-align: left; font-variant-numeric: tabular-nums; }
+.pile-years span:first-child { padding-left: var(--edge); }
+.pile-years span + span { border-left: 1px solid var(--ink); }
+/* stop, sort, or drop again: under the menu, on its right edge */
+.pile-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  min-height: 44px;
+  padding: 0 var(--edge) 0 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
   font-size: 1rem;
   font-weight: 600;
-  text-decoration: none;
-}
-.home-hero .hero-cta:hover { background: #3a3733; }
-
-/* characters peek up from the ground line and react on hover (cut-outs from the Know Your Meme
-   entries). Two mirrored groups around the title: Soyjak + Pepe with the Trollface floating above,
-   Doge + Meme Man with Me Gusta above. Both groups sit --edge from the page edge; each image sinks
-   below the line by a share of its own width (--cw), so its cut edge never shows. */
-.hero-chars {
-  --edge: 5vw;
-  --gap: .5vw;
-  --wojak: clamp(128px, 11vw, 180px);
-  --pepe: clamp(150px, 12.5vw, 205px);
-  --troll: clamp(108px, 9.5vw, 160px);
-  --doge: clamp(128px, 10vw, 175px);
-  --mm: clamp(122px, 9.5vw, 168px);
-  --megusta: clamp(104px, 9vw, 150px);
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: clip;
-  pointer-events: none;
-}
-.hero-char {
-  position: absolute;
-  bottom: 0;
-  display: block;
-  width: var(--cw);
-  line-height: 0;
-  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transform-origin: 50% 100%;
-  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1);
 }
-.hero-char img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
-.char-bubble, .char-problem, .char-stonks, .doge-wow { line-height: 1.2; text-decoration: none; }
-
-/* Pointing Soyjak: only the bottom edge is cut; the hand tilts on hover */
-.char-wojak { --cw: var(--wojak); left: var(--edge); bottom: calc(var(--cw) * -0.18); }
-.char-wojak img { transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 30% 90%; }
-.char-wojak:hover { transform: translateY(calc(var(--cw) * -0.04)); }
-.char-wojak:hover img { transform: rotate(3deg); }
-
-/* Pepe: sobs up and down without rotating, so his bubble stays level */
-.char-pepe { --cw: var(--pepe); left: calc(var(--edge) + var(--wojak) + var(--gap)); bottom: calc(var(--cw) * -0.2); }
-.char-pepe:hover { transform: translateY(calc(var(--cw) * -0.06)); animation: pepe-sob .45s ease-in-out infinite; }
-@keyframes pepe-sob {
-  0%, 100% { transform: translateY(calc(var(--cw) * -0.06)); }
-  50% { transform: translateY(calc(var(--cw) * -0.09)); }
-}
-
-/* speech bubbles: centred over the head, tail below */
-.char-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% - 4px);
-  padding: 6px 12px 7px;
-  border: 1px solid var(--ink);
-  background: #fff;
-  color: var(--ink);
-  font-family: var(--ui);
-  font-size: .86rem;
-  font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 8px) scale(.92);
-  transition: opacity .2s, transform .25s;
-}
-.char-bubble::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  background: #fff;
-  border-right: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
-  transform: rotate(45deg);
-}
-.char-pepe .char-bubble { bottom: calc(100% - 22%); }
-.char-wojak .char-bubble { left: 44%; bottom: calc(100% - 2px); }
-.char-pepe:hover .char-bubble, .char-wojak:hover .char-bubble { opacity: 1; transform: translate(-50%, 0) scale(1); }
-
-/* Trollface floats over the left pair, at the height of the title; spins on hover */
-.char-troll {
-  --cw: var(--troll);
-  left: calc(var(--edge) + (var(--wojak) + var(--gap) + var(--pepe) - var(--troll)) / 2 - 2vw);
-  top: 22%;
-  bottom: auto;
-  transform-origin: 50% 50%;
-  animation: troll-float 5s ease-in-out infinite;
-  transition: none;
-}
-@keyframes troll-float {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-12px) rotate(3deg); }
-}
-.char-troll:hover { animation: troll-spin .9s cubic-bezier(.5, 0, .3, 1) 1; }
-@keyframes troll-spin {
-  0% { transform: rotate(0) scale(1); }
-  60% { transform: rotate(360deg) scale(1.12); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-.char-problem {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translate(-50%, 4px);
-  font-family: var(--impact);
-  font-size: 1.5rem;
-  letter-spacing: .03em;
-  color: #fff;
-  -webkit-text-stroke: 1.5px #000;
-  paint-order: stroke fill;
-  text-shadow: 0 2px 0 #000;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity .2s .3s;
-}
-.char-troll:hover .char-problem, .char-megusta:hover .char-problem { opacity: 1; }
-
-/* Doge: head tilt and "such / much / very / wow" in Comic Sans */
-.char-doge { --cw: var(--doge); right: calc(var(--edge) + var(--mm) + var(--gap)); bottom: calc(var(--cw) * -0.33); }
-.char-doge:hover { transform: translateY(calc(var(--cw) * -0.1)) rotate(-8deg); }
-.doge-wow {
-  position: absolute;
-  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
-  font-size: 1.05rem;
-  white-space: nowrap;
-  text-shadow: 0 1px 0 #fff;
-  opacity: 0;
-  transform: scale(.6);
-  transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
-}
-.doge-wow.w1 { left: -48%; top: 8%; color: #d10fd1; }
-.doge-wow.w2 { right: -30%; top: -14%; color: #1a9e1a; }
-.doge-wow.w3 { left: -38%; top: 52%; color: #1f4fe0; }
-.doge-wow.w4 { right: -12%; top: 34%; color: #e0781a; font-size: 1.3rem; }
-.char-doge:hover .doge-wow { opacity: 1; transform: none; }
-.char-doge:hover .w2 { transition-delay: .08s; }
-.char-doge:hover .w3 { transition-delay: .16s; }
-.char-doge:hover .w4 { transition-delay: .24s; }
-
-/* Meme Man: rises, STONKS */
-.char-mememan { --cw: var(--mm); right: var(--edge); bottom: calc(var(--cw) * -0.32); }
-.char-mememan:hover { transform: translateY(calc(var(--cw) * -0.14)); }
-.char-stonks {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translate(-50%, 10px);
-  font-family: var(--impact);
-  font-size: 1.9rem;
-  letter-spacing: .03em;
-  color: #fff;
-  -webkit-text-stroke: 1.5px #000;
-  paint-order: stroke fill;
-  text-shadow: 0 2px 0 #000;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity .2s, transform .3s;
-}
-.char-stonks b { color: #2fbf4f; font-weight: 400; }
-.char-mememan:hover .char-stonks { opacity: 1; transform: translate(-50%, -115%); }
-
-/* Me Gusta mirrors the Trollface over the right pair */
-.char-megusta {
-  --cw: var(--megusta);
-  right: calc(var(--edge) + (var(--mm) + var(--gap) + var(--doge) - var(--megusta)) / 2);
-  top: 16%;
-  bottom: auto;
-  transform-origin: 50% 50%;
-  animation: troll-float 6s ease-in-out -2.5s infinite reverse;
-  transition: none;
-}
-.char-megusta:hover { animation: gusta-nod .7s ease-in-out 2; }
-@keyframes gusta-nod {
-  0%, 100% { transform: rotate(0) scale(1); }
-  30% { transform: rotate(8deg) scale(1.08); }
-  70% { transform: rotate(-6deg) scale(1.08); }
-}
-
-/* a faint ontology graph links the title to each character, with its triples (hero_graph in index.html) */
-.hero-graph { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.hero-graph path { fill: none; stroke: #b5ad9f; stroke-width: 1; stroke-dasharray: 3 4; }
-.hero-graph circle { fill: #b5ad9f; }
-.hero-graph text {
-  font-family: var(--mono);
-  font-size: 12px;
-  fill: var(--muted);
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  opacity: 0;                 /* a triple shows while its character is hovered */
-  transition: opacity .2s;
-}
-.hero-graph .on text { opacity: 1; }
-.hero-graph .on path { stroke: #8a8378; }
-.hero-graph .on circle { fill: #8a8378; }
+.pile-btn:hover { text-decoration-thickness: 2px; }
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {
@@ -797,9 +645,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   align-items: center;
   gap: 2px;
   width: max-content;
-  margin: 0 auto 8px;
+  margin: 0 calc(var(--edge) - 12px) 12px;   /* the first choice's text on the edge */
 }
-.collage-sort-title { padding: 0 10px 0 0; font-size: 1rem; font-weight: 500; color: var(--muted); }
 .collage-sort button {
   min-height: 44px;
   padding: 0 12px;
@@ -807,7 +654,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 500;
   cursor: pointer;
   transition: color .15s;
@@ -815,7 +662,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .collage-sort button:hover { color: var(--ink); }
 .collage-sort button.active {
   font-family: var(--impact);
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   font-weight: 400;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -823,29 +670,20 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 .collage-sort button:disabled { opacity: .5; cursor: progress; }
 /* what the current order is */
-.collage-sort-note {
-  max-width: 70ch;
-  margin: 0 auto 32px;
-  padding: 0 16px;
-  font-size: .9rem;
-  line-height: 1.45;
-  color: var(--muted);
-  text-align: center;
-}
+/* says what an order means to screen readers only */
+.collage-sort-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* the wall: 48 px margins, 16 px gutters, square-ish rows */
+/* the wall: on the page's edge, 4 px gutters */
 .home-hero .hero-images {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: clamp(150px, 14vw, 210px);
+  grid-auto-rows: clamp(150px, 14vw, 340px);
   grid-auto-flow: dense;
-  gap: 16px;
+  gap: 4px;
   width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 var(--edge);
   overflow: visible;
 }
 .home-tile {
@@ -856,8 +694,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   will-change: transform;
   scroll-margin: calc(var(--nav-h) + 16px) 0 16px;   /* a tile reached by Tab never lands under the bar */
 }
-.home-tile img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; transition: transform .35s ease; }
-.home-tile:hover img { position: relative; z-index: 2; opacity: .7; transform: scale(1.04); }
+.home-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; cursor: pointer; transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.home-tile.captioned img { transform: scale(1.04); }
+.home-tile:focus-visible { z-index: 2; outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
 /* in Shuffle only (no year or format labels, no colour strips) two tiles in every 13 are twice the size,
    so the wall has two scales; the arranged orders stay a regular grid that reads in sequence */
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+2),
@@ -875,7 +714,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   color: #fff;
   font-family: var(--impact);
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .04em;
   text-transform: uppercase;
   box-shadow: 0 0 0 2px var(--bg);
@@ -884,38 +723,40 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-tile-swatch { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
 .home-collage-sentinel { width: 100%; height: 1px; margin: 0; }
 
-/* the hover graph on the wall (drawTip in index.html): a small piece of the ontology graph, the meme's
-   name as a caption, the meme as a round node, dashed edges to its values written as triples. A paper card
-   lifted by its shadow alone (like the random meme card), so it stays calm over the colourful wall */
-.home-graph-tip {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 250;
-  background: var(--bg);
-  box-shadow: 0 2px 6px rgba(20, 20, 20, .08), 0 18px 40px -14px rgba(20, 20, 20, .38);
+/* the hover label (drawTip in index.html): a small white rectangle in the tile's corner, with the meme's name
+   in the body font and two properties in mono. The image around it keeps its colours */
+.meme-cap {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: block;
+  max-width: calc(100% - 16px);
+  padding: 9px 12px 10px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .12s ease, visibility 0s linear .12s;
 }
-.home-graph-tip.show { opacity: 1; visibility: visible; transition: opacity .12s ease; }
-.home-graph-tip svg { display: block; }
-.home-graph-tip .hg-cap { font-family: var(--impact); font-size: 19px; letter-spacing: .04em; fill: var(--ink); }
-.home-graph-tip .hg-edge { fill: none; stroke: #8a8378; stroke-width: 1; stroke-dasharray: 3 4; }   /* the site's graph edge */
-.home-graph-tip .hg-node { fill: #ecebe6; }
-.home-graph-tip .hg-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.home-graph-tip .hg-dot { fill: #8a8378; }
-.home-graph-tip .hg-prop { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
-.home-graph-tip .hg-value { font-family: var(--ui); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.meme-cap.on-pile { position: fixed; top: 0; left: 0; bottom: auto; z-index: 90; width: max-content; max-width: 270px; }
+.meme-cap-name, .meme-cap-prop { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.meme-cap-name {
+  -webkit-line-clamp: 3;
+  margin-bottom: 3px;
+  font-family: var(--ui);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.meme-cap-name::first-letter { text-transform: uppercase; }
+.meme-cap-prop { -webkit-line-clamp: 2; font-family: var(--mono); font-size: .875rem; line-height: 1.35; }
 
-/* the end of the wall fades out and the link sits in the fade (until every tile is in, it stays below) */
+/* the end of the wall fades out; the link stands below it, on the edge */
 body.collage-done .home-hero .hero-images {
   -webkit-mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
 }
-.collage-more { position: relative; z-index: 5; padding: 48px 16px 128px; text-align: center; }
-body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
+.collage-more { position: relative; z-index: 5; padding: 32px var(--edge) 96px; }
 .collage-more a {
   padding: 12px 0;
   color: var(--ink);
@@ -926,32 +767,11 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   text-underline-offset: 7px;
 }
 
-/* from 1100 px Arrange sits on the wall's left edge and its note on the same line at the right edge */
-@media (min-width: 1100px) {
-  .home-hero { display: grid; grid-template-columns: auto 1fr; column-gap: 32px; }
-  .home-hero > .hero-content, .home-hero > .hero-images, .home-hero > .home-collage-sentinel { grid-column: 1 / -1; }
-  .collage-sort { margin: 0 0 32px 48px; }
-  .collage-sort-note { align-self: center; max-width: none; margin: 0 48px 32px 0; padding: 0; text-align: right; }
-}
-/* the triples clear the characters from 1300 px; below 1200 px the graph goes with them */
-@media (max-width: 1299px) {
-  .char-megusta { right: calc(var(--edge) + 1vw); }
-}
-@media (max-width: 1199px) {
-  .hero-graph { display: none; }
-}
-@media (max-width: 1099px) {
-  .hero-chars { --edge: 4vw; }
-  .char-wojak, .char-doge { display: none; }
-  .char-pepe { left: var(--edge); }
-  .char-megusta { top: 12%; }
-}
 /* tablet, 4 columns: square rows, one large tile in every 7 */
 @media (max-width: 980px) {
   .home-hero .hero-images {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: calc((100vw - 64px - 48px) / 4);
-    padding: 0 32px;
+    grid-auto-rows: calc((100vw - 2 * var(--edge) - 12px) / 4);
   }
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+2),
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+9) {
@@ -966,31 +786,22 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 /* the last 13 tiles stay single, so the wall ends on a full row (360 tiles fill 87 rows of 6 exactly) */
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-last-child(-n+13) { grid-column: auto; grid-row: auto; }
 @media (max-width: 768px) {
-  .home-hero { padding: calc(var(--nav-h) + 32px) 0 0; }
-  /* phones: the title block stands on the ground line; button to Arrange: 64 */
-  .home-hero .hero-content { height: min(calc(100vh - 220px), 560px); min-height: 0; justify-content: flex-end; padding-bottom: 0; }
-  .collage-sort-note { margin-bottom: 24px; }    /* note to wall: 24 */
+  /* the title takes two lines, each from margin to margin */
+  .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / 4.2); line-height: .88; }
+  .home-hero .hero-title span { display: block; width: max-content; }
 }
-@media (max-width: 760px) {
-  .home-hero .hero-content { height: auto; border-bottom: 0; }
-  .hero-chars { display: none; }
-}
-/* phone, 3 columns: 8 px gutters, square rows */
+/* phone, 3 columns, square rows */
 @media (max-width: 640px) {
-  .home-hero .hero-content { padding: 0 16px; }
-  .home-hero .hero-title { font-size: clamp(2.8rem, 15vw, 4rem); }
-  .home-hero .hero-tagline { font-size: .98rem; }
-  .collage-sort-title { display: none; }
+  .collage-sort button { font-size: 1rem; }
+  .collage-sort button.active { font-size: 1.05rem; }
+
   .home-hero .hero-images {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: calc((100vw - 48px) / 3);
-    gap: 8px;
-    padding: 0 16px;
+    grid-auto-rows: calc((100vw - 2 * var(--edge) - 8px) / 3);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-char, .hero-char:hover, .hero-char:hover img { animation: none; transition: none; transform: none; }
-  .hero-graph text, .home-graph-tip, .home-graph-tip.show { transition: none; }
+  .home-tile img, .cutout img { transition: none; }
 }
 
 
@@ -999,7 +810,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
    finding and its memes sit beside the chart; a dashed trail, the hero's graph
    edge, runs down the page beside the titles. */
 
-/* ── Contents: one list of the eleven views, the names inside the links; no visible scrollbar
+/* ── Contents: the eleven views under their five chapters; no visible scrollbar
    (it still scrolls on very short windows) ── */
 .dot-nav {
   position: fixed;
@@ -1014,24 +825,20 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   overflow-y: auto;
   scrollbar-width: none;
   background: var(--bg);
-  will-change: transform;   /* the page script lifts it as the footer comes in */
+  transition: transform .24s cubic-bezier(.23, 1, .32, 1), visibility 0s;
 }
+/* the page script moves it aside before the memes on the footer reach it */
+.dot-nav.aside { transform: translateX(-100%); visibility: hidden; transition-delay: 0s, .24s; }
 .dot-nav::-webkit-scrollbar { display: none; }
-.dot-nav::before {
-  content: 'Contents';
-  display: block;
-  flex-shrink: 0;
-  padding: 0 16px 8px 26px;   /* 24 px plus the 2 px marker: the items' text edge */
-  font-size: var(--label);
-  font-weight: 600;
-  color: var(--ink);
-}
 .dot-nav.hidden { display: none; }
+.dot-group + .dot-group { margin-top: 20px; }
+.dot-chapter { display: block; padding: 5px 16px 5px 26px; font-size: .9375rem; font-weight: 600; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.dot-chapter:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dot {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 10px 16px 10px 24px;
+  min-height: 32px;
+  padding: 6px 16px 6px 24px;
   border-left: 2px solid transparent;
   font-size: .8125rem;
   font-weight: 400;
@@ -1064,12 +871,32 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 .viz-opener .meme-banner { margin: 0 0 24px; }
 .viz-opener-text { max-width: 46ch; margin: 0; font-size: 1.25rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 
-/* sections: 96 px apart, 192 before a new group; 32 px from the top of a section to its first line,
+/* chapters: a large title and its cutouts stand on one ground line, from the title edge to the chart edge. The
+   paper behind it interrupts the trail, so each chapter has its own stretch */
+.viz-chapter { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; min-height: 180px; padding-left: var(--gutter-l); background: var(--bg); scroll-margin-top: calc(var(--nav-h) + 24px); }
+.viz-chapter::after { content: ''; position: absolute; right: 0; bottom: 0; left: var(--gutter-l); height: 3px; background: var(--ink); }
+.viz-section + .viz-chapter { margin-top: 160px; }
+.viz-chapter + .viz-section { margin-top: 64px; }
+.viz-chapter h2 { margin: 0; padding-bottom: 20px; font-size: var(--t-chapter); line-height: .95; letter-spacing: .01em; text-wrap: balance; }
+.viz-chapter-crowd { display: flex; flex-shrink: 0; align-items: flex-end; gap: 12px; }
+.viz-chapter-crowd a { display: block; }
+.viz-chapter-crowd a[href$='/tralalero-tralala'] { position: relative; z-index: 1; margin-bottom: -16px; }   /* stands in front of the line */
+.viz-chapter-crowd img { display: block; width: auto; height: var(--h); transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) { .viz-chapter-crowd a:hover img { transform: scale(1.1); } }
+/* where the contents column is hidden, the opener lists the chapters */
+.viz-opener-chapters { display: none; }
+@media (max-width: 1024px) {
+  .viz-chapter { margin-right: 14px; margin-left: 14px; }
+  .viz-chapter + .viz-section { margin-top: 24px; }
+  .viz-opener-chapters { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
+  .viz-opener-chapters a { padding: 10px 0; font-size: 1rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+}
+
+/* sections: 96 px apart; 32 px from the top of a section to its first line,
    32 px from the header to what follows */
 .viz-section + .viz-section { margin-top: 96px; }
-.viz-section:is(:has(> .viz-group-label), :has(> .viz-col > .viz-group-label)):not(:first-of-type) { margin-top: 192px; }
-#sec-flow { margin-bottom: 128px; }
-.viz-group-label { flex-shrink: 0; padding: 32px 32px 0 var(--gutter-l); font-size: 1rem; font-weight: 600; color: var(--ink); }
+#app { padding-bottom: 160px; }   /* room between the last chart and the memes on the footer */
+@media (max-width: 768px) { #app { padding-bottom: 96px; } }
 .sec-header {
   flex-shrink: 0;
   z-index: 1;
@@ -1079,8 +906,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   gap: 16px;
   padding: 32px 32px 32px var(--gutter-l);
 }
-.viz-group-label + .sec-header { padding-top: 8px; }
-.sec-header h2 { font-size: clamp(2rem, 2.8vw, 2.5rem); letter-spacing: .01em; }
+.sec-header h3 { font-size: var(--t-section); letter-spacing: .01em; }
 .sec-header > p { max-width: 72ch; font-size: 1rem; line-height: 1.5; color: var(--muted); }
 
 /* one finding per chart: 24 px ink, about 30 characters a line, and the memes that show it */
@@ -1095,9 +921,9 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   text-wrap: pretty;
 }
 .viz-finding-memes { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.viz-finding-memes a { display: block; width: 64px; height: 64px; }
-.viz-finding-memes img { display: block; width: 64px; height: 64px; object-fit: cover; background: #ecebe6; }
-.viz-finding-memes a:hover img { opacity: .85; }
+.viz-finding-memes a { display: block; width: 64px; height: 64px; overflow: hidden; }
+.viz-finding-memes img { display: block; width: 64px; height: 64px; object-fit: cover; background: #ecebe6; transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.viz-finding-memes a:hover img { transform: scale(1.06); }   /* images never fade or whiten on hover, here or anywhere */
 /* how the chart encodes the data, under the chart */
 .viz-howto { max-width: calc(72ch + 32px + var(--gutter-l)); margin: 0; padding: 16px 32px 0 var(--gutter-l); font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .viz-howto-label { font-weight: 600; color: var(--ink); }
@@ -1116,6 +942,11 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   background: transparent;
 }
 .graph-wrap svg { display: block; width: 100%; height: 100%; }
+/* charts made of memes: an ink outline on hover */
+#graph-time svg:focus { outline: none; }
+#graph-time > svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.pic-edge { fill: none; stroke: none; pointer-events: all; }
+.stack:hover .pic-edge, .pic:hover .pic-edge { stroke: var(--ink); stroke-width: 3; }
 .graph-wrap canvas { display: block; }
 .viz-hscroll-hint { margin: 8px 0 0; font-size: .875rem; color: var(--muted); }
 
@@ -1146,9 +977,9 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 
 /* ── Trail: the hero's dashed graph edge continued down the page ─────────────
    From 1025 px, where the contents column and the left gutter (--gutter-l) exist. One dashed line
-   in the middle of that gutter, between the contents column and the titles, from the first section's triple
-   to the end of Property flow, with an end circle at both ends; a node at each chart title with a short
-   connector to it; and on the stretch above each section, in its 96 or 192 px gap, a triple from the
+   in the middle of that gutter, between the contents column and the titles, from the first chapter
+   to the end of the last section, with an end circle at both ends; a node at each chart title with a short
+   connector to it; and on the stretch above each section, in its 96 px gap, a triple from the
    chart's finding (.viz-trail-edge in visualizations.html). Static and decorative: the line, the circles
    and the nodes are pseudo-elements, the triples are aria-hidden. Charts, the story and the spectrum
    start on the title edge, so the line crosses nothing; the charts read that edge when they draw. */
@@ -1158,7 +989,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   .viz-trail::before {
     content: '';
     position: absolute;
-    top: -51.5px;              /* the first triple sits in the opener's 96 px gap, 48 px above the section */
+    top: 0;
     bottom: -3.5px;
     left: calc(var(--gutter-l) / 2 - 3.5px);
     width: 7px;
@@ -1169,7 +1000,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
     pointer-events: none;
   }
   .viz-trail > .viz-section { position: relative; overflow: visible; --gap: 96px; }
-  .viz-trail > .viz-section:is(:has(> .viz-group-label), :has(> .viz-col > .viz-group-label)):not(:first-of-type) { --gap: 192px; }
+  .viz-trail > .viz-chapter + .viz-section { --gap: 64px; }
   .viz-trail-edge {
     display: block;
     position: absolute;
@@ -1181,8 +1012,8 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
     white-space: nowrap;
     pointer-events: none;
   }
-  .viz-trail .sec-header h2 { position: relative; }
-  .viz-trail .sec-header h2::before {   /* the node, centred on the title's first line */
+  .viz-trail .sec-header h3 { position: relative; }
+  .viz-trail .sec-header h3::before {   /* the node, centred on the title's first line */
     content: '';
     position: absolute;
     top: calc(.54em - 3.5px);
@@ -1191,7 +1022,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
     height: 7px;
     background: radial-gradient(circle, #b5ad9f 3px, transparent 3.5px);   /* a circle: corners are reset site-wide */
   }
-  .viz-trail .sec-header h2::after {    /* the connector from the node to the title */
+  .viz-trail .sec-header h3::after {    /* the connector from the node to the title */
     content: '';
     position: absolute;
     top: calc(.54em - .5px);
@@ -1234,7 +1065,8 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 .viz-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; font-size: .75rem; color: var(--muted); }
 .viz-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .viz-legend i { display: inline-block; width: 9px; height: 9px; }
-.viz-legend-note { font-style: italic; }
+.viz-legend-note { font-style: normal; }
+.viz-split .viz-legend { margin-left: 10px; }      /* on the title's edge, like the buttons' text */
 
 /* ── Chart text: the scripts set sizes and colours; the shared parts are here ── */
 .graph-wrap svg text { font-family: var(--ui); }
@@ -1276,60 +1108,32 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 #graph-variant-gallery { flex: none; height: auto; overflow: visible; padding: 0 32px 20px var(--gutter-l); }   /* rows on the title's edge */
 .vg-container { width: 100%; }
 .vg-container a { text-decoration: none; }
-.vg-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 4px;
-  padding: 12px 0 14px;
-}
-.vg-legend-title { font-size: var(--label); font-weight: 600; color: var(--muted); }
-.vg-legend-item { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--muted); }
-.vg-legend-dot { flex-shrink: 0; width: 9px; height: 9px; }
-/* one meme per row: its name above, then the original large and its variants in full rows beside it */
-.vg-row { display: flex; flex-direction: column; gap: 12px; padding: 28px 0; }
-.vg-label { display: flex; align-items: baseline; gap: 8px; }
-.vg-meme-name {
-  font-family: var(--impact);
-  font-size: 1.15rem;
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-/* the column count comes from the script (--vg-cols), so the variants fill whole rows */
-.vg-thumbs {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--vg-cols, 7), minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  align-items: start;
-  gap: 12px;
-}
-.vg-thumb { position: relative; text-decoration: none; }
-.vg-thumb-original { grid-column: span 2; grid-row: span 2; }
-.vg-thumb img, .vg-thumb-missing {
+/* one row per meme: the original, then the groups of variants, each under a line in its extent's shade */
+.vg-row { display: grid; grid-template-columns: 1.5fr repeat(var(--all), minmax(0, 1fr)); align-items: start; gap: 8px; margin-bottom: 40px; }
+.vg-group { grid-column: span var(--n); min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.vg-meme-name { margin: 0 0 6px; font-family: var(--ui); font-size: 1.125rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.vg-ext-label { padding-top: 6px; border-top: 4px solid var(--c); font-size: .875rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.vg-thumbs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.vg-thumb { position: relative; display: block; }
+.vg-thumb img {
   display: block;
   width: 100%;
-  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-width: 3px !important;   /* the frame colour is the transformation extent, set inline by the script */
-  transition: transform .2s, box-shadow .2s;
+  background: #d9d4ca;
+  transition: transform .18s cubic-bezier(.23, 1, .32, 1);
 }
-.vg-thumb-missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--border);
-  color: var(--muted);
-  font-size: 1.2rem;
+@media (hover: hover) {
+  .vg-thumb:hover { z-index: 2; }
+  .vg-group:not(.vg-first) .vg-thumb:hover img { transform: scale(1.9); outline: 1px solid var(--ink); }
 }
-.vg-thumb:hover img { position: relative; z-index: 2; transform: scale(1.06); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .45); }
-.vg-ext-label { display: block; margin-top: 5px; font-size: .75rem; font-weight: 600; text-align: center; }
-.vg-thumb-original .vg-ext-label { font-weight: 800; }
+@media (max-width: 1099px) {
+  .vg-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vg-group { grid-column: auto; }
+  .vg-group .vg-thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .vg-first .vg-thumb { grid-column: span 2; }
+  .vg-group:not(.vg-first) .vg-thumb:hover img { transform: none; }
+}
 
 /* the eight dimensions: a heading, an underlined "Show explanations", a plain list */
 .transform-legend { margin: 0 0 12px; padding: 0 32px 0 var(--gutter-l); }
@@ -1365,8 +1169,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 .fam-link { fill: none; stroke-width: 1.6; stroke-opacity: .55; transition: stroke-opacity .15s, stroke-width .15s; }
 .fam-link.hot { stroke-opacity: 1; stroke-width: 3; }
 .fam-link.dim { stroke-opacity: .12; }
-.fam-node { cursor: pointer; transition: opacity .15s; }
-.fam-node.dim { opacity: .3 !important; }
+.fam-node { cursor: pointer; }
 .fam-node:focus { outline: none; }
 .fam-node:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
 .fam-caption { font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
@@ -1421,36 +1224,209 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   pointer-events: none;
 }
 
-/* ── Platform story: chapters are text beside the chart, the current one at full strength ── */
-.viz-section.story-section { overflow: visible; }
-.story-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: var(--bg); }
-.story-sticky { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; }
-.story-sticky .graph-wrap { flex: 1; height: 100%; }
-.story-steps { padding: 20vh 24px 40vh 0; }
-.story-step {
-  margin-bottom: 45vh;
-  padding: 0 0 0 4px;
-  opacity: .45;
-  transition: opacity .3s, border-color .3s;
+/* ── Platform chapters: the periods in words, beside the ribbons ─────────── */
+.chapters { padding: 0 0 24px var(--gutter-l); }
+.chapter > button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--ui);
+  text-align: left;
+  cursor: pointer;
 }
-.story-step.active { opacity: 1; }
-.story-step h3 { margin-bottom: 8px; font-size: 1.4rem; letter-spacing: 0; text-transform: none; }
-.story-step p { font-size: .86rem; line-height: 1.6; color: var(--text); }
-.story-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; }
-.story-thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg); }
-.story-band { fill: var(--tint); fill-opacity: .7; }
-.story-layers path { stroke: rgba(255, 255, 255, .6); stroke-width: .5; cursor: pointer; }
-.story-labels text { font-size: 12px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; pointer-events: none; }
-.story-axis text { font-size: 12px; fill: var(--muted); }
+.chapter > button::after { content: '+'; float: right; font-family: var(--mono); font-weight: 400; }
+.chapter.open > button::after { content: '-'; }
+.chapter-body { padding: 0 0 16px; }
+.chapter-body p { margin: 0 0 12px; font-size: .9375rem; line-height: 1.45; color: var(--text); }
+.chapter-pics { display: flex; gap: 8px; }
+.chapter-pics img { display: block; width: 64px; height: 64px; object-fit: cover; background: #d9d4ca; }
 
-/* ── Property flow ────────────────────────────────────────────────────────── */
-.flow-stage { font-size: 12px; font-weight: 600; fill: var(--muted); }
-.flow-links path, .flow-hi path { fill: none; }
-.flow-hi path { pointer-events: none; }
-.flow-node text { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
-.flow-node.dim { opacity: .25; }
-.flow-node:focus { outline: none; }
-.flow-node:focus-visible rect { stroke: var(--focus); stroke-width: 2; }
+/* ── The two you can play ─────────────────────────────────────────────────── */
+#graph-confidence, #graph-flow, #graph-references { height: auto; padding: 0 32px 0 0; overflow: visible; }
+@media (min-width: 769px) and (max-width: 1024px) { #graph-confidence, #graph-flow, #graph-references { padding-left: 32px; } }      /* under the title */
+.play-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font: 600 1rem/1 var(--ui);
+  cursor: pointer;
+  transition: transform .14s cubic-bezier(.23, 1, .32, 1);
+}
+.play-btn:hover { background: #3a3733; }
+.play-btn:active { transform: scale(.97); }
+.play-btn[aria-disabled] { background: #6b655c; cursor: default; }
+.text-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* you against the classifier */
+.guess { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 48px; }
+.guess-pic { height: 320px; background: #fff; border: 1px solid var(--ink); }
+.guess-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.guess-q { margin: 0 0 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.guess-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.guess-choices button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 600 1rem/1 var(--ui);
+  cursor: pointer;
+}
+.guess-choices button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.guess-choices button:disabled { cursor: default; border-color: var(--border); color: var(--muted); }
+.guess-choices button.you { border: 2px solid var(--ink); color: var(--ink); }
+.guess-choices button.clip { border-color: var(--ink); background: var(--ink); color: #fff; }
+.guess-reply { min-height: 150px; padding-top: 24px; }
+.guess-reply p { margin: 0 0 16px; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.guess-reply .guess-clip { margin-bottom: 4px; font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.guess-reply a { color: var(--ink); text-underline-offset: 4px; }
+.sure { --name: 190px; }
+.sure-row, .sure-scale { display: grid; grid-template-columns: var(--name) repeat(var(--bins), minmax(0, 1fr)); gap: 4px; align-items: center; margin-bottom: 4px; }
+.sure-scale { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.sure-name { padding-right: 12px; font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+.sure-name b { display: block; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.sure-cell { position: relative; display: block; padding: 0; border: 0; background: #d9d4ca; aspect-ratio: 1; cursor: pointer; }
+.sure-cell img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sure-none { aspect-ratio: 1; }
+.sure-cell:hover, .sure-cell.here { z-index: 1; outline: 3px solid var(--ink); }
+.sure-cell.here { z-index: 2; outline-width: 5px; transform: scale(1.12); }
+.sure-ends { display: flex; justify-content: space-between; padding: 8px 0 0 calc(var(--name) + 4px); font-size: .875rem; font-weight: 600; color: var(--ink); }
+
+/* meme slot machine: one black box, four reels of pictures, a lever */
+.slot {
+  --side: 104px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  gap: 20px 0;
+  padding: 28px 0 28px 28px;
+  background: var(--ink);
+  color: #fff;
+}
+.slot-windows, .slot-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.slot-window { position: relative; aspect-ratio: 2 / 3; max-height: 60vh; overflow: hidden; background: #2a2825; }
+.slot-strip { position: absolute; top: 16.667%; left: 0; width: 100%; will-change: transform; }
+.slot-strip a, .slot-strip span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-bottom: 4px solid var(--ink); font-family: var(--impact); font-size: 4rem; color: #8a8378; }
+.slot-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the row that counts: a white frame around the picture each reel stops on */
+.slot-window::after { content: ''; position: absolute; inset: 16.667% 0; margin-bottom: 4px; border: 4px solid #fff; pointer-events: none; }
+.slot-lever { position: relative; grid-column: 2; grid-row: 1; width: 100%; padding: 0; border: 0; background: none; color: #fff; font: 600 1.125rem/1 var(--ui); cursor: pointer; }
+.slot-stick { position: absolute; top: 12%; bottom: 34%; left: 50%; width: 10px; margin-left: -5px; background: #b9b2a6; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.slot-stick::before { content: ''; position: absolute; top: -24px; left: -19px; width: 48px; height: 48px; border-radius: 50% !important; background: #d1402f; }
+.slot-stick::after { content: ''; position: absolute; bottom: -14px; left: -17px; width: 44px; height: 28px; background: #5c564d; }
+.slot-pull { position: absolute; right: 0; bottom: 22%; left: 0; text-align: center; }
+.slot-lever:hover .slot-stick { transform: scaleY(.94); }
+.slot-lever:active .slot-stick, .pulled .slot-stick { transform: scaleY(-.45); transition-duration: .16s; }
+.slot-lever:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.slot-values { grid-column: 1; }
+.slot-values label { display: block; min-width: 0; border-bottom: 2px solid #fff; }
+.slot-values span { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: .8125rem; color: #c9c2b5; }
+.slot-values select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 24px 0 0;
+  margin-left: -4px;                     /* the browser insets a list's text by 4 px */
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 600 1.25rem/1.2 var(--ui);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.slot-values option { background: #fff; color: #141414; font-size: 1rem; }
+.slot-result { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; min-height: 76px; padding-right: 28px; }
+.slot-result p { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.slot-result b { margin-right: 8px; font-family: var(--impact); font-size: 4rem; font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
+.slot-result .text-btn { min-height: 44px; color: #fff; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .jackpot .slot-window { animation: jackpot .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .jackpot .slot-window:nth-child(2) { animation-delay: .08s; }
+  .jackpot .slot-window:nth-child(3) { animation-delay: .16s; }
+  .jackpot .slot-window:nth-child(4) { animation-delay: .24s; }
+  @keyframes jackpot { 40% { transform: translateY(-14px); } }
+}
+@media (prefers-reduced-motion: reduce) { .slot-stick { transition: none; } }
+
+/* what memes refer to: a menu of memes that stays beside an index like the last pages of a book */
+.refs { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; }
+.refs-menu { position: sticky; top: calc(var(--nav-h) + 24px); display: flex; flex-direction: column; max-height: calc(100vh - var(--nav-h) - 48px); border: 1px solid var(--ink); background: #fff; }
+.refs-head { padding: 12px 16px; border-bottom: 1px solid var(--ink); font-size: .9375rem; color: var(--text); }
+.refs-head p { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.refs-head .text-btn { float: right; }
+.refs-list { min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: auto; list-style: none; }
+.refs-list button {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 16px 6px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 .9375rem/1.25 var(--ui);
+  text-align: left;
+  cursor: pointer;
+}
+.refs-list img { display: block; width: 56px; height: 56px; object-fit: cover; background: #d9d4ca; }
+.refs-list button:hover { background: #ece8df; }
+.refs-list button[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.refs-list button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.refs-notes { padding: 12px 16px 4px; }
+.refs-notes p { margin: 0 0 12px; font-size: .875rem; line-height: 1.4; color: var(--text); }
+.refs-notes b { font-weight: 600; color: var(--ink); }
+.refs-notes a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.refs-index { columns: 3; column-gap: 32px; }
+.refs-index summary { margin: 0 0 6px; list-style: none; cursor: pointer; font-size: 1.125rem; font-weight: 600; line-height: 1.2; text-transform: none; letter-spacing: 0; font-family: var(--ui); color: var(--ink); break-after: avoid; }
+.refs-index summary::-webkit-details-marker { display: none; }
+.refs-index summary span { font-family: var(--mono); font-size: .9375rem; font-weight: 400; color: var(--muted); }
+.refs-index ul { margin: 0 0 28px; padding: 0; list-style: none; }
+.refs-index li { break-inside: avoid; }
+.refs-index button { padding: 3px 0; border: 0; background: none; color: var(--text); font: 400 .875rem/1.3 var(--ui); text-align: left; cursor: pointer; }
+.refs-index button i { font-family: var(--mono); font-style: normal; font-size: .8125rem; color: var(--muted); }
+.refs-index button:hover, .refs-index .on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); }
+.refs-index .on { font-weight: 700; }
+@media (max-width: 1099px) {
+  .guess { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; }
+  .sure { --name: 130px; }
+  .refs { grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
+  .refs-index { columns: 2; }
+}
+@media (max-width: 768px) {
+  #sec-confidence .graph-wrap, #sec-flow .graph-wrap, #sec-references .graph-wrap { padding: 0; }
+  .chapters { padding-left: 0; }
+  .guess { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+  .guess-pic { height: 260px; }
+  .sure-row, .sure-scale { grid-template-columns: repeat(var(--bins), minmax(0, 1fr)); gap: 3px; }
+  .sure-scale > :first-child { display: none; }
+  .sure-row { margin-bottom: 12px; }
+  .sure-name { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; padding: 0; }
+  .sure-ends { padding-left: 0; }
+  .slot { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 -16px; padding: 16px; }
+  .slot-windows { gap: 4px; }
+  .slot-window::after { border-width: 3px; }
+  .slot-lever { grid-column: 1; grid-row: auto; order: 1; min-height: 56px; background: #d1402f; font-size: 1.25rem; }
+  .slot-stick { display: none; }
+  .slot-pull { position: static; }
+  .slot-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .slot-values select { font-size: 1rem; }
+  .slot-result { order: 2; min-height: 130px; padding: 0; }
+  .slot-result b { font-size: 3rem; }
+  .refs { grid-template-columns: minmax(0, 1fr); }
+  .refs-menu { position: static; max-height: 400px; }
+  .refs-index { columns: auto; }
+  .refs-index details { border-top: 1px solid var(--border); }
+  .refs-index summary { min-height: 44px; margin: 0; line-height: 44px; }
+  .refs-index summary::after { content: '+'; float: right; font-family: var(--mono); font-weight: 400; }
+  .refs-index [open] > summary::after { content: '-'; }
+  .refs-index button { padding: 6px 0; }
+}
 
 /* ── Drawer of memes for a selected node: an edge by shadow, no rules inside ── */
 .node-panel {
@@ -1490,10 +1466,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   padding: 12px;
   overflow-y: scroll;
 }
-.node-panel ::-webkit-scrollbar { width: 8px; }
-.node-panel ::-webkit-scrollbar-track { background: var(--bg); }
-.node-panel ::-webkit-scrollbar-thumb { background: #ccc; }
-.node-panel ::-webkit-scrollbar-thumb:hover { background: #999; }
+.node-panel ::-webkit-scrollbar { width: 12px; }
 .meme-thumb { display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
 .meme-thumb-img { flex-shrink: 0; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
 .meme-thumb-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1548,7 +1521,6 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   :root {
     --dot-nav-w: 0;
     --panel-w: 100vw;
-    --nav-h: 84px;   /* brand row and a scrolling row of links */
   }
   body { font-size: 13px; }
   #app.panel-open { padding-right: 0; }
@@ -1556,11 +1528,14 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .viz-opener { margin-bottom: 64px; padding: 32px 16px 0; }
   .viz-opener-text { font-size: 1.1rem; }
   .viz-section + .viz-section { margin-top: 64px; }
-  .viz-section:is(:has(> .viz-group-label), :has(> .viz-col > .viz-group-label)):not(:first-of-type) { margin-top: 96px; }
-  .viz-group-label { padding: 16px 0 0; font-size: .95rem; }
+  .viz-section + .viz-chapter { margin-top: 112px; }
+  .viz-chapter { gap: 16px; min-height: 0; margin-right: 16px; margin-left: 16px; padding-left: 0; }
+  .viz-chapter::after { left: 0; }
+  .viz-chapter h2 { padding-bottom: 14px; }
+  .viz-chapter-crowd img { height: calc(var(--h) * .66); }
+  .viz-chapter-crowd a:not(:last-child) { display: none; }
   .sec-header { gap: 8px; padding: 16px 0 24px; }
-  .viz-group-label + .sec-header { padding-top: 8px; }
-  .sec-header h2 { flex: 1 1 100%; font-size: 1.75rem; }
+  .sec-header h3 { flex: 1 1 100%; }
   .sec-header > p { flex: 1 1 100%; font-size: .95rem; }
   .viz-finding-text { font-size: 1.25rem; }
   .viz-howto { padding: 12px 0 0; }
@@ -1572,28 +1547,19 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .viz-slider input { width: 120px; }
 
   .graph-wrap { flex: none; height: 380px; }
-  #graph-family, #graph-spectrum, #graph-walk, #graph-confidence, #graph-flow,
+  #graph-family, #graph-spectrum, #graph-walk,
   #graph-time, #graph-popularity { height: 460px; }   /* upright 13 px format names need the room */
   /* three wide charts draw at 640 px and scroll sideways inside their own box */
   .viz-hscroll { overflow-x: auto; overscroll-behavior-x: contain; }
   .viz-hscroll > .graph-wrap { width: 640px; }
   #graph-variant-gallery { padding: 0 0 12px; }
 
-  /* phones: the original across both columns, the variants in full rows of two */
-  .vg-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vg-thumb-original { grid-row: auto; }
-  .vg-legend { gap: 6px 14px; }
   .transform-legend { padding: 0; }
   .legend-grid { grid-template-columns: 1fr; }
   .legend-item p { margin-top: 2px; }
 
   .walk-card { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; }
   .walk-card img, .walk-hint, .zoom-tools span { display: none; }
-  .story-body { grid-template-columns: 1fr; }
-  .story-sticky { top: var(--nav-h); z-index: 1; height: 46vh; background: var(--bg); }
-  .story-steps { position: relative; z-index: 2; padding: 10vh 0 20vh; }
-  /* the chapters scroll over the chart, so they keep a light ground */
-  .story-step { margin-bottom: 40vh; padding: 14px 16px; background: var(--surface); box-shadow: 0 10px 28px rgba(0, 0, 0, .1); }
 
   .node-panel {
     bottom: 0;
@@ -1608,10 +1574,12 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 }
 
 
-/* ══ IN-PAGE VIEWS: about, disclaimer, dataset, ontology, meme pages ══════════ */
+/* ══ IN-PAGE VIEWS: about, dataset, ontology, meme pages ══════════ */
 .page {
   position: fixed;
-  top: var(--nav-h);
+  top: 0;
+  padding-top: var(--nav-h);
+  scroll-padding-top: var(--nav-h);
   left: 0;
   right: 0;
   bottom: 0;
@@ -1621,16 +1589,17 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 }
 .page.hidden { display: none; }
 .page-inner { max-width: 900px; margin: 0 auto; padding: 52px 32px 80px; }
-.page-inner h1 { margin-bottom: 8px; font-size: clamp(2.4rem, 5vw, 3.4rem); }
+.page-inner h1 { margin-bottom: 8px; font-size: var(--t-page); }
+.about-part { margin: 96px 0 8px; padding-top: 32px; border-top: 1px solid var(--ink); font-size: var(--t-section); letter-spacing: .01em; scroll-margin-top: 24px; }
 .page-inner .page-sub { margin-bottom: 40px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
 
 /* ── About: headings without rules, figures without frames ───────────────── */
 .about-section { margin-bottom: 64px; }
-.about-section h2 { margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.about-section :is(h2, h3) { margin-bottom: 16px; font-size: var(--t-small); font-weight: 600; line-height: 1.25; color: var(--ink); }
 .about-section p { margin-bottom: 12px; font-size: 1rem; line-height: 1.75; color: var(--text); }
 .about-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 8px; }
 .stat-card { text-align: left; }
-.stat-num { display: block; margin-bottom: 6px; font-size: 2.4rem; }
+.stat-num { display: block; margin-bottom: 6px; font-size: min(2rem, var(--t-section)); }
 .stat-label { font-size: var(--label); font-weight: 600; color: var(--muted); }
 /* an ordered list without visible numbers: the order reads left to right, screen readers still get it */
 .about-pipeline { display: flex; gap: 32px; margin: 8px 0 0; padding: 0; list-style: none; overflow: hidden; }
@@ -1653,7 +1622,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   text-align: left;
   cursor: pointer;
 }
-.ds-ov-num { font-size: 2.8rem; }
+.ds-ov-num { font-size: min(2rem, var(--t-section)); }
 .ds-ov-label { font-size: .9rem; font-weight: 600; color: var(--text); }
 .ds-ov-sub { font-size: .9rem; font-weight: 600; color: var(--muted); }
 .ds-ov-go { margin-top: 10px; font-size: .9rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -1669,7 +1638,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   margin-bottom: 20px;
 }
 .ds-sec-hd-left { flex: 1; min-width: 200px; }
-.ds-sec-title { margin: 0 0 6px; font-size: 1.9rem; }
+.ds-sec-title { margin: 0 0 6px; font-size: var(--t-section); letter-spacing: .01em; }
 .ds-sec-desc { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--muted); }
 .ds-vtoggle-bar { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
 .dataset-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
@@ -1731,8 +1700,13 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .meme-page-img-col img { display: block; width: 100%; background: #eee; }
 .meme-page-img-col a { display: block; margin-top: 10px; font-size: .75rem; color: var(--muted); text-align: center; text-decoration: none; }
 .meme-page-img-col a:hover { color: var(--accent2); }
-.meme-page-info h1 { margin-bottom: 4px; font-size: 2.6rem; }
+.meme-page-info h1 { margin-bottom: 8px; font-size: var(--t-long); line-height: 1; letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
 .meme-page-info .meme-page-id { margin-bottom: 28px; font-family: monospace; font-size: .7rem; color: var(--muted); }
+@media (max-width: 768px) {
+  .meme-page-layout { grid-template-columns: minmax(0, 1fr); }   /* picture, then the name and its details */
+  .meme-page-img-col { position: static; }
+  .detail-key { width: 132px; }
+}
 .detail-section { margin-bottom: 20px; }
 .detail-section-title { margin-bottom: 8px; padding-bottom: 4px; font-size: var(--label); font-weight: 600; color: var(--ink); }
 .detail-row { display: flex; gap: 8px; margin-bottom: 5px; font-size: .8rem; line-height: 1.4; }
@@ -1755,7 +1729,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   gap: 8px 24px;
   padding: 48px var(--onto-edge) 0;
 }
-.onto-doc-header h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.5rem); }
+.onto-doc-header h1 { flex: 1 1 100%; margin: 0; font-size: var(--t-long); line-height: 1; letter-spacing: .01em; text-wrap: balance; }
 .onto-doc-header p { flex: 1 1 32ch; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .onto-doc-header code { font-family: var(--mono); font-size: .8125rem; }
 .onto-doc-actions { display: flex; flex-wrap: wrap; margin: 0 -10px 0 auto; }   /* link text ends on the right edge */
@@ -1795,7 +1769,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .onto-doc-empty { margin: 0; font-size: .875rem; color: var(--muted); }
 .onto-doc-sec { padding-top: 96px; }
 .onto-doc-sec:focus { outline: none; }   /* a place to read from, not a control */
-.onto-doc-sec h2 { margin: 0 0 32px; font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
+.onto-doc-sec h2 { margin: 0 0 32px; font-size: var(--t-section); letter-spacing: .01em; }
 .onto-doc-sec h2 span { margin-left: .2em; color: var(--muted); }
 /* overview: one sentence, the figures in ink */
 .onto-overview-text { max-width: 60ch; margin: 0; font-size: 1.125rem; line-height: 1.55; color: var(--text); }
@@ -1834,7 +1808,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   gap: 8px 24px;
   padding: 16px 0 0;
 }
-.onto-graph-head h2 { margin: 0; font-family: var(--impact); font-size: 1.6rem; font-weight: 400; line-height: 1.08; letter-spacing: .045em; }
+.onto-graph-head h2 { margin: 0; font-family: var(--impact); font-size: var(--t-section); font-weight: 400; line-height: 1.08; letter-spacing: .01em; text-transform: uppercase; }
 .onto-graph-head p { max-width: 60ch; margin: 0; font-size: .9rem; color: var(--muted); }
 /* the key: one quiet run of marks, each drawn the way the graph draws it */
 .onto-graph-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 16px 0 0; font-size: .8125rem; color: var(--muted); }
@@ -1901,7 +1875,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .onto-graph .og-node.og-meme .og-meme-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: stroke-width 160ms ease-out; }
 .onto-graph .og-node.og-meme:hover .og-meme-ring { stroke-width: 3; }
 .onto-graph.focus .og-link, .onto-graph.focus .og-node { opacity: .15; }
-.onto-graph.focus .og-link.on, .onto-graph.focus .og-node.on { opacity: 1; }
+.onto-graph.focus .og-link.on, .onto-graph.focus .og-node.on, .onto-graph.focus .og-node.og-meme { opacity: 1; }
 .onto-graph.focus .og-plabel.on { opacity: 1; }
 .onto-graph.no-individuals .og-node.individual:not(.og-meme), .onto-graph.no-individuals .og-link.inst { display: none; }
 .onto-graph-info { min-height: 4.5em; max-width: 80ch; padding: 12px 0 16px; font-size: .9rem; color: var(--text); }
@@ -1941,3 +1915,5 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .onto-graph svg { height: 460px; }
   .onto-graph-hint { flex-basis: 100%; margin: 4px 0 0 9px; }   /* its own line, on the text edge */
 }
+/* the narrowest phones: the Arrange choices take a second row rather than widen the page */
+@media (max-width: 380px) { .home-hero .collage-sort { flex-wrap: wrap; min-width: 0; max-width: 100vw; width: auto; } .collage-sort button { padding-right: 6px; padding-left: 6px; } }

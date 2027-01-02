@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    memo_meme.js — site-wide meme touches (loaded on every page)
-   · "Random meme" button in the navbar → a meme card with its name as Impact
-     bottom text, plus Another / Open
+   · "Random meme" button in the navbar → a meme card with its name and
+     properties on white, plus Another / Open
    · Caption banners: page titles become white Impact "top text" over a strip
      of real memes from the corpus
    Reads memes_lite.json (a small index built by build_memes_lite.py).
@@ -14,7 +14,6 @@
   var BANNER_SELECTOR = [
     '#viz-opener h1',            // written as a banner in visualizations.html: only its strip is filled
     '#page-about .page-inner > h1',
-    '#page-disclaimer .page-inner > h1',
     '#page-dataset .page-inner > h1',
     '.th-title h1',
     '.editor-title'
@@ -75,6 +74,47 @@
       '<circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/></svg><span>Random meme</span>';
     btn.addEventListener('click', function() { card && card.classList.contains('open') ? closeCard() : openCard(); });
     nav.appendChild(btn);
+    // phones: the links scroll inside the bar; bring the current page's into view
+    var links = nav.querySelector('.topnav-links');
+    function showCurrent() {
+      var on = links.querySelector('.active');
+      if (on) links.scrollLeft = on.offsetLeft - links.offsetLeft - 8;
+    }
+    showCurrent();
+    new MutationObserver(showCurrent).observe(links, { subtree: true, attributeFilter: ['class'] });
+
+    // the links go away on the way down and come back after a short way up (meme_viz.css, .nav-away)
+    var root = document.documentElement, scroller = null, last = 0, up = 0;
+    document.addEventListener('scroll', function(e) {
+      var el = e.target === document ? document.scrollingElement : e.target;
+      if (e.target !== document && !el.classList.contains('page')) return;      // a list inside the page
+      var y = Math.max(0, Math.min(el.scrollTop, el.scrollHeight - el.clientHeight));
+      if (el !== scroller) { scroller = el; last = 0; }
+      var by = y - last;
+      last = y;
+      up = by < 0 ? up - by : 0;
+      if (y < 80 || up > 24) root.classList.remove('nav-away');
+      else if (by > 0 && btn.getAttribute('aria-expanded') !== 'true') root.classList.add('nav-away');
+    }, { capture: true, passive: true });
+    window.addEventListener('hashchange', function() { root.classList.remove('nav-away'); });
+
+    // the doge turns once when clicked, then goes home; on the home page it goes back to the top
+    var doge = document.querySelector('.topnav-brand');
+    doge.addEventListener('click', function(e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;      // a new tab or window, as usual
+      var home = doge.hasAttribute('aria-current');
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm && !home) return;
+      e.preventDefault();
+      if (home) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      if (calm || doge.dataset.turning) return;
+      doge.dataset.turning = '1';
+      doge.firstElementChild.animate({ rotate: ['0deg', '360deg'] }, { duration: 500, easing: 'cubic-bezier(.45, 0, .2, 1)' });
+      setTimeout(function() {
+        delete doge.dataset.turning;
+        if (!home) location.href = doge.href;
+      }, 480);
+    });
 
     card = document.createElement('div');
     card.className = 'rm-card';
@@ -82,7 +122,8 @@
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', 'Random meme');
     card.innerHTML =
-      '<figure class="rm-figure"><img alt="" id="rm-img"/><figcaption class="rm-caption" id="rm-name"></figcaption></figure>' +
+      '<div class="rm-figure"><img alt="" id="rm-img"/></div>' +
+      '<p class="rm-name" id="rm-name"></p>' +
       '<div class="rm-meta" id="rm-meta"></div>' +
       '<div class="rm-actions"><button type="button" class="rm-again">Another one</button>' +
       '<a class="rm-open" id="rm-open" href="#">Open entry →</a></div>';
@@ -125,8 +166,8 @@
       img.alt = nameOf(m.s);
       document.getElementById('rm-name').textContent = nameOf(m.s);
       document.getElementById('rm-meta').innerHTML =
-        [m.y, m.f, m.t, m.v ? Number(m.v).toLocaleString() + ' views' : null]
-          .filter(Boolean).map(function(x) { return '<span>' + esc(x) + '</span>'; }).join('');
+        [['hasFormat', m.f], ['created', m.y], ['hasImageType', m.t], ['views', m.v ? Number(m.v).toLocaleString('en') : null]]
+          .filter(function(x) { return x[1]; }).map(function(x) { return '<span>' + x[0] + ' ' + esc(String(x[1])) + '</span>'; }).join('');
       document.getElementById('rm-open').href = memeHref(m.s);
     });
   }
@@ -138,7 +179,7 @@
       var pics = list.filter(function(m) { return !m.a && m.v > 5000; });
       pick(pics.length ? pics : list, 14).forEach(function(m) {
         var img = document.createElement('img');
-        img.src = imgUrl(m);
+        img.src = 'img/wall/m-' + String(m.s).toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.webp';   // the small local copy
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -174,7 +215,7 @@
   function init() {
     buildButton();
     decorate(document);
-    // About / Disclaimer titles are rendered later by meme_viz.js
+    // the About title is rendered later by meme_viz.js
     if ('MutationObserver' in window) {
       var queued = false;
       new MutationObserver(function() {

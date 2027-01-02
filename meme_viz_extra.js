@@ -8,16 +8,11 @@
 (function() {
   'use strict';
 
-  const EXTENT_ORDER = ['Minimal', 'Moderate', 'Substantial', 'Parody'];
+  const EXTENT_ORDER = ['Minimal', 'Moderate', 'Substantial'];   // no annotated variant is a Parody
   // EXTENT_COLOR (rings, frames) and EXTENT_TEXT (labels), TICK_PX, LABEL_PX, MUTED_INK, titleInset()
   // and textWidth() come from meme_viz.js
   const DIM_ORDER = ['CaptionChange', 'VisualSubstrate', 'MediumShift', 'StyleShift',
                      'CompositionShift', 'CrossoverMerge', 'LanguageShift', 'Localization'];
-  const PLATFORM_COLOR = {
-    TwitterX: '#2f5f98', YouTube: '#d1543a', TikTok: '#1f9e8f', Reddit: '#eda03a',
-    Instagram: '#9d4e8c', Facebook: '#8aa5d6', Tumblr: '#2c3a57', '4chan': '#6b9a4b',
-    iFunny: '#c9a227', Vine: '#4f8f6e', Other: '#cbc3b3', Unattributed: '#e2ddd2'
-  };
   /* Wikidata items as they appear in meme_ontology.ttl (wdp:P123 / wdp:P495) */
   const PLATFORM_QID = {
     TwitterX: 'Q918', TikTok: 'Q48938223', YouTube: 'Q866', Reddit: 'Q1136', Instagram: 'Q209330',
@@ -37,7 +32,7 @@
 
   /* ── Shared helpers ────────────────────────────────────────────────────── */
   function memes() { return (DATA && DATA.memes) ? DATA.memes : {}; }
-  function memeImg(m) { return m ? (memeRemoteSrc(m) || memeLocalSrc(m)) : ''; }
+  function memeImg(m) { return m ? memeThumb(m) : ''; }
   function yearOf(m) {
     const y = parseInt(m && m.year, 10);
     return Number.isFinite(y) ? y : null;
@@ -95,9 +90,10 @@
     lazyBuild('sec-family', buildFamilyTree);
     lazyBuild('sec-spectrum', buildSpectrum);
     lazyBuild('sec-walk', buildGraphWalk);
-    lazyBuild('sec-story', buildPlatformStory);
     lazyBuild('sec-confidence', buildConfidence);
     lazyBuild('sec-flow', buildFlow);
+    lazyBuild('sec-references', buildReferences);
+    lazyBuild('sec-platform-time', buildPlatformChapters);
   };
 
   // A tooltip left open by a hovered chart shouldn't follow the page as it scrolls
@@ -155,7 +151,7 @@
         extent: EXTENT_ORDER.includes(a.transformationExtent) ? a.transformationExtent : 'Moderate',
         dims: Array.isArray(a.transformationDimension) ? a.transformationDimension : [a.transformationDimension].filter(Boolean),
         type: a.variantImageType || '',
-        img: a.imageURL || (v && v.image_url) || ''
+        img: variantThumb(a.photoId)
       });
     });
     return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name));
@@ -216,7 +212,7 @@
     // room outside the rings for two rows of sector labels, and under them for the caption
     const side = isMobile() ? 44 : 64;
     const R = Math.min(W / 2 - side, H / 2 - side - 24);
-    const ringR = { Minimal: R * 0.44, Moderate: R * 0.63, Substantial: R * 0.82, Parody: R };
+    const ringR = { Minimal: R * 0.5, Moderate: R * 0.75, Substantial: R };
     const coreR = R * 0.24;
 
     wrap.innerHTML = '';
@@ -664,14 +660,14 @@
   /* ═════════════════════════════════════════════════════════════════════════
      3. KNOWLEDGE-GRAPH WALK — expand a meme into its properties and back
      ═════════════════════════════════════════════════════════════════════════ */
-  // `text`: the pill's label colour, ink or white, whichever reads at 4.5:1 or more on that fill
+  // every label is white, so each colour is dark enough for it (4.5:1); the ontology graph uses the same six
   const PROP_FIELDS = {
-    hasFormat:          { label: 'format',       color: '#c8742a', text: '#141414' },   /* 3:1 on paper, like the ontology graph */
-    hasOriginPlatform:  { label: 'platform',     color: '#3a8fd8', text: '#141414' },
-    hasImageType:       { label: 'image type',   color: '#8e5cc9', text: '#fff' },
-    hasTimePeriod:      { label: 'period',       color: '#2a9d6f', text: '#141414' },
-    hasSubjectMatter:   { label: 'subject',      color: '#b03a4b', text: '#fff' },
-    hasRegion:          { label: 'region',       color: '#7a7a2e', text: '#fff' }
+    hasFormat:          { label: 'format',       color: '#ab6324' },
+    hasOriginPlatform:  { label: 'platform',     color: '#3179b7' },
+    hasImageType:       { label: 'image type',   color: '#8e5cc9' },
+    hasTimePeriod:      { label: 'period',       color: '#23845d' },
+    hasSubjectMatter:   { label: 'subject',      color: '#b03a4b' },
+    hasRegion:          { label: 'region',       color: '#7a7a2e' }
   };
   const MAX_NODES = 140;
   let walk = null;
@@ -773,17 +769,38 @@
     hint.textContent = 'Click a meme to reveal its properties. Click a property to pull in more memes that share it. Drag to move. Ctrl/⌘ + scroll to zoom.';
     wrap.appendChild(hint);
 
-    // meme nodes 64 px across (48 on phones), with room around them
-    walk.r = isMobile() ? 24 : 32;
+    // meme nodes 76 px across (48 on phones), with room around them
+    walk.r = isMobile() ? 24 : 38;
     walk.sim = d3.forceSimulation(walk.nodes)
-      .force('link', d3.forceLink(walk.links).id(d => d.id).distance(walk.r * 2 + 30).strength(.7))
-      .force('charge', d3.forceManyBody().strength(-340))
-      .force('collide', d3.forceCollide(d => d.type === 'meme' ? walk.r + 6 : 30))
-      .force('x', d3.forceX(0).strength(.04))
+      .force('link', d3.forceLink(walk.links).id(d => d.id).distance(walk.r * 2 + (isMobile() ? 30 : 56)).strength(.7))
+      .force('charge', d3.forceManyBody().strength(isMobile() ? -340 : -560))
+      .force('collide', d3.forceCollide(d => d.type === 'meme' ? walk.r + 6 : isMobile() ? 30 : 46))
+      .force('x', d3.forceX(isMobile() ? 0 : 70).strength(.04))
       .force('y', d3.forceY(0).strength(.06))
       .on('tick', walkTick);
 
     startWalk(randomSeed());
+  }
+
+  /* A start with something to see: the meme, its properties, and memes that share its format and its platform */
+  function seedNeighbours(n) {
+    const near = [];
+    ['hasFormat', 'hasOriginPlatform'].forEach(f => {
+      const v = propValues(n.m, f)[0];
+      if (!v) return;
+      const p = walk.byId.get('p:' + f + ':' + v);
+      const pool = (walk.index[f][v] || []).filter(s => !walk.byId.has('m:' + s)).slice(0, 40);
+      for (let i = 0; i < (isMobile() ? 2 : 4) && pool.length; i++) {
+        const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        const m = addMemeNode(s, p.x, p.y);
+        addLink(p, m);
+        near.push(m);
+      }
+    });
+    near.forEach(m => Object.keys(PROP_FIELDS).forEach(f => propValues(m.m, f).forEach(v => {      // and what else they share
+      const p = walk.byId.get('p:' + f + ':' + v);
+      if (p) addLink(m, p);
+    })));
   }
 
   function randomSeed() {
@@ -799,6 +816,8 @@
     walk.trail = [];
     const n = addMemeNode(slug, 0, 0);
     expandMeme(n);
+    seedNeighbours(n);
+    walkRender();
   }
 
   function addMemeNode(slug, x, y) {
@@ -851,6 +870,7 @@
     walk.trail.push(n);
     const el = document.getElementById('walk-trail');
     if (!el) return;
+    if (walk.trail.length < 2) { el.innerHTML = ''; return; }      // a trail starts with the second step
     el.innerHTML = walk.trail.slice(-6).map((t, i, arr) =>
       `<span class="walk-step walk-step-${t.type}"${t.type === 'prop' ? ` style="--c:${PROP_FIELDS[t.field].color}"` : ''}>` +
       escHtml(t.type === 'meme' ? slugToName(t.slug) : valueLabel(t.field, t.value)) + '</span>' + (i < arr.length - 1 ? '<span class="walk-arrow">→</span>' : '')).join('');
@@ -906,7 +926,7 @@
       propG.append('rect').attr('rx', 13).attr('height', 26).attr('y', -13)
         .attr('fill', d => PROP_FIELDS[d.field].color);
       propG.append('text').attr('dy', '.35em').attr('text-anchor', 'middle')
-        .style('font-size', LABEL_PX + 'px').style('fill', d => PROP_FIELDS[d.field].text).text(d => valueLabel(d.field, d.value));
+        .style('font-size', LABEL_PX + 'px').text(d => valueLabel(d.field, d.value));
       propG.each(function() {
         const t = d3.select(this).select('text').node();
         const w = Math.max(40, t.getComputedTextLength() + 18);
@@ -933,6 +953,17 @@
   }
 
   function walkTick() {
+    if (walk.nodes.length < 30) {        // a small graph stays in view, and clear of the card in its corner
+      const [x0, y0, w, h] = walk.svg.attr('viewBox').split(' ').map(Number), phone = isMobile();
+      walk.nodes.forEach(n => {
+        const p = n.type === 'meme' ? walk.r + 4 : 60;
+        n.x = Math.max(x0 + p, Math.min(x0 + w - p, n.x));
+        n.y = Math.max(y0 + Math.min(p, walk.r + 4), Math.min(y0 + h - walk.r - 44, n.y));
+        if (!phone && n.x < x0 + 250 + p && n.y < y0 + 270 + walk.r) {
+          if (x0 + 250 + p - n.x < y0 + 270 + walk.r - n.y) n.x = x0 + 250 + p; else n.y = y0 + 270 + walk.r;
+        }
+      });
+    }
     walk.linkG.selectAll('line')
       .attr('x1', l => l.source.x).attr('y1', l => l.source.y)
       .attr('x2', l => l.target.x).attr('y2', l => l.target.y);
@@ -940,464 +971,346 @@
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
-     4. PLATFORM STORY — scroll-driven streamgraph
+     4. PLATFORM CHAPTERS — the four periods in words; opening one picks out its ribbon in the platform chart
      ═════════════════════════════════════════════════════════════════════════ */
-  const story = { step: 0, mode: 'count' };
+  const PERIODS = { 'Pre2010': 'Pre2010', '2010-2015': 'Period2010to2015', '2016-2020': 'Period2016to2020', '2021-present': 'Period2021toPresent' };
+  const PERIOD_NAME = { 'Pre2010': 'Before 2010', '2010-2015': '2010 to 2015', '2016-2020': '2016 to 2020', '2021-present': '2021 to now' };
 
-  function storyData() {
-    if (story.data) return story.data;
-    const Y0 = 2004, Y1 = 2025;
-    // Same plausibility filter as the Platform × TimePeriod chart: drop memes dated
-    // before their platform existed (see MODERN_PLATFORMS / POST2015_PLATFORMS).
-    const rows = Object.values(memes()).filter(m => {
-      const yr = yearOf(m), p = m.hasOriginPlatform;
-      if (!p || !yr || yr < Y0 || yr > Y1) return false;
-      if (yr < 2010 && MODERN_PLATFORMS.has(p)) return false;
-      if (yr < 2016 && POST2015_PLATFORMS.has(p)) return false;
-      return true;
+  function buildPlatformChapters() {
+    const box = document.getElementById('platform-chapters');
+    const periods = ((DATA.graphs || {}).platformTime || {}).periods || [];
+    if (!box || box.dataset.ready || !periods.length) return;
+    box.dataset.ready = '1';
+    const shares = periods.map(p => {
+      const s = {};
+      (p.segments || []).forEach(d => { if (d.platform !== 'Other') s[d.platform] = d.ratio; });
+      return s;
     });
-    const totals = d3.rollup(rows, v => v.length, m => m.hasOriginPlatform);
-    const top = [...totals].sort((a, b) => b[1] - a[1]).slice(0, 8).map(d => d[0]);
-    if (totals.has('Vine') && !top.includes('Vine')) top.push('Vine');
-    const keys = [...top, 'Other'];
-    const years = d3.range(Y0, Y1 + 1);
-    const table = years.map(y => {
-      const row = { year: y };
-      keys.forEach(k => { row[k] = 0; });
-      return row;
-    });
-    rows.forEach(m => {
-      const k = top.includes(m.hasOriginPlatform) ? m.hasOriginPlatform : 'Other';
-      table[yearOf(m) - Y0][k]++;
-    });
-    const share = (a, b, k) => {
-      const slice = table.filter(r => r.year >= a && r.year <= b);
-      const tot = d3.sum(slice, r => d3.sum(keys, kk => r[kk]));
-      return tot ? d3.sum(slice, r => r[k]) / tot : 0;
-    };
-    const topIn = (a, b, n) => keys.filter(k => k !== 'Other')
-      .map(k => ({ k, s: share(a, b, k) })).sort((x, y) => y.s - x.s).slice(0, n);
-    const topMemes = (a, b, plats) => rows
-      .filter(m => yearOf(m) >= a && yearOf(m) <= b && (!plats || plats.includes(m.hasOriginPlatform)))
-      .sort((x, y) => (y.popularityViews || 0) - (x.popularityViews || 0)).slice(0, 4);
-    const pct = v => Math.round(v * 100) + '%';
-
-    const peak = table.reduce((best, r) => {
-      const t = d3.sum(keys, k => r[k]);
-      return t > best.t ? { y: r.year, t } : best;
-    }, { y: null, t: 0 });
-
-    const steps = [];
-    steps.push({ range: [Y0, Y1], hi: null,
-      title: 'The archive',
-      text: `${rows.length.toLocaleString()} of the 5,000 memes name the platform they came from. The count per year peaks in ${peak.y} (${peak.t.toLocaleString()} memes).`,
-      memes: topMemes(Y0, Y1) });
-    const e1 = topIn(Y0, 2012, 2);
-    steps.push({ range: [Y0, 2012], hi: e1.map(d => d.k),
-      title: 'Before 2013',
-      text: `${e1.map(d => `${platformLabel(d.k)} (${pct(d.s)})`).join(' and ')} dominate the early record of attributed memes.`,
-      memes: topMemes(Y0, 2012, e1.map(d => d.k)) });
-    const vineYears = rows.filter(m => m.hasOriginPlatform === 'Vine').map(yearOf);
-    const e2 = topIn(2013, 2017, 1);
-    steps.push({ range: [2013, 2017], hi: vineYears.length ? [e2[0].k, 'Vine'] : [e2[0].k],
-      title: '2013–2017',
-      text: `${platformLabel(e2[0].k)} leads with ${pct(e2[0].s)}.` + (vineYears.length
-        ? ` Vine, the six-second video app, accounts for ${vineYears.length} memes dated ${d3.min(vineYears)}–${d3.max(vineYears)}.` : ''),
-      memes: topMemes(2013, 2017, vineYears.length ? ['Vine'] : [e2[0].k]) });
-    const e3 = topIn(2018, 2021, 2);
-    steps.push({ range: [2018, 2021], hi: e3.map(d => d.k),
-      title: '2018–2021',
-      text: `${e3.map(d => `${platformLabel(d.k)} (${pct(d.s)})`).join(' and ')} carry the busiest years of the dataset.`,
-      memes: topMemes(2018, 2021, e3.map(d => d.k)) });
-    if (keys.includes('TikTok')) {
-      const early = share(2013, 2017, 'TikTok'), late = share(2022, Y1, 'TikTok');
-      steps.push({ range: [2022, Y1], hi: ['TikTok'],
-        title: '2022 onward',
-        text: `TikTok grows from ${pct(early)} of attributed memes in 2013–2017 to ${pct(late)} since 2022.`,
-        memes: topMemes(2022, Y1, ['TikTok']) });
-    }
-    story.data = { keys, table, steps, years, rows };
-    return story.data;
-  }
-
-  function buildPlatformStory() {
-    const wrap = document.getElementById('graph-story');
-    const stepsEl = document.getElementById('story-steps');
-    const bar = document.getElementById('story-controls');
-    if (!wrap || !stepsEl) return;
-    const { steps } = storyData();
-
-    if (!stepsEl.dataset.ready) {
-      stepsEl.dataset.ready = '1';
-      stepsEl.innerHTML = steps.map((s, i) =>
-        `<article class="story-step" data-step="${i}"><h3>${escHtml(s.title)}</h3><p>${escHtml(s.text)}</p>` +
-        `<div class="story-thumbs">${s.memes.map(m =>
-          `<a href="#meme/${encodeURIComponent(m.slug)}" title="${escHtml(slugToName(m.slug))}">${memeImgTag(m, slugToName(m.slug))}</a>`).join('')}</div></article>`).join('');
-      const obs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (!e.isIntersecting) return;
-          story.step = +e.target.dataset.step;
-          stepsEl.querySelectorAll('.story-step').forEach(el => el.classList.toggle('active', el === e.target));
-          updateStory();
-        });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      stepsEl.querySelectorAll('.story-step').forEach(el => obs.observe(el));
-
-      if (bar) {
-        [['count', 'Memes per year'], ['share', 'Share of year']].forEach(([mode, text]) => {
-          const b = controlBtn(text, () => { story.mode = mode; setActive(bar, b); drawStory(true); });
-          b.dataset.group = 'mode';
-          b.classList.toggle('active', mode === story.mode);
-          b.setAttribute('aria-pressed', String(mode === story.mode));
-          bar.appendChild(b);
-        });
+    const pct = v => Math.round((v || 0) * 100) + '%';
+    const above = new Set([...document.querySelectorAll('#sec-platform-time .viz-finding-memes img')].map(i => i.alt));      // not the same pictures twice
+    periods.forEach((p, i) => {
+      const now = shares[i], before = shares[i - 1] || {};
+      const byShare = Object.keys(now).sort((a, b) => now[b] - now[a]);
+      let hero = byShare[0];
+      let text = `${platformLabel(byShare[0])} (${pct(now[byShare[0]])}) and ${platformLabel(byShare[1])} (${pct(now[byShare[1]])}) lead.`;
+      if (i) {
+        const change = k => (now[k] || 0) - (before[k] || 0);
+        const all = [...new Set(Object.keys(now).concat(Object.keys(before)))].sort((a, b) => change(b) - change(a));
+        const up = all[0], down = all[all.length - 1];
+        hero = up;
+        text = `${platformLabel(up)} grows the most, from ${pct(before[up])} to ${pct(now[up])}. ` +
+          `${platformLabel(down)} loses the most, from ${pct(before[down])} to ${pct(now[down])}.`;
       }
+      const best = Object.values(memes())
+        .filter(m => m.hasOriginPlatform === hero && m.hasTimePeriod === PERIODS[p.period] && !above.has(slugToName(m.slug)))
+        .sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0)).slice(0, 4);
+      const item = document.createElement('div');
+      item.className = 'chapter';
+      item.innerHTML =
+        `<button type="button" aria-expanded="false" aria-controls="chapter-${i}">${PERIOD_NAME[p.period] || p.period}</button>` +
+        `<div class="chapter-body" id="chapter-${i}" hidden><p>${escHtml(text)}</p>` +
+        `<div class="chapter-pics">${best.map(m => `<a href="#meme/${encodeURIComponent(m.slug)}" title="${escHtml(slugToName(m.slug))}">${memeImgTag(m, slugToName(m.slug))}</a>`).join('')}</div></div>`;
+      item.querySelector('button').addEventListener('click', () => open(item, hero));
+      box.appendChild(item);
+    });
+    function open(item, hero) {
+      const was = item.classList.contains('open');
+      box.querySelectorAll('.chapter').forEach(c => {
+        const on = c === item && !was;
+        c.classList.toggle('open', on);
+        c.querySelector('button').setAttribute('aria-expanded', String(on));
+        c.querySelector('.chapter-body').hidden = !on;
+      });
+      pinPlatform(was ? null : hero);
     }
-    drawStory(false);
-  }
-
-  function drawStory(animate) {
-    const wrap = document.getElementById('graph-story');
-    const { keys, table } = storyData();
-    const { W, H } = wrapSize(wrap, 520);
-    const mobile = isMobile();
-    const M = mobile ? { t: 14, r: 10, b: 28, l: 10 } : { t: 24, r: 28, b: 34, l: 24 };
-    const iw = W - M.l - M.r, ih = H - M.t - M.b;
-
-    const stack = d3.stack().keys(keys).order(d3.stackOrderInsideOut)
-      .offset(story.mode === 'share' ? d3.stackOffsetExpand : d3.stackOffsetWiggle)(table);
-    const x = d3.scaleLinear().domain(d3.extent(table, r => r.year)).range([0, iw]);
-    const y = d3.scaleLinear()
-      .domain([d3.min(stack, s => d3.min(s, d => d[0])), d3.max(stack, s => d3.max(s, d => d[1]))])
-      .range([ih, 0]);
-    const area = d3.area().curve(d3.curveBasis)
-      .x(d => x(d.data.year)).y0(d => y(d[0])).y1(d => y(d[1]));
-
-    let svg = d3.select(wrap).select('svg');
-    if (svg.empty() || !animate) {
-      wrap.innerHTML = '';
-      svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-        .attr('role', 'img').attr('aria-label', 'Streamgraph of meme origin platforms per year');
-      const g = svg.append('g').attr('class', 'story-g').attr('transform', `translate(${M.l},${M.t})`);
-      g.append('rect').attr('class', 'story-band').attr('y', -M.t).attr('height', H).attr('width', 0);
-      g.append('g').attr('class', 'story-layers');
-      g.append('g').attr('class', 'story-axis').attr('transform', `translate(0,${ih + 6})`)
-        .call(d3.axisBottom(x).ticks(mobile ? 5 : 11).tickFormat(d3.format('d')).tickSize(0))
-        .call(s => s.select('.domain').remove())
-        .call(s => s.selectAll('text').style('font-size', TICK_PX + 'px'));
-      g.append('g').attr('class', 'story-labels');
-    }
-    const g = svg.select('.story-g');
-    g.select('.story-layers').selectAll('path').data(stack, s => s.key).join('path')
-      .attr('fill', s => PLATFORM_COLOR[s.key] || '#b0b8c8')
-      .on('mouseenter', (e, s) => {
-        const tot = d3.sum(table, r => r[s.key]);
-        showTip(`<b>${escHtml(platformLabel(s.key))}</b><br>${tot.toLocaleString()} memes 2004–2025<br><small>Click to browse</small>`, e);
-      })
-      .on('mousemove', moveTip).on('mouseleave', hideTip)
-      .on('click', (e, s) => {
-        const slugs = storyData().rows.filter(m =>
-          s.key === 'Other' ? !keys.includes(m.hasOriginPlatform) : m.hasOriginPlatform === s.key
-        ).map(m => m.slug);
-        openPanel(platformLabel(s.key), slugs, 'platform story', 'platform');
-      })
-      .transition().duration(animate ? DUR * 700 : 0).attr('d', area);
-
-    // Direct labels at the widest point of each layer (desktop)
-    const labels = mobile ? [] : stack.map(s => {
-      const best = s.reduce((b, d) => (d[1] - d[0] > b[1] - b[0] ? d : b), s[0]);
-      return { key: s.key, x: x(best.data.year), y: y((best[0] + best[1]) / 2), th: y(best[0]) - y(best[1]) };
-    }).filter(l => l.th > 14);
-    g.select('.story-labels').selectAll('text').data(labels, l => l.key).join('text')
-      .attr('text-anchor', 'middle').attr('dy', '.35em').style('font-size', LABEL_PX + 'px')
-      .transition().duration(animate ? DUR * 700 : 0)
-      .attr('x', l => Math.min(iw - 30, Math.max(30, l.x))).attr('y', l => l.y).text(l => platformLabel(l.key));
-
-    story.x = x;
-    updateStory();
-  }
-
-  function updateStory() {
-    const wrap = document.getElementById('graph-story');
-    if (!wrap || !story.x) return;
-    const s = storyData().steps[story.step];
-    if (!s) return;
-    const g = d3.select(wrap).select('.story-g');
-    const [a, b] = s.range;
-    g.select('.story-band').transition().duration(DUR * 500)
-      .attr('x', story.x(a) - 4).attr('width', Math.max(0, story.x(b) - story.x(a) + 8));
-    g.select('.story-layers').selectAll('path').transition().duration(DUR * 500)
-      .attr('opacity', d => !s.hi || s.hi.includes(d.key) ? 1 : 0.18);
-    g.select('.story-labels').selectAll('text')
-      .attr('opacity', d => !s.hi || s.hi.includes(d.key) ? 1 : 0.3);
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
-     5. CLASSIFIER CONFIDENCE — dot plot of CLIP scores per image type
+     5. YOU AGAINST THE CLASSIFIER — guess an image type, then see CLIP's answer and how sure it was;
+        under it one meme for each type and score, from a guess to certain
      ═════════════════════════════════════════════════════════════════════════ */
-  const conf = { t: 0.5 };
+  const TYPES = ['Cartoon', 'Photograph', 'Drawing', 'Illustration', 'Painting'];
+  const game = { played: 0, same: 0, current: null, seen: new Set() };
+
+  function scored() {
+    if (!game.items) {
+      game.items = Object.values(memes())
+        .filter(m => TYPES.includes(m.hasImageType) && m.clipImageTypeScore != null)
+        .map(m => ({ m, type: m.hasImageType, score: +m.clipImageTypeScore }))
+        .sort((a, b) => (b.m.popularityViews || 0) - (a.m.popularityViews || 0));
+    }
+    return game.items;
+  }
 
   function buildConfidence() {
     const wrap = document.getElementById('graph-confidence');
-    const bar = document.getElementById('confidence-controls');
-    if (!wrap || !bar) return;
-    const items = Object.values(memes())
-      .filter(m => m.hasImageType && m.clipImageTypeScore != null)
-      .map(m => ({ m, type: m.hasImageType, score: +m.clipImageTypeScore }));
-    const types = ['Cartoon', 'Photograph', 'Drawing', 'Illustration', 'Painting']
-      .filter(t => items.some(d => d.type === t));
-
-    if (!bar.dataset.ready) {
-      bar.dataset.ready = '1';
-      bar.innerHTML =
-        `<label class="viz-slider"><span>Confidence threshold <b id="conf-val">${conf.t.toFixed(2)}</b></span>` +
-        `<input type="range" id="conf-range" min="0.25" max="0.95" step="0.01" value="${conf.t}" aria-label="CLIP confidence threshold"></label>` +
-        '<span class="viz-note" id="conf-summary"></span>';
-      bar.querySelector('input').addEventListener('input', e => {
-        conf.t = +e.target.value;
-        document.getElementById('conf-val').textContent = conf.t.toFixed(2);
-        drawConfidence();
-      });
-    }
-
-    wrap.innerHTML = '';
-    const { W, H } = wrapSize(wrap, 540);
-    const { canvas, ctx } = makeCanvas(wrap, W, H);
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Dot plot of CLIP classifier confidence per image type');
+    if (!wrap) return;
+    const items = scored();
     const mobile = isMobile();
-    // the type names start on the section title's edge; the right column is as wide as its counts
-    const measure = (font, strings) => {
-      ctx.font = `${font} ${chartFont()}`;
-      return Math.ceil(d3.max(strings, s => ctx.measureText(s).width) || 0);
-    };
-    const counts = types.map(t => items.filter(it => it.type === t).length.toLocaleString() + ' memes');
-    const nameW = Math.max(measure(`600 ${TICK_PX}px`, types), measure(`${LABEL_PX}px`, counts));
-    const belowW = measure(`${LABEL_PX}px`, ['9,999 below (100.0%)']);
-    const pad = mobile
-      ? { l: 12, r: 12, t: 18, b: 40 }
-      : { l: titleInset(wrap) + nameW + 12, r: belowW + 30, t: 18, b: 40 };
-    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-    const rowH = ih / types.length;
-    const x = d3.scaleLinear().domain([0.25, 1]).range([pad.l, pad.l + iw]);
+    const step = mobile ? 0.125 : 0.05, first = 0.25, n = Math.round((1 - first) / step);
+    const binOf = s => Math.max(0, Math.min(n - 1, Math.floor((s - first) / step + 1e-9)));
+    Object.assign(game, { binOf });
 
-    // Pick the largest dot size for which every stack fits its row
-    let d = 7;
-    let bins;
-    for (let step = 70; step >= 14; step -= 2) {
-      d = step / 10;
-      bins = {};
-      let fits = true;
-      types.forEach(t => {
-        const b = {};
-        items.filter(it => it.type === t).forEach(it => {
-          const k = Math.floor((x(it.score) - pad.l) / d);
-          (b[k] || (b[k] = [])).push(it);
-        });
-        bins[t] = b;
-        const maxN = d3.max(Object.values(b), v => v.length) || 0;
-        if (maxN * d > rowH - 8) fits = false;
-      });
-      if (fits) break;
+    if (!wrap.querySelector('.guess')) {
+      wrap.innerHTML = '<div class="guess"></div><div class="sure"></div>';
+      nextGuess(wrap);
     }
-    types.forEach((t, ti) => {
-      const mid = pad.t + rowH * ti + rowH / 2;
-      Object.entries(bins[t]).forEach(([k, list]) => {
-        list.sort((a, b) => a.score - b.score).forEach((it, j) => {
-          const off = (j % 2 ? 1 : -1) * Math.ceil(j / 2) * d;
-          it.x = pad.l + (+k + 0.5) * d;
-          it.y = mid + off;
-        });
+    const sure = wrap.querySelector('.sure');
+    sure.style.setProperty('--bins', n);
+    let html = '<div class="sure-scale"><span></span>' +
+      d3.range(n).map(b => `<span>${mobile && b % 2 ? '' : (first + b * step).toFixed(2)}</span>`).join('') + '</div>';
+    TYPES.forEach(type => {
+      const all = items.filter(d => d.type === type);
+      const total = Object.values(memes()).filter(m => m.hasImageType === type && m.clipImageTypeScore != null);
+      html += `<div class="sure-row" data-type="${type}"><div class="sure-name"><b>${type}</b>` +
+        `<span>${total.length.toLocaleString()} memes, mean ${d3.mean(total, m => +m.clipImageTypeScore).toFixed(2)}</span></div>`;
+      d3.range(n).forEach(b => {
+        const list = all.filter(d => binOf(d.score) === b);
+        html += list.length
+          ? `<button type="button" class="sure-cell" data-type="${type}" data-bin="${b}" aria-label="${type}, scores from ${(first + b * step).toFixed(2)}: ${list.length} memes">${memeImgTag(list[0].m, '')}</button>`
+          : '<span class="sure-none"></span>';
+      });
+      html += '</div>';
+    });
+    html += '<div class="sure-ends"><span>CLIP is guessing</span><span>CLIP is certain</span></div>';
+    sure.innerHTML = html;
+    sure.querySelectorAll('.sure-cell').forEach(cell => {
+      const list = items.filter(d => d.type === cell.dataset.type && binOf(d.score) === +cell.dataset.bin);
+      cell.addEventListener('mouseenter', e => showTip(tipWithImage(list[0].m,
+        `${list[0].type}, score <b>${list[0].score.toFixed(2)}</b><br><small>${list.length === 1 ? 'The only meme here' : 'Most viewed of ' + list.length.toLocaleString() + ' memes here. Click to browse'}</small>`), e));
+      cell.addEventListener('mousemove', moveTip);
+      cell.addEventListener('mouseleave', hideTip);
+      cell.addEventListener('click', () => {
+        hideTip();
+        openPanel(`${cell.dataset.type}, score ${(first + cell.dataset.bin * step).toFixed(2)} and up`, list.map(d => d.m.slug), 'classifier', 'score');
       });
     });
-    Object.assign(conf, { ctx, W, H, items, types, x, pad, rowH, d, mobile });
-    conf.tree = d3.quadtree(items, it => it.x, it => it.y);
-    drawConfidence();
-
-    canvas.addEventListener('mousemove', e => {
-      const r = canvas.getBoundingClientRect();
-      const it = conf.tree.find(e.clientX - r.left, e.clientY - r.top, Math.max(6, conf.d * 2));
-      canvas.style.cursor = it ? 'pointer' : 'default';
-      if (it) showTip(tipWithImage(it.m, `${escHtml(it.type)}, CLIP score <b>${it.score.toFixed(3)}</b>`), e);
-      else hideTip();
-    });
-    canvas.addEventListener('mouseleave', hideTip);
-    canvas.addEventListener('click', e => {
-      const r = canvas.getBoundingClientRect();
-      const it = conf.tree.find(e.clientX - r.left, e.clientY - r.top, Math.max(6, conf.d * 2));
-      if (it) { hideTip(); openDetail(it.m.slug); }
-    });
+    markGuess(wrap);
   }
 
-  const TYPE_COLOR = { Cartoon: '#e0873a', Photograph: '#3a8fd8', Drawing: '#8e5cc9', Illustration: '#2a9d6f', Painting: '#c9505f' };
+  function nextGuess(wrap) {
+    // every score is as likely as any other, so the unsure labels come up as often as the easy ones
+    const pool = scored().slice(0, 2500).filter(d => !game.seen.has(d.m.slug));
+    const aim = 0.3 + Math.random() * 0.7;
+    const near = pool.filter(d => Math.abs(d.score - aim) < 0.04);
+    const pick = (near.length ? near : pool)[Math.floor(Math.random() * (near.length || pool.length))];
+    game.current = pick;
+    game.answer = null;
+    game.seen.add(pick.m.slug);
+    const box = wrap.querySelector('.guess');
+    box.innerHTML =
+      `<div class="guess-pic">${memeImgTag(pick.m, 'The meme to label')}</div>` +
+      '<div class="guess-side"><p class="guess-q">What kind of image is this?</p>' +
+      `<div class="guess-choices">${TYPES.map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div>` +
+      '<div class="guess-reply" aria-live="polite"></div></div>';
+    box.querySelectorAll('.guess-choices button').forEach(b => b.addEventListener('click', () => answer(wrap, b.dataset.type)));
+    markGuess(wrap);
+  }
 
-  function drawConfidence() {
-    const { ctx, W, H, items, types, x, pad, rowH, d, mobile, t } = conf;
-    if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
-    ctx.textBaseline = 'middle';
-
-    types.forEach((ty, i) => {
-      const y0 = pad.t + rowH * i;
-      if (i % 2) { ctx.fillStyle = 'rgba(0,0,0,.025)'; ctx.fillRect(pad.l, y0, W - pad.l - pad.r, rowH); }
-      const all = items.filter(it => it.type === ty);
-      const below = all.filter(it => it.score < t).length;
-      ctx.fillStyle = '#111';
-      ctx.font = `600 ${TICK_PX}px ${chartFont()}`;
-      ctx.textAlign = mobile ? 'left' : 'right';
-      ctx.fillText(ty, mobile ? pad.l + 2 : pad.l - 12, mobile ? y0 + 10 : y0 + rowH / 2 - 8);
-      ctx.font = `${LABEL_PX}px ${chartFont()}`;
-      ctx.fillStyle = MUTED_INK;
-      if (!mobile) ctx.fillText(all.length.toLocaleString() + ' memes', pad.l - 12, y0 + rowH / 2 + 9);
-      ctx.textAlign = mobile ? 'right' : 'left';
-      ctx.fillStyle = below ? '#c0392b' : MUTED_INK;
-      ctx.fillText(`${below.toLocaleString()} below (${(below / all.length * 100).toFixed(1)}%)`,
-        mobile ? W - pad.r - 2 : W - pad.r + 14, mobile ? y0 + 10 : y0 + rowH / 2);
+  function answer(wrap, type) {
+    if (game.answer) return;
+    const { m, type: clip, score } = game.current;
+    game.answer = type;
+    game.played++;
+    if (type === clip) game.same++;
+    const box = wrap.querySelector('.guess');
+    box.querySelectorAll('.guess-choices button').forEach(b => {
+      b.disabled = true;
+      b.classList.toggle('you', b.dataset.type === type);
+      b.classList.toggle('clip', b.dataset.type === clip);
     });
+    const how = score >= 0.85 ? 'and it is certain' : score >= 0.6 ? 'and it is fairly sure' : 'but it is guessing';
+    const reply = box.querySelector('.guess-reply');
+    reply.innerHTML =
+      `<p class="guess-clip">CLIP says ${clip}, ${how}: ${score.toFixed(2)}.</p>` +
+      `<p>${type === clip ? 'You agree.' : `You say ${type}.`} So far you agree on ${game.same} of ${game.played}. ` +
+      `<a href="#meme/${encodeURIComponent(m.slug)}">Open ${escHtml(slugToName(m.slug))}</a></p>` +
+      '<button type="button" class="play-btn">Next meme</button>';
+    const next = reply.querySelector('.play-btn');
+    next.addEventListener('click', () => { nextGuess(wrap); wrap.querySelector('.guess-choices button').focus({ preventScroll: true }); });
+    next.focus({ preventScroll: true });
+    markGuess(wrap);
+  }
 
-    items.forEach(it => {
-      ctx.fillStyle = it.score < t ? '#cfcfcf' : TYPE_COLOR[it.type] || '#888';
-      ctx.beginPath();
-      ctx.arc(it.x, it.y, Math.max(0.7, d / 2 - 0.3), 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Threshold line
-    const tx = x(t);
-    ctx.strokeStyle = '#c0392b';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(tx, pad.t - 6); ctx.lineTo(tx, H - pad.b + 4); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Axis
-    ctx.fillStyle = MUTED_INK;
-    ctx.font = `${TICK_PX}px ${chartFont()}`;
-    ctx.textAlign = 'center';
-    x.ticks(mobile ? 4 : 8).forEach(v => ctx.fillText(v.toFixed(1), x(v), H - pad.b + 16));
-    ctx.font = `${LABEL_PX}px ${chartFont()}`;
-    ctx.fillText('CLIP zero-shot confidence for the assigned image type', pad.l + (W - pad.l - pad.r) / 2, H - 8);
-
-    const belowAll = items.filter(it => it.score < t).length;
-    const sum = document.getElementById('conf-summary');
-    if (sum) sum.textContent = `At ${t.toFixed(2)}, ${belowAll.toLocaleString()} memes (${(belowAll / items.length * 100).toFixed(1)}%) would fall back to Unknown.`;
+  /* where the meme just played sits on the scale */
+  function markGuess(wrap) {
+    wrap.querySelectorAll('.sure-cell.here').forEach(c => c.classList.remove('here'));
+    if (!game.answer || !game.binOf) return;
+    const c = wrap.querySelector(`.sure-cell[data-type="${game.current.type}"][data-bin="${game.binOf(game.current.score)}"]`);
+    if (c) c.classList.add('here');
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
-     6. FLOW — Platform → Format → Image type → Text presence (Sankey)
+     6. MEME SLOT MACHINE — a pull picks a random meme's platform, format, image type and text; the four reels stop
+        on memes that share all four. A combination only one meme has stops on the same picture four times.
      ═════════════════════════════════════════════════════════════════════════ */
+  const REELS = [
+    { name: 'platform', any: 'Any platform', none: 'No platform', get: m => m.hasOriginPlatform || '', label: v => platformLabel(v) },
+    { name: 'format', any: 'Any format', none: 'No format', get: m => (m.hasFormat || []).find(f => f && f !== 'Unknown') || '', label: v => v.replace(/([a-z])([A-Z])/g, '$1 $2') },
+    { name: 'image type', any: 'Any image type', none: 'Unknown type', get: m => m.hasImageType || '', label: v => v },
+    { name: 'text', any: 'Text or no text', none: 'Text unknown', get: m => m.hasTextPresence || '', label: v => v === 'ContainsText' ? 'With text' : 'No text' }
+  ];
+  const slot = { at: null, busy: false, shown: [] };
+
   function buildFlow() {
     const wrap = document.getElementById('graph-flow');
-    if (!wrap) return;
-    if (!d3.sankey) {
-      wrap.innerHTML = '<p class="viz-empty">Sankey library failed to load.</p>';
-      return;
-    }
+    if (!wrap || slot.at) return;      // plain HTML: it follows the window by itself
     const all = Object.values(memes());
-    const topOf = (fn, n) => {
-      const c = d3.rollup(all, v => v.length, fn);
-      return new Set([...c].filter(d => d[0] && d[0] !== 'Unknown').sort((a, b) => b[1] - a[1]).slice(0, n).map(d => d[0]));
-    };
-    const topPlat = topOf(m => m.hasOriginPlatform, 7);
-    const primaryFormat = m => (m.hasFormat || []).find(f => f && f !== 'Unknown') || null;
-    const topFmt = topOf(primaryFormat, 8);
-    const stages = [
-      { key: 'platform', label: 'Origin platform', get: m => !m.hasOriginPlatform ? 'Unattributed' : (topPlat.has(m.hasOriginPlatform) ? m.hasOriginPlatform : 'Other platform') },
-      { key: 'format', label: 'Primary format', get: m => { const f = primaryFormat(m); return !f ? 'No format' : (topFmt.has(f) ? f : 'Other format'); } },
-      { key: 'type', label: 'Image type', get: m => m.hasImageType || 'Unknown type' },
-      { key: 'text', label: 'Text', get: m => m.hasTextPresence === 'ContainsText' ? 'Contains text' : 'No text' }
-    ];
-
-    const nodeMap = new Map();
-    const linkMap = new Map();
-    const node = (si, name) => {
-      const id = si + ':' + name;
-      if (!nodeMap.has(id)) nodeMap.set(id, { id, name, label: si === 0 ? platformLabel(name) : name, stage: si, memes: new Set() });
-      return nodeMap.get(id);
-    };
-    all.forEach(m => {
-      const path = stages.map((s, si) => node(si, s.get(m)));
-      path.forEach(n => n.memes.add(m.slug));
-      for (let i = 0; i < path.length - 1; i++) {
-        const key = path[i].id + '→' + path[i + 1].id;
-        if (!linkMap.has(key)) linkMap.set(key, { source: path[i].id, target: path[i + 1].id, value: 0, memes: new Set() });
-        const l = linkMap.get(key);
-        l.value++;
-        l.memes.add(m.slug);
-      }
+    REELS.forEach(r => {
+      const count = d3.rollup(all, v => v.length, r.get);
+      r.values = [null].concat([...count].filter(d => d[0]).sort((a, b) => b[1] - a[1]).map(d => d[0]), count.has('') ? [''] : []);
+      r.text = v => v === null ? r.any : v === '' ? r.none : r.label(v);
     });
-
-    wrap.innerHTML = '';
-    const { W, H } = wrapSize(wrap, 560);
-    const mobile = isMobile();
-    const svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-      .attr('role', 'img').attr('aria-label', 'Flow from origin platform to format, image type and text presence');
-    // The first column starts on the section title's edge; the right margin fits the last column's labels
-    const lastLabels = [...nodeMap.values()].filter(n => n.stage === stages.length - 1)
-      .map(n => `${n.label} ${n.memes.size.toLocaleString()}`);
-    const M = { t: 30, r: textWidth(svg.node(), lastLabels, LABEL_PX) + 12, b: 10, l: titleInset(wrap) };
-    const sankey = d3.sankey().nodeId(d => d.id).nodeWidth(12).nodePadding(mobile ? 8 : 10)
-      .extent([[M.l, M.t], [W - M.r, H - M.b]]);
-    const graph = sankey({
-      nodes: [...nodeMap.values()].map(d => ({ ...d })),
-      links: [...linkMap.values()].map(d => ({ ...d }))
+    slot.at = ['TwitterX', 'Catchphrase', 'Cartoon', 'ContainsText'].map((v, i) => REELS[i].values.indexOf(v));
+    // the pictures that rush past: the most viewed memes, the same few for every pull, so they load once
+    slot.rush = d3.shuffle(all.slice().sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0)).slice(0, 60)).slice(0, 26);
+    wrap.innerHTML =
+      '<div class="slot"><div class="slot-windows">' + REELS.map(() => '<div class="slot-window"><div class="slot-strip"></div></div>').join('') + '</div>' +
+      '<button type="button" class="slot-lever"><span class="slot-stick" aria-hidden="true"></span><span class="slot-pull">Pull</span></button>' +
+      '<div class="slot-values">' + REELS.map((r, i) =>
+        `<label><span>${r.name}</span><select>${r.values.map((v, k) => `<option value="${k}">${escHtml(r.text(v))}</option>`).join('')}</select></label>`).join('') + '</div>' +
+      '<div class="slot-result" aria-live="polite"></div></div>';
+    slot.strips = [...wrap.querySelectorAll('.slot-strip')];
+    slot.selects = [...wrap.querySelectorAll('select')];
+    slot.selects.forEach((s, i) => s.addEventListener('change', () => { slot.at[i] = +s.value; roll(wrap, 3); }));
+    wrap.querySelector('.slot-lever').addEventListener('click', () => {
+      if (slot.busy) return;
+      const m = all[Math.floor(Math.random() * all.length)];
+      slot.at = REELS.map(r => r.values.indexOf(r.get(m)));
+      roll(wrap, 11);
     });
+    roll(wrap, 0);
+  }
 
-    const nodeColor = n => {
-      if (n.stage === 0) return PLATFORM_COLOR[n.name] || (n.name === 'Other platform' ? PLATFORM_COLOR.Other : PLATFORM_COLOR.Unattributed);
-      if (n.stage === 2) return TYPE_COLOR[n.name] || '#999';
-      if (n.stage === 3) return n.name === 'Contains text' ? '#111' : '#aaa';
-      return '#e0873a';
-    };
+  const slotCell = m => m ? `<a href="#meme/${encodeURIComponent(m.slug)}" title="${escHtml(slugToName(m.slug))}" draggable="false">${memeImgTag(m, slugToName(m.slug)).replace(' loading="lazy"', '')}</a>` : '<span>?</span>';
 
-    const colX = d3.rollup(graph.nodes, v => v[0].x0, d => d.stage);
-    stages.forEach((s, si) => {
-      svg.append('text').attr('class', 'flow-stage').attr('x', colX.get(si)).attr('y', 4).attr('dy', '.71em')
-        .style('font-size', LABEL_PX + 'px').style('letter-spacing', '0').style('fill', MUTED_INK).text(s.label);
-    });
-    const pathGen = d3.sankeyLinkHorizontal();
-    const base = svg.append('g').attr('class', 'flow-links').selectAll('path').data(graph.links).join('path')
-      .attr('d', pathGen).attr('stroke-width', l => Math.max(1, l.width))
-      .attr('stroke', l => nodeColor(l.source)).attr('stroke-opacity', .28);
-    const hiG = svg.append('g').attr('class', 'flow-hi');
-
-    const nodes = svg.append('g').selectAll('g').data(graph.nodes).join('g').attr('class', 'flow-node')
-      .attr('tabindex', 0).style('cursor', 'pointer');
-    nodes.append('rect').attr('x', d => d.x0).attr('y', d => d.y0)
-      .attr('width', d => d.x1 - d.x0).attr('height', d => Math.max(1, d.y1 - d.y0))
-      .attr('fill', nodeColor);
-    nodes.filter(d => d.y1 - d.y0 > 9 || !mobile).append('text')
-      .attr('x', d => d.stage === stages.length - 1 ? d.x1 + 6 : d.x1 + 5)
-      .attr('y', d => (d.y0 + d.y1) / 2).attr('dy', '.35em')
-      .style('font-size', LABEL_PX + 'px')
-      .text(d => (d.y1 - d.y0 > 7 ? d.label : '') + (d.y1 - d.y0 > 7 && !mobile ? ` ${d.value.toLocaleString()}` : ''));
-
-    function highlight(n) {
-      hiG.selectAll('path').remove();
-      if (!n) { base.attr('stroke-opacity', .28); nodes.classed('dim', false); return; }
-      base.attr('stroke-opacity', .06);
-      const touched = new Set();
-      graph.links.forEach(l => {
-        let k = 0;
-        l.memes.forEach(s => { if (n.memes.has(s)) k++; });
-        if (!k) return;
-        touched.add(l.source.id); touched.add(l.target.id);
-        hiG.append('path').attr('d', pathGen(l)).attr('stroke', nodeColor(n))
-          .attr('stroke-width', Math.max(1, l.width * k / l.value)).attr('stroke-opacity', .75);
-      });
-      nodes.classed('dim', d => !touched.has(d.id) && d.id !== n.id);
+  /* Stop the reels on memes that have the four chosen values, after `laps` pictures have gone past. */
+  async function roll(wrap, laps) {
+    slot.busy = true;
+    const turn = slot.turn = (slot.turn || 0) + 1;
+    const box = wrap.querySelector('.slot'), out = wrap.querySelector('.slot-result');
+    box.classList.toggle('pulled', laps > 5);
+    box.classList.remove('jackpot');
+    const all = Object.values(memes());
+    const hit = all.filter(m => REELS.every((r, i) => r.values[slot.at[i]] === null || r.get(m) === r.values[slot.at[i]]))
+      .sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0));
+    const pool = d3.shuffle(hit.slice(0, 24));
+    const land = REELS.map((r, i) => pool.length ? pool[i % pool.length] : null);
+    const near = REELS.map(() => d3.shuffle(slot.rush.slice()).slice(0, 2));
+    slot.selects.forEach((s, i) => { s.value = slot.at[i]; });
+    if (laps) {         // the pictures it stops on are ready before it slows down, but a slow one is not waited for
+      const ready = land.filter(Boolean).map(m => { const im = new Image(); im.src = memeThumb(m); return im.decode().catch(() => {}); });
+      await Promise.race([Promise.all(ready), new Promise(r => setTimeout(r, 1200))]);
+      if (turn !== slot.turn) return;
     }
-    nodes.on('mouseenter focus', (e, n) => {
-      highlight(n);
-      showTip(`<b>${escHtml(n.label)}</b><br>${n.value.toLocaleString()} memes<br><small>Click to browse</small>`,
-        e.clientX != null ? e : { clientX: innerWidth / 2, clientY: innerHeight / 2 });
-    })
-      .on('mousemove', moveTip)
-      .on('mouseleave blur', () => { highlight(null); hideTip(); })
-      .on('click', (e, n) => openPanel(n.label, [...n.memes].sort((a, b) =>
-        (memes()[b].popularityViews || 0) - (memes()[a].popularityViews || 0)), 'flow', stages[n.stage].label));
-    base.on('mouseenter', (e, l) => showTip(`${escHtml(l.source.label)} → ${escHtml(l.target.label)}<br><b>${l.value.toLocaleString()}</b> memes`, e))
-      .on('mousemove', moveTip).on('mouseleave', hideTip)
-      .on('click', (e, l) => openPanel(`${l.source.label} → ${l.target.label}`, [...l.memes], 'flow', 'link'));
+    await Promise.all(slot.strips.map((strip, i) => {
+      const rest = [near[i][0], land[i], near[i][1]];
+      const settle = () => { strip.innerHTML = rest.map(slotCell).join(''); strip.style.transform = 'translateY(-33.333%)'; slot.shown[i] = rest; };
+      strip.getAnimations().forEach(a => a.cancel());
+      if (!laps || !DUR || !slot.shown[i]) { settle(); return null; }
+      const past = d3.shuffle(slot.rush.slice()).slice(0, laps + i * (laps > 5 ? 4 : 1));
+      const cells = rest.concat(past, slot.shown[i]), n = cells.length;
+      strip.innerHTML = cells.map(slotCell).join('');
+      const end = `translateY(${-100 / n}%)`;
+      strip.style.transform = end;
+      return strip.animate([{ transform: `translateY(${-100 * (n - 2) / n}%)` }, { transform: end }],
+        { duration: laps > 5 ? 1300 + i * 450 : 420 + i * 60, easing: laps > 5 ? 'cubic-bezier(.2, .55, .25, 1.012)' : 'cubic-bezier(.23, 1, .32, 1)' })
+        .finished.then(settle, () => {});
+    }));
+    if (turn !== slot.turn) return;
+    slot.busy = false;
+    box.classList.remove('pulled');
+    const one = hit.length === 1;
+    box.classList.toggle('jackpot', one && !!land[0]);
+    out.innerHTML = `<p><b>${one ? 'Jackpot' : hit.length.toLocaleString()}</b> ` +
+      (one ? 'The only meme with this combination.'
+        : hit.length === all.length ? 'memes: the whole dataset.'
+        : hit.length ? `memes share this combination, 1 in ${Math.round(all.length / hit.length).toLocaleString()}.`
+        : 'memes. Nobody has made this one yet.') + '</p>' +
+      (hit.length > 1 ? '<button type="button" class="text-btn">See them all</button>' : '');
+    const more = out.querySelector('.text-btn');
+    if (more) more.addEventListener('click', () => openPanel(REELS.map((r, i) => r.text(r.values[slot.at[i]])).join(', '), hit.map(m => m.slug), 'slot machine', ''));
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     7. WHAT MEMES REFER TO — the 50 sampled memes beside an index of everything they refer to
+     ═════════════════════════════════════════════════════════════════════════ */
+  const REF_CLASS = { WebCulture: 'Web culture', SocialPhenomenon: 'Social phenomena', MediaProperty: 'Films, games and brands',
+    PublicFigure: 'Public figures', PoliticalEvent: 'Political events', HistoricalEvent: 'Historical events' };
+
+  function buildReferences() {
+    const wrap = document.getElementById('graph-references');
+    if (!wrap || wrap.dataset.ready) return;
+    const list = Object.values(CULTURAL_MAP || {}).filter(a => (a.references || []).length);
+    if (!list.length) return;
+    wrap.dataset.ready = '1';
+    const entries = {};
+    list.forEach(a => a.references.forEach(r => {
+      const id = r.class + '|' + r.label;
+      (entries[id] || (entries[id] = { id, cls: r.class, label: r.label, slugs: [] })).slugs.push(a.slug);
+    }));
+    const byClass = d3.group(Object.values(entries), e => e.cls);
+    const size = c => d3.sum(byClass.get(c), e => e.slugs.length);
+    const classes = [...byClass.keys()].sort((a, b) => size(b) - size(a));
+    list.sort((a, b) => b.references.length - a.references.length || a.slug.localeCompare(b.slug));
+    wrap.innerHTML =
+      '<div class="refs"><aside class="refs-menu" aria-label="Memes"><div class="refs-head" aria-live="polite"></div><ul class="refs-list">' +
+      list.map((a, i) => {
+        const name = escHtml(slugToName(a.slug));
+        return `<li data-slug="${escHtml(a.slug)}"><button type="button" aria-expanded="false" aria-controls="refs-${i}">${memeImgTag(memes()[a.slug] || { slug: a.slug }, '')}<span>${name}</span></button>` +
+          `<div class="refs-notes" id="refs-${i}" hidden>` + a.references.map(r => `<p><b>${escHtml(r.label)}</b><br>${escHtml(r.note || '')}</p>`).join('') +
+          `<p><a href="#meme/${encodeURIComponent(a.slug)}" aria-label="Open ${name}">Open meme</a></p></div></li>`;
+      }).join('') + '</ul></aside>' +
+      '<div class="refs-index">' + classes.map(c =>
+        `<details${isMobile() ? '' : ' open'}><summary>${REF_CLASS[c] || c} <span>${size(c)}</span></summary><ul>` +
+        byClass.get(c).sort((a, b) => b.slugs.length - a.slugs.length || a.label.localeCompare(b.label)).map(e =>
+          `<li><button type="button" aria-pressed="false" data-id="${escHtml(e.id)}">${escHtml(e.label)}${e.slugs.length > 1 ? ` <i>${e.slugs.length}</i>` : ''}</button></li>`).join('') +
+        '</ul></details>').join('') + '</div></div>';
+    const rows = [...wrap.querySelectorAll('.refs-list li')], words = [...wrap.querySelectorAll('.refs-index button')];
+    const head = wrap.querySelector('.refs-head'), menu = wrap.querySelector('.refs-list');
+    let entry = null, open = null;
+    const ids = slug => CULTURAL_MAP[slug].references.map(r => r.class + '|' + r.label);
+    // underlined in the index: the chosen reference and everything the open (or pointed at) meme refers to
+    const mark = slug => {
+      const on = slug ? ids(slug) : [];
+      words.forEach(b => b.classList.toggle('on', on.includes(b.dataset.id) || !!entry && entry.id === b.dataset.id));
+    };
+    const openRow = slug => {
+      open = slug;
+      rows.forEach(li => {
+        const on = li.dataset.slug === slug;
+        li.querySelector('button').setAttribute('aria-expanded', String(on));
+        li.querySelector('.refs-notes').hidden = !on;
+      });
+      mark(open);
+    };
+    // the menu lists the memes of one reference, or all of them
+    const choose = e => {
+      entry = e;
+      rows.forEach(li => { li.hidden = !!e && !e.slugs.includes(li.dataset.slug); });
+      words.forEach(b => b.setAttribute('aria-pressed', String(!!e && e.id === b.dataset.id)));
+      head.innerHTML = e
+        ? `<p>${escHtml(e.label)}</p><span>${e.slugs.length === 1 ? '1 meme refers' : e.slugs.length + ' memes refer'} to it</span><button type="button" class="text-btn">Show all ${list.length}</button>`
+        : `<p>${list.length} memes</p>`;
+      if (e) head.querySelector('button').addEventListener('click', () => { choose(null); menu.querySelector('button').focus({ preventScroll: true }); });
+      menu.scrollTop = 0;
+      openRow(e && e.slugs.length === 1 ? e.slugs[0] : null);
+    };
+    rows.forEach(li => {
+      li.querySelector('button').addEventListener('click', () => {
+        openRow(open === li.dataset.slug ? null : li.dataset.slug);
+        const d = li.getBoundingClientRect().top - menu.getBoundingClientRect().top;      // a row closing above must not push this one out of sight
+        if (d < 0) menu.scrollTop += d;
+      });
+      li.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') mark(li.dataset.slug); });
+      li.addEventListener('pointerleave', () => mark(open));
+    });
+    words.forEach(b => b.addEventListener('click', () => {
+      const e = entries[b.dataset.id];
+      if (isMobile()) return openPanel(e.label, e.slugs, 'references', REF_CLASS[e.cls] || e.cls);      // the menu is out of sight there
+      choose(entry === e ? null : e);
+    }));
+    choose(null);
+    openRow(list[0].slug);
   }
 })();

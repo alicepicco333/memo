@@ -5,76 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>The Meme Ontology</title>
   <meta name="description" content="5,000 internet memes from Know Your Meme, modelled as an OWL 2 knowledge graph."/>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23111%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-family=%22Impact,sans-serif%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%23fff%22%3EM%3C/text%3E%3C/svg%3E"/>
+  <link rel="icon" href="favicon.ico?v=m2" sizes="16x16 32x32 48x48"/>
+  <link rel="icon" href="favicon.svg?v=m2" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=m2"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
-  <link rel="stylesheet" href="meme_viz.css"/>
+  <link rel="stylesheet" href="meme_viz.css?v=23"/>
 </head>
 <body class="home-page">
+  <a class="topnav-brand" aria-current="page" href="index.html" title="Home"><img src="img/cutouts/ironic-doge-memes.webp" alt="The Meme Ontology, home" width="52" height="56"></a>
   <nav class="topnav" id="topnav">
-    <a class="topnav-brand" href="index.html">The Meme Ontology</a>
     <div class="topnav-links">
-      <a class="topnav-link active" aria-current="page" href="index.html">Home</a>
       <a class="topnav-link" href="visualizations.html">Visualizations</a>
-      <a class="topnav-link" href="visualizations.html#dataset">Dataset</a>
       <a class="topnav-link" href="visualizations.html#ontology">Ontology</a>
       <a class="topnav-link" href="sparql.html">SPARQL</a>
+      <a class="topnav-link" href="visualizations.html#dataset">Dataset</a>
       <a class="topnav-link" href="thesis.html">Thesis</a>
       <a class="topnav-link" href="visualizations.html#about">About</a>
-      <a class="topnav-link" href="visualizations.html#disclaimer">Disclaimer</a>
     </div>
   </nav>
 
   <main class="home-main">
     <section class="viz-section hero-section home-hero" id="sec-hero">
       <div class="hero-content">
-        <h1 class="hero-title"><span>THE MEME</span><span>ONTOLOGY</span></h1>
-        <p class="hero-tagline">5,000 Know Your Meme entries, modelled as an OWL&nbsp;2 knowledge graph</p>
-        <a class="hero-cta" href="visualizations.html">Explore the visualizations <span aria-hidden="true">→</span></a>
-        <svg class="hero-graph" id="hero-graph" aria-hidden="true"></svg>
-        <div class="hero-chars" aria-hidden="true">
-          <a class="hero-char char-megusta" href="visualizations.html#meme/me-gusta" tabindex="-1" data-edge="views · 9,259,700" data-side="right">
-            <img src="img/hero/megusta.webp" alt="" width="420" height="427">
-            <span class="char-problem">ME GUSTA</span>
-          </a>
-          <a class="hero-char char-troll" href="visualizations.html#meme/trollface-incidents" tabindex="-1" data-edge="hasFormat · Parody" data-side="left">
-            <img src="img/hero/troll.webp" alt="" width="420" height="340">
-            <span class="char-problem">PROBLEM?</span>
-          </a>
-          <a class="hero-char char-wojak" href="visualizations.html#meme/two-soyjaks-pointing" tabindex="-1" data-edge="views · 760,754" data-side="left">
-            <img src="img/hero/wojak.webp" alt="" width="320" height="291">
-            <span class="char-bubble wojak-bubble">look, an ontology!</span>
-          </a>
-          <a class="hero-char char-pepe" href="visualizations.html#meme/pepehands" tabindex="-1" data-edge="hasOriginPlatform · Twitch" data-side="left">
-            <img src="img/hero/pepe.webp" alt="" width="520" height="395">
-            <span class="char-bubble">feels bad man</span>
-          </a>
-          <a class="hero-char char-doge" href="visualizations.html#meme/ironic-doge-memes" tabindex="-1" data-edge="hasFormat · Photoshop" data-side="right">
-            <img src="img/hero/doge.webp" alt="" width="460" height="494">
-            <span class="doge-wow w1">such ontology</span>
-            <span class="doge-wow w2">much graph</span>
-            <span class="doge-wow w3">very triple</span>
-            <span class="doge-wow w4">wow</span>
-          </a>
-          <a class="hero-char char-mememan" href="visualizations.html#meme/stonks" tabindex="-1" data-edge="created · 2017" data-side="right">
-            <img src="img/hero/meme-man.webp" alt="" width="360" height="396">
-            <span class="char-stonks">STONKS <b>&#x2197;</b></span>
-          </a>
-        </div>
+        <h1 class="hero-title"><span><b>THE</b> <b>MEME</b></span> <span><b>ONTOLOGY</b></span></h1>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+        <div class="pile-years" id="pile-years" hidden></div>
+        <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
       </div>
       <div class="collage-sort" role="group" aria-label="Arrange the collage">
-        <span class="collage-sort-title">Arrange</span>
         <button type="button" data-sort="shuffle" class="active" aria-pressed="true">Shuffle</button>
         <button type="button" data-sort="year" aria-pressed="false">Year &uarr;</button>
         <button type="button" data-sort="colour" aria-pressed="false">Colour</button>
         <button type="button" data-sort="format" aria-pressed="false">Format A&ndash;Z</button>
       </div>
-      <p class="collage-sort-note" id="collage-sort-note" aria-live="polite">A random mix of memes and their variants. Hover a tile to see its properties.</p>
+      <p class="collage-sort-note" id="collage-sort-note" aria-live="polite">Memes and their variants, picked at random.</p>
       <div id="hero-images" class="hero-images"></div>
       <div id="hero-collage-sentinel" class="home-collage-sentinel"></div>
     </section>
-    <div class="collage-more"><a href="visualizations.html">Browse all 5,000 memes in the visualizations <span aria-hidden="true">&rarr;</span></a></div>
+    <div class="collage-more"><a href="visualizations.html">See all 5,000 <span aria-hidden="true">&rarr;</span></a></div>
 
   </main>
 
@@ -98,19 +68,17 @@
       var missing = { gone: {}, failed: {} };
       var isLoading = false;
       var exhausted = false;
-      var allItems = [];
+      var deck = [];             // every meme and variant, shuffled; the wall shows its first HOME_LIMIT
       var sortMode = 'shuffle';
       var lastGroupLabel = null;
       var colours = null;
       var sentinelObs = null;
       var itemsByKey = {};
-      var SVG_NS = 'http://www.w3.org/2000/svg';
-      var TIP_W = 340;
-      var tip = null;            // the hover graph's card, made on first use
-      var tipBody = null;        // the group inside its one SVG, redrawn for each tile
-      var tipTile = null;        // the tile it shows
-      var tipMode = null;        // 'pointer' (follows it) or 'focus' (beside the focused tile)
-      var dismissedTile = null;  // after Escape the card stays away until another tile is reached
+      var tip = null;            // the hover caption, made on first use and moved from meme to meme
+      var tipTile = null;        // the tile or cutout it captions
+      var tipMode = null;        // 'pointer' or 'focus'
+      var tipFrame = 0;          // follows a cutout while it moves
+      var dismissedTile = null;  // after Escape the caption stays away until another tile is reached
 
       function toMemoLocal(str) {
         return String(str || '')
@@ -142,140 +110,85 @@
         return item.type + ':' + (item.photoId || item.slug);
       }
 
-      /* ── Hover graph: a tile's meme as one node with a few of its properties, drawn like the
-         Knowledge-graph walk on the visualizations page, but static and small ── */
-      function shortCount(n) {
-        if (n >= 999500) return (n / 1e6).toFixed(n >= 9950000 ? 0 : 1).replace(/\.0$/, '') + 'M';
-        if (n >= 1000) return Math.round(n / 1000) + 'k';
-        return String(n);
-      }
-
-      // the edges it draws, named as in the ontology (meme_ontology.ttl)
-      function triplesOf(item) {
+      /* ── Hover caption: the meme gets its name in meme lettering and two properties from the ontology.
+         On the wall it lies along the foot of the tile; on the pile it stands over the cutout ── */
+      // the properties, named as in the ontology (meme_ontology.ttl)
+      function propertiesOf(item) {
         var rows = [];
         if (item.type === 'variant') {
-          if (item.parentName) rows.push(['isVariantOf', item.parentName]);
           if (item.title) rows.push(['variantTitle', item.title]);
           // the uploader's handle stays in the data, not on the home page
         } else {
           if (item.format) rows.push(['hasFormat', item.format]);
           if (item.year) rows.push(['created', item.year]);
-          if (item.imageType) rows.push(['hasImageType', item.imageType]);
-          if (item.views > 0) rows.push(['views', shortCount(item.views)]);
         }
         return rows;
       }
 
-      function svgEl(tag, attrs, parent) {
-        var el = document.createElementNS(SVG_NS, tag);
-        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
-        if (parent) parent.appendChild(el);
-        return el;
-      }
-
-      // a value cut with an ellipsis to fit its pill
-      function fitText(el, text, maxW) {
-        var s = shortText(text, 40);
-        el.textContent = s;
-        while (el.getComputedTextLength() > maxW && s.length > 1) {
-          s = s.slice(0, -1).trim();
-          el.textContent = s + '…';
+      function drawTip(item) {
+        if (!tip) {
+          tip = document.createElement('span');
+          tip.setAttribute('aria-hidden', 'true');   // the tile's link already carries the meme's name
         }
-      }
-
-      function ensureTip() {
-        if (tip) return;
-        tip = document.createElement('div');
-        tip.className = 'home-graph-tip';
-        tip.setAttribute('aria-hidden', 'true');   // the tile's link already carries the meme's name
-        var svg = svgEl('svg', { width: TIP_W, height: 100, viewBox: '0 0 ' + TIP_W + ' 100' });
-        var clip = svgEl('clipPath', { id: 'home-graph-clip', clipPathUnits: 'objectBoundingBox' }, svgEl('defs', {}, svg));
-        svgEl('circle', { cx: .5, cy: .5, r: .5 }, clip);
-        tipBody = svgEl('g', {}, svg);
-        tip.appendChild(svg);
-        document.body.appendChild(tip);
-      }
-
-      // A small piece of the ontology graph, in the same language as the hero, the trail and the
-      // ontology view: the meme's name as a caption, the meme as a round node, the site's dashed edge to
-      // a dot for each value (coloured like the Knowledge-graph walk where the walk has the property),
-      // and each value written as a triple, "property · value"
-      var TIP_DOT = { hasFormat: '#c8742a', hasImageType: '#8e5cc9' };
-      function drawTip(item, img) {
-        var rows = triplesOf(item);
-        var PAD = 16, R = 30, PITCH = 28, CAP = 40;          // CAP: the caption's band
-        var block = rows.length ? PITCH * (rows.length - 1) : 0;
-        var gh = Math.max(2 * R + 8, block + 20);            // the graph's band
-        var H = CAP + gh + PAD - 4;
-        var cx = PAD + R + 2, cy = CAP + gh / 2, DX = cx + R + 40;   // DX: where the dots sit
-        var svg = tipBody.ownerSVGElement;
-        svg.setAttribute('height', H);
-        svg.setAttribute('viewBox', '0 0 ' + TIP_W + ' ' + H);
-        tipBody.textContent = '';
-        var cap = svgEl('text', { 'class': 'hg-cap', x: PAD, y: PAD + 15 }, tipBody);
-        fitText(cap, String(item.type === 'variant' ? (item.parentName || item.label) : item.label).toUpperCase(), TIP_W - 2 * PAD);
-        rows.forEach(function(row, i) {
-          var y = cy - block / 2 + i * PITCH, a = Math.atan2(y - cy, DX - cx);
-          var sx = cx + (R + 3) * Math.cos(a), sy = cy + (R + 3) * Math.sin(a);
-          svgEl('path', { 'class': 'hg-edge', d: 'M' + sx + ',' + sy + 'Q' + ((sx + DX) / 2) + ',' + y + ' ' + (DX - 6) + ',' + y }, tipBody);
-          var dot = svgEl('circle', { 'class': 'hg-dot', cx: DX, cy: y, r: 4 }, tipBody);
-          if (TIP_DOT[row[0]]) dot.style.fill = TIP_DOT[row[0]];
-          var line = svgEl('text', { 'class': 'hg-triple', x: DX + 11, y: y + 4 }, tipBody);
-          var prop = svgEl('tspan', { 'class': 'hg-prop' }, line);
-          prop.textContent = row[0] + ' · ';
-          var value = svgEl('tspan', { 'class': 'hg-value' }, line);
-          fitText(value, row[1], TIP_W - PAD - (DX + 11) - prop.getComputedTextLength());
+        tip.className = 'meme-cap';
+        tip.textContent = '';
+        var name = document.createElement('span');
+        name.className = 'meme-cap-name';
+        name.textContent = shortText(item.type === 'variant' ? (item.parentName || item.label) : item.label, 60);
+        tip.appendChild(name);
+        propertiesOf(item).forEach(function(row) {
+          var line = document.createElement('span');
+          line.className = 'meme-cap-prop';
+          var prop = document.createElement('span');
+          prop.textContent = row[0];
+          line.appendChild(prop);
+          line.appendChild(document.createTextNode(' ' + shortText(row[1], 40)));
+          tip.appendChild(line);
         });
-        svgEl('circle', { 'class': 'hg-node', cx: cx, cy: cy, r: R }, tipBody);
-        svgEl('image', {
-          href: img.currentSrc || img.src, x: cx - R, y: cy - R, width: 2 * R, height: 2 * R,
-          preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#home-graph-clip)'
-        }, tipBody);
-        svgEl('circle', { 'class': 'hg-ring', cx: cx, cy: cy, r: R }, tipBody);
       }
 
-      // pointer: below and right of it, flipped near the edges; focus: beside the tile, or under it on phones
-      function placeTip(e) {
-        var pad = 12, w = tip.offsetWidth, h = tip.offsetHeight, x, y;
-        var minY = document.getElementById('topnav').getBoundingClientRect().bottom + pad;
-        if (tipMode === 'pointer') {
-          x = e.clientX + 16;
-          y = e.clientY + 16;
-          if (x + w > window.innerWidth - pad) x = e.clientX - 16 - w;
-          if (y + h > window.innerHeight - pad) y = e.clientY - 16 - h;
-        } else {
-          // the page may still be scrolling the focused tile into view: wait for it
-          var r = tipTile.getBoundingClientRect();
-          var inView = r.bottom > minY && r.top < window.innerHeight;
-          tip.classList.toggle('show', inView);
-          if (!inView) return;
-          x = r.right + pad;
-          y = r.top + (r.height - h) / 2;
-          if (x + w > window.innerWidth - pad) x = r.left - pad - w;
-          if (x < pad) {
-            x = r.left + (r.width - w) / 2;
-            y = r.bottom + pad;
-            if (y + h > window.innerHeight - pad) y = r.top - pad - h;
-          }
-        }
-        tip.style.left = Math.max(pad, Math.min(x, window.innerWidth - w - pad)) + 'px';
-        tip.style.top = Math.max(minY, Math.min(y, window.innerHeight - h - pad)) + 'px';
+      // over the cutout; under it where the caption would cover the title or the menu
+      function placeOnPile() {
+        tipFrame = 0;
+        if (!tipTile || !tipTile.isConnected) return hideTip();
+        var r = tipTile.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        var x = Math.max(8, Math.min(r.left + (r.width - w) / 2, document.documentElement.clientWidth - w - 8));
+        var y = r.top - h - 2;
+        var covers = Array.prototype.some.call(document.querySelectorAll('.topnav, .topnav-brand, .hero-title'), function(el) {
+          var b = el.getBoundingClientRect();
+          return x < b.right && x + w > b.left && y < b.bottom && y + h > b.top;
+        });
+        if (covers) y = Math.min(r.bottom + 2, window.innerHeight - h - 4);
+        tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        tipFrame = requestAnimationFrame(placeOnPile);
       }
 
-      function showTip(tile, mode, e) {
+      function showTip(tile, mode) {
+        tipMode = mode;
+        if (tile === tipTile) return;
         var item = itemsByKey[tile.dataset.key];
-        var img = tile.querySelector('img');
-        if (!item || !img) return;
-        ensureTip();
-        if (tile !== tipTile) drawTip(item, img);
+        if (!item) return hideTip();
+        hideTip();
+        drawTip(item);
+        var onPile = tile.classList.contains('cutout');
         tipTile = tile;
         tipMode = mode;
-        tip.classList.add('show');
-        placeTip(e);
+        tile.classList.add('captioned');
+        if (onPile) {
+          tip.classList.add('on-pile');
+          document.body.appendChild(tip);
+          placeOnPile();
+        } else {
+          tile.appendChild(tip);
+          tip.style.transform = '';
+        }
       }
 
       function hideTip() {
-        if (tip) tip.classList.remove('show');
+        if (tipFrame) cancelAnimationFrame(tipFrame);
+        tipFrame = 0;
+        if (tip) tip.remove();
+        if (tipTile) tipTile.classList.remove('captioned');
         tipTile = null;
         tipMode = null;
       }
@@ -283,12 +196,13 @@
       function onPointerMove(e) {
         var tile = e.target.closest ? e.target.closest('.home-tile') : null;
         if (tile && !heroContainer.contains(tile)) tile = null;
+        if (!tile && window.memoPile) tile = window.memoPile.at(e);   // a cutout in the pile (pile.js)
         if (tile !== dismissedTile) dismissedTile = null;
         if (!tile || dismissedTile) {
           if (tipMode === 'pointer') hideTip();
           return;
         }
-        showTip(tile, 'pointer', e);
+        showTip(tile, 'pointer');
       }
 
       function keyboardFocus(el) {
@@ -362,7 +276,7 @@
             a.appendChild(chip);
           }
           lastGroupLabel = group;
-          if (sortMode === 'colour' && colours && colours[item.slug]) {
+          if (sortMode === 'colour' && item.type === 'meme' && colours && colours[item.slug]) {
             var c = colours[item.slug], sw = document.createElement('span');
             sw.className = 'home-tile-swatch';
             sw.style.background = 'hsl(' + c.h + ',' + c.s + '%,' + c.l + '%)';
@@ -414,70 +328,27 @@
           })
           .filter(function(v) { return !!v.imageURL; });
 
-        // images Know Your Meme no longer serves stay off the wall
+        // images Know Your Meme no longer serves stay off the wall, and so does wall_exclude.json
         return shuffle(memeEntries.concat(variantEntries).filter(function(item) {
           return !missing.gone[item.thumb];
         }));
       }
-
-      /* Hero graph: faint dashed edges from the title to each character, labelled with a real property.
-         The label (the triple) shows while its character is hovered; the line and its dots stay. */
-      var heroChars = document.querySelectorAll('.hero-char[data-edge]');
-      heroChars.forEach(function(c, i) {
-        function light(on) {
-          var g = document.querySelector('#hero-graph [data-char="' + i + '"]');
-          if (g) g.classList.toggle('on', on);
-        }
-        c.addEventListener('mouseenter', function() { light(true); });
-        c.addEventListener('mouseleave', function() { light(false); });
-      });
-      function drawHeroGraph() {
-        var svg = document.getElementById('hero-graph');
-        var title = document.querySelector('.home-hero .hero-title');
-        if (!svg || !title || !svg.getBoundingClientRect().width) return;
-        var box = svg.getBoundingClientRect(), t = title.getBoundingClientRect();
-        var out = '';
-        var sides = { left: [], right: [] };
-        heroChars.forEach(function(c) { if (getComputedStyle(c).display !== 'none') sides[c.dataset.side].push(c); });
-        ['left', 'right'].forEach(function(side) {
-          // order by the angle from the title edge, so outer characters take higher anchors and edges never cross
-          var edgeX = side === 'left' ? t.left : t.right, midY = t.top + t.height / 2;
-          var list = sides[side].sort(function(a, b) {
-            function ang(el) { var r = el.querySelector('img').getBoundingClientRect(); return Math.atan2(r.top + r.height * .3 - midY, Math.abs(r.left + r.width / 2 - edgeX)); }
-            return ang(a) - ang(b);
-          });
-          list.forEach(function(c, i) {
-            var r = c.querySelector('img').getBoundingClientRect();
-            var visBottom = Math.min(r.bottom, box.bottom - 6);
-            var cx = r.left + r.width / 2 - box.left, cy = r.top + (visBottom - r.top) * 0.42 - box.top;
-            var tx = (side === 'left' ? t.left - 18 : t.right + 18) - box.left;
-            var ty = t.top + t.height * (0.28 + 0.44 * (list.length > 1 ? i / (list.length - 1) : .5)) - box.top;
-            var sx = side === 'left' ? cx + r.width * 0.42 : cx - r.width * 0.42;
-            var mx = (sx + tx) / 2, my = (cy + ty) / 2 - 18;
-            out += '<g data-char="' + Array.prototype.indexOf.call(heroChars, c) + '">';
-            out += '<path d="M' + sx + ',' + cy + ' Q' + mx + ',' + my + ' ' + tx + ',' + ty + '"/>';
-            out += '<circle cx="' + tx + '" cy="' + ty + '" r="3"/><circle cx="' + sx + '" cy="' + cy + '" r="3"/>';
-            var k = 0.64, lx = (1-k)*(1-k)*sx + 2*k*(1-k)*mx + k*k*tx, ly = (1-k)*(1-k)*cy + 2*k*(1-k)*my + k*k*ty - 7;
-            var gapX = 14, anchor = 'middle'; if (side === 'left' && lx + 70 > t.left - box.left - gapX) { lx = t.left - box.left - gapX; anchor = 'end'; } if (side === 'right' && lx - 70 < t.right - box.left + gapX) { lx = t.right - box.left + gapX; anchor = 'start'; } out += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + anchor + '">' + c.dataset.edge + '</text></g>';
-          });
-        });
-        svg.innerHTML = out;
-      }
-      window.addEventListener('load', drawHeroGraph);
-      window.addEventListener('resize', function() { clearTimeout(window._hg); window._hg = setTimeout(drawHeroGraph, 120); });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHeroGraph);
 
       function boot(allData) {
         var memeRows = allData && allData[0] ? allData[0] : [];
         var variantData = allData && allData[1] ? allData[1] : [];
         var gaps = allData && allData[2] ? allData[2] : {};
         (gaps.gone || []).forEach(function(name) { missing.gone[name] = true; });
+        var excluded = allData && allData[3] ? allData[3] : {};
+        Object.keys(excluded).forEach(function(group) {
+          excluded[group].forEach(function(name) { missing.gone[name] = true; });
+        });
         (gaps.failed || []).forEach(function(name) { missing.failed[name] = true; });
         var shuffledQueue = buildQueue(memeRows, variantData);
 
-        queue = shuffledQueue;
-        allItems = shuffledQueue.slice();
-        allItems.forEach(function(item) { itemsByKey[tileKey(item)] = item; });
+        deck = shuffledQueue;
+        queue = deck.slice(0, HOME_LIMIT);
+        deck.forEach(function(item) { itemsByKey[tileKey(item)] = item; });
 
         appendBatch();
         appendBatch();
@@ -496,11 +367,8 @@
         if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', function(e) {
           if (e.matches || HOME_LIMIT >= 360) return;
           HOME_LIMIT = 360;
-          exhausted = cursor >= queue.length;
-          if (exhausted) return;
-          document.body.classList.remove('collage-done');
-          sentinelObs.disconnect();
-          sentinelObs.observe(sentinel);
+          applySort(sortMode);
+          setNote(sortMode);
         });
       }
 
@@ -512,6 +380,9 @@
         return c.s < 12 ? 400 + (100 - c.l) : c.h;
       }
       function sortedItems(mode) {
+        // Arrange orders the memes already on the wall; Shuffle pressed twice draws new ones
+        if (mode === 'shuffle' && sortMode === 'shuffle') deck = shuffle(deck);
+        var allItems = deck.slice(0, HOME_LIMIT);
         if (mode === 'shuffle') return shuffle(allItems);
         var memesOnly = allItems.filter(function(i) { return i.type === 'meme'; });
         var rest = shuffle(allItems.filter(function(i) { return i.type !== 'meme'; }));
@@ -532,9 +403,9 @@
           if (r.top < window.innerHeight * 2) first[t.dataset.key] = r;
         });
         hideTip();
+        queue = sortedItems(mode);
         sortMode = mode;
         lastGroupLabel = null;
-        queue = sortedItems(mode);
         cursor = 0;
         exhausted = false;
         document.body.classList.remove('collage-done'); // set again once the last tile is back in
@@ -568,21 +439,20 @@
           });
         });
       }
-      // the hover graph only exists where there is hover; on touch a tap opens the meme
-      var SHUFFLE_NOTE = desktopHover
-        ? 'A random mix of memes and their variants. Hover a tile to see its properties.'
-        : 'A random mix of memes and their variants. Tap a tile to open it.';
-      document.getElementById('collage-sort-note').textContent = SHUFFLE_NOTE;
+      // the caption only exists where there is hover; on touch a tap opens the meme
+      function setNote(mode) {
+        document.getElementById('collage-sort-note').textContent = {
+          shuffle: HOME_LIMIT + ' memes and variants, picked at random. ' + (desktopHover ? 'Hover one to see its name and properties.' : 'Tap one to open it.'),
+          year: 'The same ' + HOME_LIMIT + ', oldest to newest. A label marks where each year starts. Variants follow at the end.',
+          colour: 'The same ' + HOME_LIMIT + ' by average colour, from red to purple, then greys. The strip on each tile is its colour. Variants follow at the end.',
+          format: 'The same ' + HOME_LIMIT + ' by main format, A to Z. A label marks where each format starts. Variants follow at the end.'
+        }[mode];
+      }
+      setNote('shuffle');
       document.querySelectorAll('.collage-sort button').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var mode = btn.dataset.sort;
-          var NOTES = {
-            shuffle: SHUFFLE_NOTE,
-            year: 'Oldest to newest, by the year each meme appeared. A label marks where each year starts. Variants follow at the end.',
-            colour: 'By average colour, from red through yellow, green and blue to purple, then greys and black and white. The strip on each tile is its colour.',
-            format: 'Grouped by main format, A to Z. A label marks where each format starts. Variants follow at the end.'
-          };
-          document.getElementById('collage-sort-note').textContent = NOTES[mode];
+          setNote(mode);
           document.querySelectorAll('.collage-sort button').forEach(function(b) {
             var on = b === btn;
             b.classList.toggle('active', on);
@@ -613,6 +483,10 @@
         // which images have no thumbnail (see build_wall_thumbs.py)
         fetch(THUMBS + 'missing.json')
           .then(function(r) { return r.ok ? r.json() : {}; })
+          .catch(function() { return {}; }),
+        // entries kept off this wall only, by thumbnail name; they stay in the dataset and on their own pages
+        fetch('wall_exclude.json')
+          .then(function(r) { return r.ok ? r.json() : {}; })
           .catch(function() { return {}; })
       ])
         .then(boot)
@@ -620,7 +494,7 @@
           heroContainer.innerHTML = '<p style="grid-column:1 / -1; color:#666; font-size:.85rem; padding: 20px;">Unable to load collage data.</p>';
         });
 
-      // the hover graph: on hover (pointer devices) and on keyboard focus; Escape, scroll and leaving hide it
+      // the caption: on hover (pointer devices) and on keyboard focus; Escape, scroll and leaving hide it
       if (desktopHover) {
         document.addEventListener('mousemove', onPointerMove);
         document.addEventListener('mouseleave', hideTip);
@@ -640,15 +514,16 @@
           hideTip();
         }
       });
-      // a focused tile keeps its card while the page scrolls to it; the pointer's card goes
+      // a focused tile keeps its caption while the page scrolls to it; the pointer's goes
       window.addEventListener('scroll', function() {
-        if (tipMode === 'focus') placeTip();
-        else if (tipMode) hideTip();
+        if (tipMode === 'pointer') hideTip();
       }, { passive: true });
       window.addEventListener('resize', hideTip);
       window.addEventListener('blur', hideTip);
     })();
   </script>
+  <script src="vendor/planck-1.5.1.min.js" defer></script>
+  <script src="pile.js" defer></script>
   <script src="memo_meme.js" defer></script>
 
   <script>
@@ -665,6 +540,16 @@
     })();
   </script>
   <footer class="site-footer">
+    <div class="site-footer-crowd" aria-hidden="true">
+      <a href="visualizations.html#meme/stonks" tabindex="-1"><img src="img/cutouts/stonks.webp" alt="" width="346" height="396" style="--h:176px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/tired-spongebob" tabindex="-1"><img src="img/cutouts/tired-spongebob.webp" alt="" width="197" height="209" style="--h:112px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/t-pose" tabindex="-1"><img src="img/cutouts/t-pose.webp" alt="" width="400" height="364" style="--h:150px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/shocked-turtle-huh" tabindex="-1"><img src="img/cutouts/shocked-turtle-huh.webp" alt="" width="283" height="400" style="--h:104px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/swole-doge-vs-cheems" tabindex="-1"><img src="img/cutouts/swole-doge-vs-cheems.webp" alt="" width="329" height="400" style="--h:188px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/maxwell-the-cat-spinning-cat" tabindex="-1"><img src="img/cutouts/maxwell-the-cat-spinning-cat.webp" alt="" width="400" height="306" style="--h:84px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/sans" tabindex="-1"><img src="img/cutouts/sans.webp" alt="" width="308" height="400" style="--h:138px" loading="lazy"/></a>
+      <a href="visualizations.html#meme/tbh-autism-creature-yippee" tabindex="-1"><img src="img/cutouts/tbh-autism-creature-yippee.webp" alt="" width="337" height="400" style="--h:100px" loading="lazy"/></a>
+    </div>
     <div class="site-footer-inner">
       <div class="site-footer-about">
         <a class="site-footer-brand" href="index.html">The Meme Ontology</a>
