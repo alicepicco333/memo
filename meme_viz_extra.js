@@ -84,16 +84,9 @@
   }
 
   let started = false;
-  // memes the home page's wall leaves out (slurs and the like) are counted here too, but never used as the picture
-  const WALL_OFF = new Set();
   window.buildExtraGraphs = function() {
     if (started || !DATA) return;
     started = true;
-    fetch('wall_exclude.json').then(r => r.json()).then(groups => {
-      Object.values(groups).forEach(g => g.forEach(k => { if (k.startsWith('m-')) WALL_OFF.add(k.slice(2)); }));
-    }).catch(() => {}).then(startSections);
-  };
-  function startSections() {
     lazyBuild('sec-family', buildFamilyTree);
     lazyBuild('sec-spectrum', buildSpectrum);
     lazyBuild('sec-walk', buildGraphWalk);
@@ -1009,7 +1002,7 @@
           `${platformLabel(down)} loses the most, from ${pct(before[down])} to ${pct(now[down])}.`;
       }
       const best = Object.values(memes())
-        .filter(m => m.hasOriginPlatform === hero && m.hasTimePeriod === PERIODS[p.period] && !WALL_OFF.has(m.slug) && !above.has(slugToName(m.slug)))
+        .filter(m => m.hasOriginPlatform === hero && m.hasTimePeriod === PERIODS[p.period] && !above.has(slugToName(m.slug)))
         .sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0)).slice(0, 4);
       const item = document.createElement('div');
       item.className = 'chapter';
@@ -1042,7 +1035,7 @@
   function scored() {
     if (!game.items) {
       game.items = Object.values(memes())
-        .filter(m => TYPES.includes(m.hasImageType) && m.clipImageTypeScore != null && !WALL_OFF.has(m.slug))
+        .filter(m => TYPES.includes(m.hasImageType) && m.clipImageTypeScore != null)
         .map(m => ({ m, type: m.hasImageType, score: +m.clipImageTypeScore }))
         .sort((a, b) => (b.m.popularityViews || 0) - (a.m.popularityViews || 0));
     }
@@ -1170,7 +1163,7 @@
     });
     slot.at = ['TwitterX', 'Catchphrase', 'Cartoon', 'ContainsText'].map((v, i) => REELS[i].values.indexOf(v));
     // the pictures that rush past: the most viewed memes, the same few for every pull, so they load once
-    slot.rush = d3.shuffle(all.filter(m => !WALL_OFF.has(m.slug)).sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0)).slice(0, 60)).slice(0, 26);
+    slot.rush = d3.shuffle(all.slice().sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0)).slice(0, 60)).slice(0, 26);
     wrap.innerHTML =
       '<div class="slot"><div class="slot-windows">' + REELS.map(() => '<div class="slot-window"><div class="slot-strip"></div></div>').join('') + '</div>' +
       '<button type="button" class="slot-lever"><span class="slot-stick" aria-hidden="true"></span><span class="slot-pull">Pull</span></button>' +
@@ -1201,7 +1194,7 @@
     const all = Object.values(memes());
     const hit = all.filter(m => REELS.every((r, i) => r.values[slot.at[i]] === null || r.get(m) === r.values[slot.at[i]]))
       .sort((a, b) => (b.popularityViews || 0) - (a.popularityViews || 0));
-    const seen = hit.filter(m => !WALL_OFF.has(m.slug)), pool = d3.shuffle(seen.slice(0, 24));
+    const pool = d3.shuffle(hit.slice(0, 24));
     const land = REELS.map((r, i) => pool.length ? pool[i % pool.length] : null);
     const near = REELS.map(() => d3.shuffle(slot.rush.slice()).slice(0, 2));
     slot.selects.forEach((s, i) => { s.value = slot.at[i]; });
@@ -1261,46 +1254,63 @@
     const classes = [...byClass.keys()].sort((a, b) => size(b) - size(a));
     list.sort((a, b) => b.references.length - a.references.length || a.slug.localeCompare(b.slug));
     wrap.innerHTML =
-      '<div class="refs"><div class="refs-left"><div class="refs-pics">' + list.map(a =>
-        `<button type="button" data-slug="${escHtml(a.slug)}" aria-label="${escHtml(slugToName(a.slug))}" aria-pressed="false">${memeImgTag(memes()[a.slug] || { slug: a.slug }, '')}</button>`).join('') +
-      '</div><div class="refs-card" aria-live="polite"></div></div>' +
+      '<div class="refs"><aside class="refs-menu" aria-label="Memes"><div class="refs-head" aria-live="polite"></div><ul class="refs-list">' +
+      list.map((a, i) => {
+        const name = escHtml(slugToName(a.slug));
+        return `<li data-slug="${escHtml(a.slug)}"><button type="button" aria-expanded="false" aria-controls="refs-${i}">${memeImgTag(memes()[a.slug] || { slug: a.slug }, '')}<span>${name}</span></button>` +
+          `<div class="refs-notes" id="refs-${i}" hidden>` + a.references.map(r => `<p><b>${escHtml(r.label)}</b><br>${escHtml(r.note || '')}</p>`).join('') +
+          `<p><a href="#meme/${encodeURIComponent(a.slug)}" aria-label="Open ${name}">Open meme</a></p></div></li>`;
+      }).join('') + '</ul></aside>' +
       '<div class="refs-index">' + classes.map(c =>
         `<details${isMobile() ? '' : ' open'}><summary>${REF_CLASS[c] || c} <span>${size(c)}</span></summary><ul>` +
         byClass.get(c).sort((a, b) => b.slugs.length - a.slugs.length || a.label.localeCompare(b.label)).map(e =>
-          `<li><button type="button" data-id="${escHtml(e.id)}">${escHtml(e.label)}${e.slugs.length > 1 ? ` <i>${e.slugs.length}</i>` : ''}</button></li>`).join('') +
+          `<li><button type="button" aria-pressed="false" data-id="${escHtml(e.id)}">${escHtml(e.label)}${e.slugs.length > 1 ? ` <i>${e.slugs.length}</i>` : ''}</button></li>`).join('') +
         '</ul></details>').join('') + '</div></div>';
-    const pics = [...wrap.querySelectorAll('.refs-pics button')], words = [...wrap.querySelectorAll('.refs-index button')];
-    const card = wrap.querySelector('.refs-card');
-    const mark = (slugs, ids) => {
-      pics.forEach(b => b.classList.toggle('on', slugs.includes(b.dataset.slug)));
-      words.forEach(b => b.classList.toggle('on', ids.includes(b.dataset.id)));
+    const rows = [...wrap.querySelectorAll('.refs-list li')], words = [...wrap.querySelectorAll('.refs-index button')];
+    const head = wrap.querySelector('.refs-head'), menu = wrap.querySelector('.refs-list');
+    let entry = null, open = null;
+    const ids = slug => CULTURAL_MAP[slug].references.map(r => r.class + '|' + r.label);
+    // underlined in the index: the chosen reference and everything the open (or pointed at) meme refers to
+    const mark = slug => {
+      const on = slug ? ids(slug) : [];
+      words.forEach(b => b.classList.toggle('on', on.includes(b.dataset.id) || !!entry && entry.id === b.dataset.id));
     };
-    let chosen = null;
-    const showMeme = slug => {
-      const a = CULTURAL_MAP[slug];
-      mark([slug], a.references.map(r => r.class + '|' + r.label));
-      card.innerHTML = `<p class="refs-title"><a href="#meme/${encodeURIComponent(slug)}">${escHtml(slugToName(slug))}</a> refers to</p>` +
-        a.references.map(r => `<p><b>${escHtml(r.label)}</b><br>${escHtml(r.note || '')}</p>`).join('');
-    };
-    const showRef = e => {
-      mark(e.slugs, [e.id]);
-      card.innerHTML = `<p class="refs-title">${escHtml(e.label)}</p><p>${REF_CLASS[e.cls] || e.cls}, in ${e.slugs.length === 1 ? 'one meme' : e.slugs.length + ' memes'}: ` +
-        e.slugs.map(s => `<a href="#meme/${encodeURIComponent(s)}">${escHtml(slugToName(s))}</a>`).join(', ') + '.</p>';
-    };
-    const back = () => chosen && chosen();
-    const wire = (b, show) => {
-      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
-      b.addEventListener('focus', show);
-      b.addEventListener('click', () => {
-        chosen = show;
-        pics.forEach(p => p.setAttribute('aria-pressed', String(p === b)));
-        show();
+    const openRow = slug => {
+      open = slug;
+      rows.forEach(li => {
+        const on = li.dataset.slug === slug;
+        li.querySelector('button').setAttribute('aria-expanded', String(on));
+        li.querySelector('.refs-notes').hidden = !on;
       });
+      mark(open);
     };
-    pics.forEach(b => wire(b, () => showMeme(b.dataset.slug)));
-    words.forEach(b => wire(b, () => showRef(entries[b.dataset.id])));
-    wrap.querySelector('.refs').addEventListener('pointerleave', back);
-    chosen = () => showMeme(CULTURAL_MAP['npc-wojak'] ? 'npc-wojak' : list[0].slug);
-    chosen();
+    // the menu lists the memes of one reference, or all of them
+    const choose = e => {
+      entry = e;
+      rows.forEach(li => { li.hidden = !!e && !e.slugs.includes(li.dataset.slug); });
+      words.forEach(b => b.setAttribute('aria-pressed', String(!!e && e.id === b.dataset.id)));
+      head.innerHTML = e
+        ? `<p>${escHtml(e.label)}</p><span>${e.slugs.length === 1 ? '1 meme refers' : e.slugs.length + ' memes refer'} to it</span><button type="button" class="text-btn">Show all ${list.length}</button>`
+        : `<p>${list.length} memes</p>`;
+      if (e) head.querySelector('button').addEventListener('click', () => { choose(null); menu.querySelector('button').focus({ preventScroll: true }); });
+      menu.scrollTop = 0;
+      openRow(e && e.slugs.length === 1 ? e.slugs[0] : null);
+    };
+    rows.forEach(li => {
+      li.querySelector('button').addEventListener('click', () => {
+        openRow(open === li.dataset.slug ? null : li.dataset.slug);
+        const d = li.getBoundingClientRect().top - menu.getBoundingClientRect().top;      // a row closing above must not push this one out of sight
+        if (d < 0) menu.scrollTop += d;
+      });
+      li.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') mark(li.dataset.slug); });
+      li.addEventListener('pointerleave', () => mark(open));
+    });
+    words.forEach(b => b.addEventListener('click', () => {
+      const e = entries[b.dataset.id];
+      if (isMobile()) return openPanel(e.label, e.slugs, 'references', REF_CLASS[e.cls] || e.cls);      // the menu is out of sight there
+      choose(entry === e ? null : e);
+    }));
+    choose(null);
+    openRow(list[0].slug);
   }
 })();
