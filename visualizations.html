@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
-  <link rel="stylesheet" href="meme_viz.css?v=6"/>
+  <link rel="stylesheet" href="meme_viz.css?v=9"/>
 </head>
 <body>
 
@@ -29,17 +29,32 @@
 
   <!-- Side navigation (viz only) -->
   <nav class="dot-nav" id="dot-nav" aria-label="Contents">
-    <a class="dot active" href="#sec-popularity" aria-current="location">Popularity × format</a>
-    <a class="dot" href="#sec-time">Temporal format distribution</a>
-    <a class="dot" href="#sec-platform-time">Platform × TimePeriod</a>
-    <a class="dot" href="#sec-variant-bubble">Creative productivity × cultural prominence</a>
-    <a class="dot" href="#sec-references">What memes refer to</a>
-    <a class="dot" href="#sec-variant-gallery">Variant gallery</a>
-    <a class="dot" href="#sec-family">Variant family tree</a>
-    <a class="dot" href="#sec-spectrum">Colour spectrum</a>
-    <a class="dot" href="#sec-walk">Knowledge-graph walk</a>
-    <a class="dot" href="#sec-confidence">You against the classifier</a>
-    <a class="dot" href="#sec-flow">Meme slot machine</a>
+    <div class="dot-group">
+      <a class="dot-chapter" href="#ch-popular">What gets popular</a>
+      <a class="dot active" href="#sec-popularity" aria-current="location">Popularity × format</a>
+      <a class="dot" href="#sec-variant-bubble">Creative productivity × cultural prominence</a>
+    </div>
+    <div class="dot-group">
+      <a class="dot-chapter" href="#ch-when-where">When and where</a>
+      <a class="dot" href="#sec-time">Temporal format distribution</a>
+      <a class="dot" href="#sec-platform-time">Platform × TimePeriod</a>
+      <a class="dot" href="#sec-spectrum">Colour spectrum</a>
+    </div>
+    <div class="dot-group">
+      <a class="dot-chapter" href="#ch-change">How memes change</a>
+      <a class="dot" href="#sec-variant-gallery">Variant gallery</a>
+      <a class="dot" href="#sec-family">Variant family tree</a>
+    </div>
+    <div class="dot-group">
+      <a class="dot-chapter" href="#ch-connect">How memes connect</a>
+      <a class="dot" href="#sec-references">What memes refer to</a>
+      <a class="dot" href="#sec-walk">Knowledge-graph walk</a>
+    </div>
+    <div class="dot-group">
+      <a class="dot-chapter" href="#ch-try">Try it yourself</a>
+      <a class="dot" href="#sec-confidence">You against the classifier</a>
+      <a class="dot" href="#sec-flow">Meme slot machine</a>
+    </div>
   </nav>
 
   <!-- Main scrollable viz page -->
@@ -51,21 +66,37 @@
         <div class="meme-banner-strip" aria-hidden="true"></div>
         <h1 class="meme-caption">Visualizations</h1>
       </div>
-      <p class="viz-opener-text">Eleven views of 5,000 Know Your Meme entries: when memes appear, where they come from, what they refer to, how they change and how sure the labels are.</p>
+      <p class="viz-opener-text">Eleven views of 5,000 Know Your Meme entries: which memes get popular, when and where they appear, how they change and what connects them.</p>
+      <nav class="viz-opener-chapters" aria-label="Chapters">
+        <a href="#ch-popular">What gets popular</a>
+        <a href="#ch-when-where">When and where</a>
+        <a href="#ch-change">How memes change</a>
+        <a href="#ch-connect">How memes connect</a>
+        <a href="#ch-try">Try it yourself</a>
+      </nav>
     </header>
 
-    <!-- Each section: title, one finding with the memes that show it, the chart, then how to read it.
+    <!-- Five chapters, one question each (.viz-chapter): a large title and a few cutouts on one ground line.
+         Each section: title, one finding with the memes that show it, the chart, then how to read it.
          The three sideways boxes (.viz-hscroll) only scroll on phones, where those charts draw at 640 px. -->
     <!-- .viz-trail holds the sections and draws the trail beside them (meme_viz.css, from 1025 px): the hero's
          dashed graph edge continued down the page, a node at each title and, above each section, a triple
          from its finding (.viz-trail-edge). -->
     <div class="viz-trail">
 
+    <header class="viz-chapter" id="ch-popular">
+      <h2>What gets popular</h2>
+      <div class="viz-chapter-crowd" aria-hidden="true">
+        <a href="#meme/stonks" tabindex="-1"><img src="img/cutouts/stonks.webp" alt="" width="346" height="396" style="--h:150px" loading="lazy"/></a>
+        <a href="#meme/me-gusta" tabindex="-1"><img src="img/cutouts/me-gusta.webp" alt="" width="420" height="427" style="--h:104px" loading="lazy"/></a>
+        <a href="#meme/swole-doge-vs-cheems" tabindex="-1"><img src="img/cutouts/swole-doge-vs-cheems.webp" alt="" width="329" height="400" style="--h:176px" loading="lazy"/></a>
+      </div>
+    </header>
+
     <section class="viz-section" id="sec-popularity">
       <span class="viz-trail-edge" aria-hidden="true">hasFormat · Creepypasta</span>
-      <div class="viz-group-label">Global dataset</div>
       <header class="sec-header">
-        <h2>Popularity × format</h2>
+        <h3>Popularity × format</h3>
         <div class="viz-finding">
           <p class="viz-finding-text">Creepypasta has only 22 entries but draws the most views per entry: 142,377.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -83,10 +114,37 @@
       <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each format is a stack of its most viewed memes, one picture for every 10,000 average views. The number on top is how many entries the format has. Click a stack to browse them.</p>
     </section>
 
+    <section class="viz-section" id="sec-variant-bubble">
+      <span class="viz-trail-edge" aria-hidden="true">views · 9,259,700</span>
+      <header class="sec-header">
+        <h3>Creative productivity × cultural prominence</h3>
+        <div class="viz-finding">
+          <p class="viz-finding-text">Me Gusta draws the most views, 9,259,700, from only 532 variant photos.</p>
+          <ul class="viz-finding-memes" aria-label="Memes that show it">
+            <li><a href="#d0/3370" title="Karen"><img src="img/findings/karen.webp" alt="Karen" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#d0/71" title="Me Gusta"><img src="img/findings/me-gusta.webp" alt="Me Gusta" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#d0/796" title="Bowsette"><img src="img/findings/bowsette.webp" alt="Bowsette" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#d0/2343" title="Big Chungus"><img src="img/findings/big-chungus.webp" alt="Big Chungus" width="64" height="64" loading="lazy" decoding="async"></a></li>
+          </ul>
+        </div>
+      </header>
+      <div class="graph-wrap" id="graph-variant-bubble"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each of the 50 sampled memes sits at its number of views, from left to right, and its number of variants, from bottom to top. Where memes crowd, a thin line leads to the exact point. Hover a picture to enlarge it.</p>
+    </section>
+
+    <header class="viz-chapter" id="ch-when-where">
+      <h2>When and where</h2>
+      <div class="viz-chapter-crowd" aria-hidden="true">
+        <a href="#meme/t-pose" tabindex="-1"><img src="img/cutouts/t-pose.webp" alt="" width="400" height="364" style="--h:150px" loading="lazy"/></a>
+        <a href="#meme/two-soyjaks-pointing" tabindex="-1"><img src="img/cutouts/two-soyjaks-pointing.webp" alt="" width="313" height="290" style="--h:120px" loading="lazy"/></a>
+        <a href="#meme/tralalero-tralala" tabindex="-1"><img src="img/cutouts/tralalero-tralala.webp" alt="" width="400" height="321" style="--h:132px" loading="lazy"/></a>
+      </div>
+    </header>
+
     <section class="viz-section" id="sec-time">
       <span class="viz-trail-edge" aria-hidden="true">hasFormat · Exploitable</span>
       <header class="sec-header">
-        <h2>Temporal distribution of format</h2>
+        <h3>Temporal distribution of format</h3>
         <div class="viz-finding">
           <p class="viz-finding-text">In 2019, the busiest year, Exploitable leads with 155 of the 665 entries.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -105,7 +163,7 @@
       <span class="viz-trail-edge" aria-hidden="true">hasOriginPlatform · TikTok</span>
       <div class="viz-col">
         <header class="sec-header">
-          <h2>Platform origin × TimePeriod</h2>
+          <h3>Platform origin × TimePeriod</h3>
           <div class="viz-finding">
             <p class="viz-finding-text">Since 2021, TikTok is the source of 33% of attributed memes, YouTube of 10%.</p>
             <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -122,48 +180,37 @@
       <div class="graph-wrap" id="graph-platform-time"></div>
     </section>
 
-    <section class="viz-section" id="sec-variant-bubble">
-      <span class="viz-trail-edge" aria-hidden="true">views · 9,259,700</span>
-      <div class="viz-group-label">D0 sample</div>
+    <section class="viz-section" id="sec-spectrum">
       <header class="sec-header">
-        <h2>Creative productivity × cultural prominence</h2>
+        <h3>Colour spectrum</h3>
         <div class="viz-finding">
-          <p class="viz-finding-text">Me Gusta draws the most views, 9,259,700, from only 532 variant photos.</p>
+          <p class="viz-finding-text">Memes lose colour: average saturation is 19.6% up to 2011 and 15.8% from 2018.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
-            <li><a href="#d0/3370" title="Karen"><img src="img/findings/karen.webp" alt="Karen" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#d0/71" title="Me Gusta"><img src="img/findings/me-gusta.webp" alt="Me Gusta" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#d0/796" title="Bowsette"><img src="img/findings/bowsette.webp" alt="Bowsette" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#d0/2343" title="Big Chungus"><img src="img/findings/big-chungus.webp" alt="Big Chungus" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/%25F0%259F%2591%2589%25F0%259F%2591%2588-two-fingers-touching" title="Two Fingers Touching"><img src="img/findings/two-fingers-touching.webp" alt="Two Fingers Touching" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/freddie-freaker" title="Freddie Freaker"><img src="img/findings/freddie-freaker.webp" alt="Freddie Freaker" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/big-chungus" title="Big Chungus"><img src="img/findings/big-chungus.webp" alt="Big Chungus" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy" title="Crazy I Was Crazy Once They Locked Me In A Room A Rubber Room A Rubber Room With Rats And Rats Make Me Crazy"><img src="img/findings/crazy-i-was-crazy-once-they-locked-me-in-a-room.webp" alt="Crazy I Was Crazy Once They Locked Me In A Room A Rubber Room A Rubber Room With Rats And Rats Make Me Crazy" width="64" height="64" loading="lazy" decoding="async"></a></li>
           </ul>
         </div>
       </header>
-      <div class="graph-wrap" id="graph-variant-bubble"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each of the 50 sampled memes sits at its number of views, from left to right, and its number of variants, from bottom to top. Where memes crowd, a thin line leads to the exact point. Hover a picture to enlarge it.</p>
+      <div class="viz-controls" id="spectrum-controls"></div>
+      <div class="graph-wrap" id="graph-spectrum"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>All 5,000 memes drawn as their average colour. Rearrange them, or scrub and play through the years to watch the palette of meme culture fill in. Click any square to open the meme.</p>
     </section>
 
-    <section class="viz-section" id="sec-references">
-      <span class="viz-trail-edge" aria-hidden="true">hasReference · WebCulture</span>
-      <header class="sec-header">
-        <h2>What memes refer to</h2>
-        <div class="viz-finding">
-          <p class="viz-finding-text">Memes mostly refer to the web itself: 49 of the 123 references.</p>
-          <ul class="viz-finding-memes" aria-label="Memes that show it">
-            <li><a href="#meme/npc-wojak" title="Npc Wojak"><img src="img/wall/m-npc-wojak.webp" alt="Npc Wojak" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/money-printer-go-brrr" title="Money Printer Go Brrr"><img src="img/wall/m-money-printer-go-brrr.webp" alt="Money Printer Go Brrr" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/30-year-old-boomer" title="30 Year Old Boomer"><img src="img/wall/m-30-year-old-boomer.webp" alt="30 Year Old Boomer" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/me-gusta" title="Me Gusta"><img src="img/wall/m-me-gusta.webp" alt="Me Gusta" width="64" height="64" loading="lazy" decoding="async"></a></li>
-          </ul>
-        </div>
-      </header>
-      <div class="graph-wrap" id="graph-references"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>The index lists everything the 50 sampled memes refer to, grouped by kind; a number is how many memes share a reference. Click a reference to see its memes in the menu, or a meme to see what it refers to.</p>
-    </section>
+    <header class="viz-chapter" id="ch-change">
+      <h2>How memes change</h2>
+      <div class="viz-chapter-crowd" aria-hidden="true">
+        <a href="#meme/cheems" tabindex="-1"><img src="img/cutouts/cheems.webp" alt="" width="400" height="285" style="--h:92px" loading="lazy"/></a>
+        <a href="#meme/ironic-doge-memes" tabindex="-1"><img src="img/cutouts/ironic-doge-memes.webp" alt="" width="370" height="400" style="--h:140px" loading="lazy"/></a>
+        <a href="#meme/dumb-patrick-patrick-drooling" tabindex="-1"><img src="img/cutouts/dumb-patrick-patrick-drooling.webp" alt="" width="327" height="400" style="--h:160px" loading="lazy"/></a>
+      </div>
+    </header>
 
     <section class="viz-section" id="sec-variant-gallery">
       <span class="viz-trail-edge" aria-hidden="true">hasTransformationExtent · Moderate</span>
-      <div class="viz-group-label">Variants</div>
       <header class="sec-header">
-        <h2>Variant gallery by transformation extent</h2>
+        <h3>Variant gallery by transformation extent</h3>
         <div class="viz-finding">
           <p class="viz-finding-text">Moderate changes lead: 19 of the 50 annotated variants.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -226,9 +273,8 @@
     <section class="viz-section viz-split" id="sec-family">
       <span class="viz-trail-edge" aria-hidden="true">hasTransformationDimension · CaptionChange</span>
       <div class="viz-col">
-        <div class="viz-group-label">Interactive explorations</div>
         <header class="sec-header">
-          <h2>Variant family tree</h2>
+          <h3>Variant family tree</h3>
           <div class="viz-finding">
             <p class="viz-finding-text">A new caption is the most common change, in 21 of the 50 variants.</p>
             <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -245,29 +291,37 @@
       <div class="graph-wrap" id="graph-family"></div>
     </section>
 
-    <section class="viz-section" id="sec-spectrum">
+    <header class="viz-chapter" id="ch-connect">
+      <h2>How memes connect</h2>
+      <div class="viz-chapter-crowd" aria-hidden="true">
+        <a href="#meme/shadow-wizard-money-gang" tabindex="-1"><img src="img/cutouts/shadow-wizard-money-gang.webp" alt="" width="400" height="310" style="--h:164px" loading="lazy"/></a>
+        <a href="#meme/sans" tabindex="-1"><img src="img/cutouts/sans.webp" alt="" width="308" height="400" style="--h:112px" loading="lazy"/></a>
+      </div>
+    </header>
+
+    <section class="viz-section" id="sec-references">
+      <span class="viz-trail-edge" aria-hidden="true">hasReference · WebCulture</span>
       <header class="sec-header">
-        <h2>Colour spectrum</h2>
+        <h3>What memes refer to</h3>
         <div class="viz-finding">
-          <p class="viz-finding-text">Memes lose colour: average saturation is 19.6% up to 2011 and 15.8% from 2018.</p>
+          <p class="viz-finding-text">Memes mostly refer to the web itself: 49 of the 123 references.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
-            <li><a href="#meme/%25F0%259F%2591%2589%25F0%259F%2591%2588-two-fingers-touching" title="Two Fingers Touching"><img src="img/findings/two-fingers-touching.webp" alt="Two Fingers Touching" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/freddie-freaker" title="Freddie Freaker"><img src="img/findings/freddie-freaker.webp" alt="Freddie Freaker" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/big-chungus" title="Big Chungus"><img src="img/findings/big-chungus.webp" alt="Big Chungus" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/crazy-i-was-crazy-once-they-locked-me-in-a-room-a-rubber-room-a-rubber-room-with-rats-and-rats-make-me-crazy" title="Crazy I Was Crazy Once They Locked Me In A Room A Rubber Room A Rubber Room With Rats And Rats Make Me Crazy"><img src="img/findings/crazy-i-was-crazy-once-they-locked-me-in-a-room.webp" alt="Crazy I Was Crazy Once They Locked Me In A Room A Rubber Room A Rubber Room With Rats And Rats Make Me Crazy" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/npc-wojak" title="Npc Wojak"><img src="img/wall/m-npc-wojak.webp" alt="Npc Wojak" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/money-printer-go-brrr" title="Money Printer Go Brrr"><img src="img/wall/m-money-printer-go-brrr.webp" alt="Money Printer Go Brrr" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/30-year-old-boomer" title="30 Year Old Boomer"><img src="img/wall/m-30-year-old-boomer.webp" alt="30 Year Old Boomer" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/me-gusta" title="Me Gusta"><img src="img/wall/m-me-gusta.webp" alt="Me Gusta" width="64" height="64" loading="lazy" decoding="async"></a></li>
           </ul>
         </div>
       </header>
-      <div class="viz-controls" id="spectrum-controls"></div>
-      <div class="graph-wrap" id="graph-spectrum"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>All 5,000 memes drawn as their average colour. Rearrange them, or scrub and play through the years to watch the palette of meme culture fill in. Click any square to open the meme.</p>
+      <div class="graph-wrap" id="graph-references"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>The index lists everything the 50 sampled memes refer to, grouped by kind; a number is how many memes share a reference. Click a reference to see its memes in the menu, or a meme to see what it refers to.</p>
     </section>
 
     <section class="viz-section viz-split" id="sec-walk">
       <span class="viz-trail-edge" aria-hidden="true">hasImageType · Cartoon</span>
       <div class="viz-col">
         <header class="sec-header">
-          <h2>Knowledge-graph walk</h2>
+          <h3>Knowledge-graph walk</h3>
           <div class="viz-finding">
             <p class="viz-finding-text">The image type Cartoon links the most memes: 2,265 of the 5,000.</p>
             <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -284,10 +338,18 @@
       <div class="graph-wrap" id="graph-walk"></div>
     </section>
 
+    <header class="viz-chapter" id="ch-try">
+      <h2>Try it yourself</h2>
+      <div class="viz-chapter-crowd" aria-hidden="true">
+        <a href="#meme/nerd-emoji" tabindex="-1"><img src="img/cutouts/nerd-emoji.webp" alt="" width="400" height="305" style="--h:110px" loading="lazy"/></a>
+        <a href="#meme/kowalski" tabindex="-1"><img src="img/cutouts/kowalski.webp" alt="" width="233" height="384" style="--h:176px" loading="lazy"/></a>
+      </div>
+    </header>
+
     <section class="viz-section" id="sec-confidence">
       <span class="viz-trail-edge" aria-hidden="true">hasImageType · Painting</span>
       <header class="sec-header">
-        <h2>You against the classifier</h2>
+        <h3>You against the classifier</h3>
         <div class="viz-finding">
           <p class="viz-finding-text">Painting is the least certain image type, with a mean score of 0.47.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -305,7 +367,7 @@
     <section class="viz-section" id="sec-flow">
       <span class="viz-trail-edge" aria-hidden="true">hasFormat · Catchphrase</span>
       <header class="sec-header">
-        <h2>Meme slot machine</h2>
+        <h3>Meme slot machine</h3>
         <div class="viz-finding">
           <p class="viz-finding-text">The most common pair is Twitter/X and Catchphrase: 262 memes.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">

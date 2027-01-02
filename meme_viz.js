@@ -223,7 +223,7 @@ function route() {
     // a section link from the top bar (#sec-flow): charts building on the way can move the section,
     // so finish the trip the way the contents links do
     const section = hash && document.getElementById(hash);
-    if (section && section.classList.contains('viz-section')) scrollToSection(section, 3);
+    if (section && section.matches('.viz-section, .viz-chapter')) scrollToSection(section, 3);
   }
 }
 window.addEventListener('hashchange', function(e) {
@@ -704,7 +704,7 @@ const EXTENT_TEXT  = { Minimal: '#77673f', Moderate: '#6a5630', Substantial: '#3
    same edge. 0 when the title sits beside the chart (the split sections) or above a box edge. */
 function titleInset(wrap) {
   const section = wrap.closest('.viz-section');
-  const h2 = section && section.querySelector('.sec-header h2');
+  const h2 = section && section.querySelector('.sec-header h3');
   if (!h2) return 0;
   const d = h2.getBoundingClientRect().left - wrap.getBoundingClientRect().left;
   return d > 0 && d < 160 ? Math.round(d) : 0;
@@ -2336,7 +2336,7 @@ function buildNav() {
   }, { rootMargin: '-50% 0px -50% 0px' });
 
   document.querySelectorAll('.viz-section').forEach(s => obs.observe(s));
-  dots.forEach(dot => dot.addEventListener('click', e => {
+  document.querySelectorAll('.dot, .dot-chapter').forEach(dot => dot.addEventListener('click', e => {
     e.preventDefault();
     const target = document.querySelector(dot.getAttribute('href'));
     if (target) scrollToSection(target, 3);
