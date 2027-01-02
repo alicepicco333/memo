@@ -83,6 +83,21 @@
     showCurrent();
     new MutationObserver(showCurrent).observe(links, { subtree: true, attributeFilter: ['class'] });
 
+    // the links go away on the way down and come back after a short way up (meme_viz.css, .nav-away)
+    var root = document.documentElement, scroller = null, last = 0, up = 0;
+    document.addEventListener('scroll', function(e) {
+      var el = e.target === document ? document.scrollingElement : e.target;
+      if (e.target !== document && !el.classList.contains('page')) return;      // a list inside the page
+      var y = Math.max(0, Math.min(el.scrollTop, el.scrollHeight - el.clientHeight));
+      if (el !== scroller) { scroller = el; last = 0; }
+      var by = y - last;
+      last = y;
+      up = by < 0 ? up - by : 0;
+      if (y < 80 || up > 24) root.classList.remove('nav-away');
+      else if (by > 0 && btn.getAttribute('aria-expanded') !== 'true') root.classList.add('nav-away');
+    }, { capture: true, passive: true });
+    window.addEventListener('hashchange', function() { root.classList.remove('nav-away'); });
+
     card = document.createElement('div');
     card.className = 'rm-card';
     card.id = 'rm-card';

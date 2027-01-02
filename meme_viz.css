@@ -124,10 +124,18 @@ a { text-underline-offset: 3px; }
   background: #fff;
 }
 
+/* scrolling down puts the links away, scrolling up brings them back (memo_meme.js). They stay reachable with Tab,
+   which brings them back too; the doge stays, except on phones */
+.topnav, .topnav-brand { transition: transform .24s cubic-bezier(.23, 1, .32, 1); }
+.nav-away .topnav:not(:has(:focus-visible)) { transform: translateY(-64px); }
+@media (max-width: 768px) { .nav-away .topnav-brand:not(:focus-visible) { transform: translateY(-72px); } }
+@media (prefers-reduced-motion: reduce) { .topnav, .topnav-brand { transition: none; } }
+
 .topnav-brand {
   position: fixed;
   top: 8px;
   left: var(--edge);
+  z-index: 300;
   display: flex;
   align-items: center;
   height: 56px;
@@ -218,7 +226,6 @@ a { text-underline-offset: 3px; }
   right: var(--edge);
   z-index: 450;
   width: 300px;
-  border: 2px solid var(--ink);
   background: #fff;
   box-shadow: 0 18px 44px rgba(0, 0, 0, .2);
   opacity: 0;
@@ -715,8 +722,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   z-index: 3;
   display: block;
   max-width: calc(100% - 16px);
-  padding: 7px 10px 8px;
-  border: 2px solid var(--ink);
+  padding: 9px 12px 10px;
   background: #fff;
   color: var(--ink);
   text-align: left;
