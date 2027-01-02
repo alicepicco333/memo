@@ -22,7 +22,7 @@
 
   var shapes = [], world, ground, items = [], queue = [];
   var W = 0, H = 0, clock = 0, spare = 0, last = 0, frame = 0, onScreen = true;
-  var drag = null, quiet = 0;  // quiet: seconds since the last drop or grab
+  var drag = null, quiet = 0, hops = 0, limit = 0;  // quiet: seconds since the last drop or grab
 
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -49,7 +49,8 @@
     // nothing rests behind the page's button (a pointed roof sends cutouts down its sides; on a phone there is no
     // room beside it, and the heap stays below) or behind the tab in the corner
     var c = boxOf(layer.parentNode.querySelector('.hero-cta')), mid = (c.l + c.r) / 2;
-    if (c.l > sizeOf() * 2.2) shape([[c.l - 10, c.b + 8], [c.l - 10, c.t], [mid, c.t - (c.r - c.l) * 0.35], [c.r + 10, c.t], [c.r + 10, c.b + 8]]);
+    if (c.l > sizeOf() * 3.6) shape([[c.l - 10, c.b + 8], [c.l - 10, c.t], [mid, c.t - (c.r - c.l) * 0.35], [c.r + 10, c.t], [c.r + 10, c.b + 8]]);
+    limit = c.b + 8;
     button.hidden = false;
     var b = boxOf(button);
     shape([[b.l - 24, H], [b.l, b.t - 4], [W, b.t - 34], [W, H]]);
@@ -69,7 +70,7 @@
     // cutout surface: a heap that fills the paper under the button, whatever the window
     var cta = layer.parentNode.querySelector('.hero-cta');
     var room = H - (cta.getBoundingClientRect().bottom - layer.getBoundingClientRect().top) - 24;
-    var area = W * Math.max(Math.min(room, H * 0.42), 110) * 0.6;
+    var area = W * Math.max(Math.min(room * 0.7, H * 0.42), 110) * 0.6;
     var count = Math.round(area / (size * size));
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more
@@ -141,7 +142,30 @@
       it.oa = it.body.getAngle();
     }
     world.step(STEP, 6, 2);
+    if (quiet > 1.2 && hops < 8 && !queue.length && !drag) hopDown();
     if (quiet > 3.5) items.forEach(function(it) { it.body.setAwake(false); });   // end the last small shivers
+  }
+
+  // a cutout that came to rest beside the button or the title hops to where the heap is lowest on its side
+  function hopDown() {
+    var size = sizeOf(), cols = Math.max(3, Math.round(W / size)), tops = Array(cols).fill(H), high = null;
+    items.forEach(function(it) {
+      var p = it.body.getPosition(), x = p.x * PX, top = p.y * PX - Math.min(it.w, it.h) / 2;
+      var c = Math.max(0, Math.min(cols - 1, Math.floor(x / W * cols)));
+      tops[c] = Math.min(tops[c], top);
+      if (top < limit && (!high || top < high.top)) high = { it: it, x: x, top: top };
+    });
+    if (!high) return;
+    var best = -1;
+    for (var c = 0; c < cols; c++) {
+      var x = (c + 0.5) * W / cols;
+      if ((x < W / 2) === (high.x < W / 2) && (best < 0 || tops[c] > tops[best])) best = c;
+    }
+    if (best < 0) return;
+    hops++;
+    quiet = 0;
+    high.it.body.setAwake(true);
+    high.it.body.setLinearVelocity({ x: ((best + 0.5) * W / cols - high.x) / PX / 0.7, y: -5 });
   }
 
   // between two physics steps, draw the position in between: smooth at any refresh rate
@@ -205,7 +229,7 @@
     layer.textContent = '';
     items = [];
     drag = null;
-    clock = spare = quiet = 0;
+    clock = spare = quiet = hops = 0;
     buildRoom();
     plan();
     if (settled) return finish();
@@ -268,6 +292,10 @@
       if (drag || !layer.contains(e.target)) return null;
       var item = itemAt(e);
       return item ? item.el : null;
+    },
+    // enlarge the cutouts with these keys, and put the others back
+    mark: function(keys) {
+      items.forEach(function(it) { it.el.classList.toggle('linked', keys.indexOf(it.el.dataset.key) > -1); });
     },
     // where every cutout is now, in the layer's pixels (title_graph.js draws lines to them)
     spots: function() {

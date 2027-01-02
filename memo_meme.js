@@ -139,7 +139,7 @@
       var pics = list.filter(function(m) { return !m.a && m.v > 5000; });
       pick(pics.length ? pics : list, 14).forEach(function(m) {
         var img = document.createElement('img');
-        img.src = imgUrl(m);
+        img.src = 'img/wall/m-' + String(m.s).toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.webp';   // the small local copy
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';

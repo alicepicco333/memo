@@ -33,13 +33,13 @@
     <a class="dot" href="#sec-time">Temporal format distribution</a>
     <a class="dot" href="#sec-platform-time">Platform × TimePeriod</a>
     <a class="dot" href="#sec-variant-bubble">Creative productivity × cultural prominence</a>
+    <a class="dot" href="#sec-references">What memes refer to</a>
     <a class="dot" href="#sec-variant-gallery">Variant gallery</a>
     <a class="dot" href="#sec-family">Variant family tree</a>
     <a class="dot" href="#sec-spectrum">Colour spectrum</a>
     <a class="dot" href="#sec-walk">Knowledge-graph walk</a>
-    <a class="dot" href="#sec-story">Platform story</a>
-    <a class="dot" href="#sec-confidence">Classifier confidence</a>
-    <a class="dot" href="#sec-flow">Property flow</a>
+    <a class="dot" href="#sec-confidence">You against the classifier</a>
+    <a class="dot" href="#sec-flow">Meme slot machine</a>
   </nav>
 
   <!-- Main scrollable viz page -->
@@ -51,7 +51,7 @@
         <div class="meme-banner-strip" aria-hidden="true"></div>
         <h1 class="meme-caption">Visualizations</h1>
       </div>
-      <p class="viz-opener-text">Eleven views of 5,000 Know Your Meme entries: when memes appear, where they come from, how they change and how sure the labels are.</p>
+      <p class="viz-opener-text">Eleven views of 5,000 Know Your Meme entries: when memes appear, where they come from, what they refer to, how they change and how sure the labels are.</p>
     </header>
 
     <!-- Each section: title, one finding with the memes that show it, the chart, then how to read it.
@@ -116,7 +116,8 @@
             </ul>
           </div>
         </header>
-        <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each column is a period, with its largest platform on top. Follow a colour from left to right: the ribbon widens when the platform's share of memes grows and narrows when it shrinks. Click a block to browse its memes.</p>
+        <div class="chapters" id="platform-chapters"></div>
+        <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each column is a period, with its largest platform on top. Follow a colour from left to right: the ribbon widens when the platform's share of memes grows and narrows when it shrinks. Open a period to see what changed. Click a block to browse its memes.</p>
       </div>
       <div class="graph-wrap" id="graph-platform-time"></div>
     </section>
@@ -137,7 +138,25 @@
         </div>
       </header>
       <div class="graph-wrap" id="graph-variant-bubble"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each of the 50 sampled memes is shown as its image, sized by popularity. X = Number of Views, Y = Number of Variants.</p>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each of the 50 sampled memes sits at its number of views, from left to right, and its number of variants, from bottom to top. Where memes crowd, a thin line leads to the exact point. Hover a picture to enlarge it.</p>
+    </section>
+
+    <section class="viz-section" id="sec-references">
+      <span class="viz-trail-edge" aria-hidden="true">hasReference · WebCulture</span>
+      <header class="sec-header">
+        <h2>What memes refer to</h2>
+        <div class="viz-finding">
+          <p class="viz-finding-text">Memes mostly refer to the web itself: 49 of the 123 references.</p>
+          <ul class="viz-finding-memes" aria-label="Memes that show it">
+            <li><a href="#meme/npc-wojak" title="Npc Wojak"><img src="img/wall/m-npc-wojak.webp" alt="Npc Wojak" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/money-printer-go-brrr" title="Money Printer Go Brrr"><img src="img/wall/m-money-printer-go-brrr.webp" alt="Money Printer Go Brrr" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/30-year-old-boomer" title="30 Year Old Boomer"><img src="img/wall/m-30-year-old-boomer.webp" alt="30 Year Old Boomer" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/me-gusta" title="Me Gusta"><img src="img/wall/m-me-gusta.webp" alt="Me Gusta" width="64" height="64" loading="lazy" decoding="async"></a></li>
+          </ul>
+        </div>
+      </header>
+      <div class="graph-wrap" id="graph-references"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>The 50 sampled memes, next to an index of everything they refer to, grouped by kind. Point at a meme to see its references, or at a reference to see its memes. A number beside a reference is how many memes share it.</p>
     </section>
 
     <section class="viz-section" id="sec-variant-gallery">
@@ -155,7 +174,7 @@
         </div>
       </header>
       <!-- the gallery is about 2,000 px tall, so How to read stays above it -->
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>50 annotated variants across 5 memes, sorted left→right from Minimal to Parody. Each row shows how a template's visual identity changes under transformation.</p>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>One row per meme: the original first, then its ten annotated variants from the least to the most changed. Hover a picture to enlarge it.</p>
 
       <!-- Transformation Dimension Legend -->
       <div class="transform-legend">
@@ -260,37 +279,15 @@
           </div>
         </header>
         <div class="viz-controls" id="walk-controls"></div>
-        <p class="viz-howto"><span class="viz-howto-label">How to read </span>Walk the ontology one hop at a time: a meme opens into its properties, a property pulls in other memes that share it. Every node can be sent to the SPARQL explorer as a query.</p>
+        <p class="viz-howto"><span class="viz-howto-label">How to read </span>It starts from one meme, with a few others that share its format or platform. Walk on one hop at a time: a meme opens into its properties, a property pulls in other memes that share it. Every node can be sent to the SPARQL explorer as a query.</p>
       </div>
       <div class="graph-wrap" id="graph-walk"></div>
-    </section>
-
-    <section class="viz-section story-section" id="sec-story">
-      <span class="viz-trail-edge" aria-hidden="true">hasOriginPlatform · Twitter/X</span>
-      <header class="sec-header">
-        <h2>Platform story</h2>
-        <div class="viz-finding">
-          <p class="viz-finding-text">Of the 5,000 memes, 3,610 name the platform they came from.</p>
-          <ul class="viz-finding-memes" aria-label="Memes that show it">
-            <li><a href="#meme/woman-yelling-at-a-cat" title="Woman Yelling At A Cat"><img src="img/findings/woman-yelling-at-a-cat.webp" alt="Woman Yelling At A Cat" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/me-and-the-boys" title="Me And The Boys"><img src="img/findings/me-and-the-boys.webp" alt="Me And The Boys" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/i-aint-reading-all-that" title="I Aint Reading All That"><img src="img/findings/i-aint-reading-all-that.webp" alt="I Aint Reading All That" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/mike-wazowski-sulley-face-swap" title="Mike Wazowski Sulley Face Swap"><img src="img/findings/mike-wazowski-sulley-face-swap.webp" alt="Mike Wazowski Sulley Face Swap" width="64" height="64" loading="lazy" decoding="async"></a></li>
-          </ul>
-        </div>
-      </header>
-      <div class="viz-controls" id="story-controls"></div>
-      <div class="story-body">
-        <div class="story-sticky"><div class="graph-wrap" id="graph-story"></div></div>
-        <div class="story-steps" id="story-steps"></div>
-      </div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Where attributed memes came from, year by year (2004–2025). Scroll through the chapters; memes dated before their platform existed are excluded, as in Platform × TimePeriod.</p>
     </section>
 
     <section class="viz-section" id="sec-confidence">
       <span class="viz-trail-edge" aria-hidden="true">hasImageType · Painting</span>
       <header class="sec-header">
-        <h2>Classifier confidence</h2>
+        <h2>You against the classifier</h2>
         <div class="viz-finding">
           <p class="viz-finding-text">Painting is the least certain image type, with a mean score of 0.47.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
@@ -301,17 +298,16 @@
           </ul>
         </div>
       </header>
-      <div class="viz-controls" id="confidence-controls"></div>
       <div class="graph-wrap" id="graph-confidence"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Every meme placed by how confident CLIP was about its image type. Raise the threshold to see which labels would not survive a stricter classifier.</p>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>CLIP, an image classifier, gave every meme its image type and a score for how sure it was, up to 1. Each row is a type and each column a score: the picture is the most viewed meme there, and a gap means no meme got that score. Click a picture to browse the memes behind it.</p>
     </section>
 
     <section class="viz-section" id="sec-flow">
       <span class="viz-trail-edge" aria-hidden="true">hasFormat · Catchphrase</span>
       <header class="sec-header">
-        <h2>Property flow</h2>
+        <h2>Meme slot machine</h2>
         <div class="viz-finding">
-          <p class="viz-finding-text">The widest flow runs from Twitter/X to the Catchphrase format: 262 memes.</p>
+          <p class="viz-finding-text">The most common pair is Twitter/X and Catchphrase: 262 memes.</p>
           <ul class="viz-finding-memes" aria-label="Memes that show it">
             <li><a href="#meme/leopards-eating-peoples-faces-party" title="Leopards Eating Peoples Faces Party"><img src="img/findings/leopards-eating-peoples-faces-party.webp" alt="Leopards Eating Peoples Faces Party" width="64" height="64" loading="lazy" decoding="async"></a></li>
             <li><a href="#meme/i-aint-reading-all-that" title="I Aint Reading All That"><img src="img/findings/i-aint-reading-all-that.webp" alt="I Aint Reading All That" width="64" height="64" loading="lazy" decoding="async"></a></li>
@@ -320,11 +316,8 @@
           </ul>
         </div>
       </header>
-      <div class="viz-hscroll" tabindex="0" role="region" aria-label="Chart, scrolls sideways">
-        <div class="graph-wrap" id="graph-flow"></div>
-      </div>
-      <p class="viz-hscroll-hint">Scroll sideways to see the whole chart.</p>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>How the 5,000 memes flow from origin platform to primary format, image type and text presence. Hover a node to trace every meme that passes through it; click to browse them.</p>
+      <div class="graph-wrap" id="graph-flow"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Pull the lever: the reels stop on four memes that share the same platform, format, image type and text. Each pull starts from a random meme, so common combinations come up more often. When only one meme has the combination, the same picture shows four times. You can also choose the values yourself. Click a picture to open the meme.</p>
     </section>
 
     </div>

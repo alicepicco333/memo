@@ -26,7 +26,7 @@
   var ctx = canvas.getContext('2d');
   var mono = getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace';
 
-  var facts = null, seen = {}, fact = null, next = null;
+  var facts = null, seen = {}, fact0 = '', fact = null, next = null;
   var W = 0, H = 0, on = false, t = 0, last = 0, frame = 0;
 
   function load() {
@@ -54,7 +54,10 @@
       .filter(function(f) { return f.keys.length > 1 && f.keys.length < 8; });
     var fresh = all.filter(function(f) { return !seen[f.id]; });
     if (!fresh.length) { seen = {}; fresh = all.filter(function(f) { return !fact || f.id !== fact.id; }); }
+    var turn = fresh.filter(function(f) { return !fact0 || f.prop !== fact0; });      // a format, then a year
+    if (turn.length) fresh = turn;
     var f = fresh[Math.floor(Math.random() * fresh.length)];
+    if (f) fact0 = f.prop;
     if (f) seen[f.id] = true;
     return f;
   }
@@ -140,6 +143,7 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function mark(keys) { if (window.memoPile) window.memoPile.mark(keys); }
   function show() {
     on = true;
     load().then(function(by) {
@@ -148,11 +152,12 @@
       if (!f || !place(f)) return;
       if (fact && t > 0) next = f;      // the old one leaves first
       else { fact = f; t = 0; }
+      mark(f.keys);
       last = performance.now();
       if (!frame) frame = requestAnimationFrame(tick);
     }).catch(function() { facts = null; });
   }
-  function hide() { on = false; }
+  function hide() { on = false; mark([]); }
 
   title.addEventListener('pointerenter', function(e) { if (e.pointerType === 'mouse') show(); });
   title.addEventListener('pointerleave', function(e) { if (e.pointerType === 'mouse') hide(); });

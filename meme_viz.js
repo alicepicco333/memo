@@ -654,11 +654,17 @@ function memeRemoteSrc(meme) {
   return (meme && meme.imageURL) ? String(meme.imageURL) : '';
 }
 
+/* Small local copies (img/wall/, made by build_wall_thumbs.py): every picture in a chart or a grid uses these;
+   the full-size original on Know Your Meme is only for a meme's own page, or when a copy is missing. */
+function thumbName(key) { return String(key).toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
+function memeThumb(meme) { return 'img/wall/m-' + thumbName(meme.slug) + '.webp'; }
+function variantThumb(photoId) { return 'img/wall/v-' + thumbName(photoId) + '.webp'; }
+
 function setMemeImageWithFallback(img, meme) {
-  var local = memeLocalSrc(meme);
-  var remote = memeRemoteSrc(meme);
-  img.src = remote || local || '';
-  if (local && remote) {
+  var local = memeRemoteSrc(meme);
+  var remote = memeThumb(meme);
+  img.src = remote;
+  if (local) {
     img.addEventListener('error', function() {
       if (img.dataset.fallbackTried) return;
       img.dataset.fallbackTried = '1';
@@ -668,10 +674,9 @@ function setMemeImageWithFallback(img, meme) {
 }
 
 function memeImgTag(meme, altText) {
-  var local = escHtml(memeLocalSrc(meme));
-  var remote = escHtml(memeRemoteSrc(meme));
-  var src = remote || local;
-  var onerr = (local && remote)
+  var local = escHtml(memeRemoteSrc(meme));
+  var src = escHtml(memeThumb(meme));
+  var onerr = local
     ? ' onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried=\'1\';this.src=\'' + local + '\';}"'
     : '';
   return '<img src="' + src + '" alt="' + escHtml(altText || '') + '" loading="lazy"' + onerr + '/>';
@@ -692,9 +697,9 @@ function revealOnView(el, fn) {
 const TICK_PX = 13;
 const LABEL_PX = 12;
 const MUTED_INK = '#67625a';
-// Transformation extent: the bright colours mark frames and rings, the darker ones are for text (4.6:1 and up).
-const EXTENT_COLOR = { Minimal: '#4caf50', Moderate: '#ff9800', Substantial: '#f44336', Parody: '#9c27b0' };
-const EXTENT_TEXT  = { Minimal: '#2e7d32', Moderate: '#b45309', Substantial: '#c62828', Parody: '#7b1fa2' };
+// Transformation extent is an order, so it is one brown from light (little changed) to dark; the second set is for text.
+const EXTENT_COLOR = { Minimal: '#c9b99c', Moderate: '#8f7647', Substantial: '#3b2f1c', Parody: '#141414' };
+const EXTENT_TEXT  = { Minimal: '#77673f', Moderate: '#6a5630', Substantial: '#3b2f1c', Parody: '#141414' };
 
 /* How far the section title starts inside a chart's box, so the chart's first text can start on the
    same edge. 0 when the title sits beside the chart (the split sections) or above a box edge. */
@@ -771,6 +776,8 @@ function dropIn(wrap, sel, at, delay) {
 
 /* Platforms toggled off in the Platform × TimePeriod legend */
 const hiddenPlatforms = new Set();
+let pinnedPlatform = null, showPinned = () => {};      // the ribbon picked out by the open chapter (meme_viz_extra.js)
+function pinPlatform(platform) { pinnedPlatform = platform; showPinned(); }
 
 /* ── Hero image collage ────────────────────────────────────────────────────── */
 function shuffle(arr) {
@@ -1256,8 +1263,11 @@ function buildPlatformTimeStacked() {
     label(fits, barW - 8, 'end', share);
   }
   function focus(platform) {
+    platform = platform || pinnedPlatform;
     ribbon.attr('fill-opacity', d => !platform ? 0.42 : d.a.platform === platform ? 0.8 : 0.12);
   }
+  showPinned = () => focus(null);
+  focus(null);
 
   g.append('g').selectAll('text').data(rows).join('text')
     .attr('x', (d, i) => mobile && i === rows.length - 1 ? x(i) + barW : x(i)).attr('y', -12)
@@ -1323,8 +1333,7 @@ function buildVariantGallery() {
   var wrap = document.getElementById('graph-variant-gallery');
   if (!wrap || !Object.keys(TRANSFORM_MAP).length || !VARIANTS_DATA) return;
 
-  var EXTENT_ORDER = ['Minimal', 'Moderate', 'Substantial', 'Parody'];
-  var CANON_COLOR  = { Photograph: '#4a9eff', Drawing: '#f5a623', Cartoon: '#7ed321' };
+  var EXTENT_ORDER = ['Minimal', 'Moderate', 'Substantial'];
 
   function toSlug(name) {
     return String(name || '').toLowerCase()
@@ -1356,15 +1365,7 @@ function buildVariantGallery() {
 
   var html = '<div class="vg-container">';
 
-  // Legend
-  html += '<div class="vg-legend">';
-  html += '<span class="vg-legend-title">Transformation extent:</span>';
-  EXTENT_ORDER.forEach(function(ext) {
-    html += '<span class="vg-legend-item"><span class="vg-legend-dot" style="background:' + EXTENT_COLOR[ext] + '"></span>' + ext + '</span>';
-  });
-  html += '</div>';
-
-  // One row per meme
+  // One row per meme: the original, then its variants from the least to the most changed, the extent named once per group
   Object.keys(memeGroups).forEach(function(memeName) {
     var g = memeGroups[memeName];
     var seenVariant = {};
@@ -1382,60 +1383,30 @@ function buildVariantGallery() {
       return ((entry.meme_url || '').split('/').pop() || '') === slug;
     });
     var originalType = (d0Entry && d0Entry.hasImageType) ? String(d0Entry.hasImageType) : String(g.canonical || 'Unknown');
-    var canonColor = CANON_COLOR[originalType] || CANON_COLOR[g.canonical] || '#888';
     var originalHref = d0Entry ? ('#d0/' + encodeURIComponent(String(d0Entry.id))) : ('#meme/' + encodeURIComponent(slug));
 
-    // the original spans two columns and two rows; the variants fill the rest of those two rows exactly
-    // (10 variants: 7 columns, 5 beside the original on each row), so no row ends half empty
-    var vgCols = Math.min(9, Math.ceil(uniqueVariants.length / 2) + 2);
-    html += '<div class="vg-row">';
-    html += '<div class="vg-label">';
-    html += '<span class="vg-meme-name">' + escHtml(memeName) + '</span>';
-    html += '</div>';
-    html += '<div class="vg-thumbs" style="--vg-cols:' + vgCols + '">';
+    html += '<h3 class="vg-meme-name">' + escHtml(memeName) + '</h3><div class="vg-row" style="--all:' + uniqueVariants.length + '">' +
+      '<div class="vg-group vg-first" style="--n:1;--c:transparent"><span class="vg-ext-label">Original</span>' +
+      '<div class="vg-thumbs"><a class="vg-thumb" href="' + escHtml(originalHref) + '" title="Original template (' + escHtml(originalType) + ')">' +
+      '<img src="' + escHtml(memeThumb({ slug: slug })) + '" alt="' + escHtml(memeName + ' original') + '" loading="lazy"></a></div></div>';
 
-    // Add original/template image first, next to the variants.
-    var originalMeme = DATA && DATA.memes ? DATA.memes[slug] : null;
-    var originalImg = originalMeme ? (memeRemoteSrc(originalMeme) || memeLocalSrc(originalMeme)) : '';
-    html += '<a class="vg-thumb vg-thumb-original" href="' + escHtml(originalHref) + '" title="Original template (' + escHtml(originalType) + ')">';
-    if (originalImg) {
-      html += '<img src="' + escHtml(originalImg) + '" alt="' + escHtml(memeName + ' original') + '" loading="lazy" style="border:2px solid #222">';
-    } else {
-      html += '<div class="vg-thumb-missing">?</div>';
-    }
-    html += '<span class="vg-ext-label" style="color:#222">Original</span>';
-    html += '</a>';
-
-    uniqueVariants.forEach(function(a) {
-      var v = varByPhotoId[String(a.photoId)];
-      var localImg = (v && v.folder && v.filename)
-        ? 'sampled_variants/' + v.folder + '/' + v.filename
-        : '';
-      var remoteImg = (a && a.imageURL) ? String(a.imageURL) : ((v && v.image_url) ? String(v.image_url) : '');
-      var img = remoteImg || localImg;
-      var extColor = EXTENT_COLOR[a.transformationExtent] || '#888';
-      var extText = EXTENT_TEXT[a.transformationExtent] || MUTED_INK;
-      var variantType = String(a.variantImageType || 'Unknown');
-      var dims = Array.isArray(a.transformationDimension)
-        ? a.transformationDimension.join(', ')
-        : String(a.transformationDimension || '');
-      var tipText = variantType + ' variant. Extent: ' + a.transformationExtent + '.' + (dims ? ' Dimensions: ' + dims + '.' : '');
-
-      html += '<a class="vg-thumb" href="#variant/' + encodeURIComponent(String(a.photoId)) + '" title="' + escHtml(tipText) + '">';
-      if (img) {
-        html += '<img src="' + escHtml(img) + '" alt="' + escHtml((a.variantTitle || (v && v.title) || '')) + '" loading="lazy" style="border:2px solid ' + extColor + '"';
-        if (remoteImg && localImg) {
-          html += ' onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried=\'1\';this.src=\'' + escHtml(localImg) + '\';}"';
-        }
-        html += '>';
-      } else {
-        html += '<div class="vg-thumb-missing">?</div>';
-      }
-      html += '<span class="vg-ext-label" style="color:' + extText + '">' + escHtml(a.transformationExtent) + '</span>';
-      html += '</a>';
+    EXTENT_ORDER.forEach(function(extent) {
+      var some = uniqueVariants.filter(function(a) { return a.transformationExtent === extent; });
+      if (!some.length) return;
+      html += '<div class="vg-group" style="--n:' + some.length + ';--c:' + EXTENT_COLOR[extent] + '">' +
+        '<span class="vg-ext-label">' + extent + '</span><div class="vg-thumbs">';
+      some.forEach(function(a) {
+        var v = varByPhotoId[String(a.photoId)];
+        var dims = Array.isArray(a.transformationDimension)
+          ? a.transformationDimension.join(', ')
+          : String(a.transformationDimension || '');
+        var tipText = String(a.variantImageType || 'Unknown') + ' variant. Extent: ' + extent + '.' + (dims ? ' Dimensions: ' + dims + '.' : '');
+        html += '<a class="vg-thumb" href="#variant/' + encodeURIComponent(String(a.photoId)) + '" title="' + escHtml(tipText) + '">' +
+          '<img src="' + escHtml(variantThumb(a.photoId)) + '" alt="' + escHtml((a.variantTitle || (v && v.title) || '')) + '" loading="lazy"></a>';
+      });
+      html += '</div></div>';
     });
-
-    html += '</div></div>';
+    html += '</div>';
   });
 
   html += '</div>';
@@ -1456,7 +1427,7 @@ function buildVariantBubble() {
       name:   name,
       photos: d0.photos || 0,
       views:  d0.views  || 0,
-      imgSrc: d0.image_url || d0.image_path || ''
+      imgSrc: memeThumb({ slug: slug })
     };
   });
 
@@ -1480,7 +1451,7 @@ function buildVariantBubble() {
     .attr('preserveAspectRatio', 'xMidYMid meet');
 
   // Fixed image size — popularity is already encoded by the X axis, not image size.
-  var IMG_SIZE = mobile ? 28 : 64;
+  var IMG_SIZE = mobile ? 26 : 44, BIG = mobile ? 84 : 132;
 
   // Pad scale ranges by half the image size so no image is clipped at the edges
   var PAD = IMG_SIZE / 2 + 4;
@@ -1561,7 +1532,7 @@ function buildVariantBubble() {
     var sim = d3.forceSimulation(points)
       .force('x', d3.forceX(function(p) { return p.tx; }).strength(0.25))
       .force('y', d3.forceY(function(p) { return p.ty; }).strength(0.25))
-      .force('collide', d3.forceCollide(half * 0.9).strength(0.8))
+      .force('collide', d3.forceCollide(half * 1.3).strength(0.9))
       .stop();
     for (var i = 0; i < ticks; i++) {
       sim.tick();
@@ -1581,9 +1552,17 @@ function buildVariantBubble() {
     leaders.call(lineTo).attr('display', function(p) { return p.moved ? null : 'none'; });
     anchors.attr('cx', function(p) { return p.tx; }).attr('cy', function(p) { return p.ty; })
       .attr('display', function(p) { return p.moved ? null : 'none'; });
-    imgs.attr('x', function(p) { return p.x - IMG_SIZE / 2; })
+    imgs.interrupt().attr('width', IMG_SIZE).attr('height', IMG_SIZE)
+      .attr('x', function(p) { return p.x - IMG_SIZE / 2; })
       .attr('y', function(p) { return p.y - IMG_SIZE / 2; });
     if (hot) showExact(hot);
+  }
+  // the hovered picture grows to a size you can read, inside the plot
+  function grow(node, p, size) {
+    d3.select(node).interrupt().transition().duration(CALM ? 0 : 160).ease(d3.easeCubicOut)
+      .attr('width', size).attr('height', size)
+      .attr('x', Math.max(0, Math.min(w - size, p.x - size / 2)))
+      .attr('y', Math.max(0, Math.min(h - size, p.y - size / 2)));
   }
   var hot = null;
   function showExact(p) {
@@ -1607,13 +1586,15 @@ function buildVariantBubble() {
       .attr('preserveAspectRatio', 'xMidYMid slice')
       .style('cursor', 'pointer')
       .on('mouseover', function(evt, p) {
+        if (hot === p) return;
         this.parentNode.appendChild(this);   // the hovered meme on top, with its exact point
         showExact(p);
+        grow(this, p, BIG);
         showTip('<strong>' + escHtml(p.name) + '</strong><br/>' +
           p.views.toLocaleString() + ' views, ' + p.photos.toLocaleString() + ' photos', evt);
       })
       .on('mousemove', moveTip)
-      .on('mouseout', function() { showExact(null); hideTip(); })
+      .on('mouseout', function(evt, p) { showExact(null); grow(this, p, IMG_SIZE); hideTip(); })
       .on('click', function(evt, p) {
         if (p.id != null) location.hash = '#d0/' + encodeURIComponent(String(p.id));
       });

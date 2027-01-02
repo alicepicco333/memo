@@ -88,7 +88,7 @@ a { text-underline-offset: 3px; }
 
 /* Titles: Impact, in capitals, like a meme caption */
 .sec-header h2, .page-inner h1, .ds-sec-title, .onto-doc-header h1, .onto-doc-sec h2, .meme-page-info h1,
-.story-step h3, .stat-num, .ds-ov-num, .loader-text {
+.stat-num, .ds-ov-num, .loader-text {
   font-family: var(--impact);
   font-weight: 400;
   letter-spacing: .045em;
@@ -562,12 +562,13 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title {
   display: inline-block;
   font-family: var(--impact);
-  font-size: min(11.3vw, 34vh);          /* one line from edge to edge; the height it saves goes to the pile */
+  font-size: min(7.2vw, 24vh);           /* one line, about as wide as the tagline under it */
   font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
   line-height: .95;
   letter-spacing: .025em;                /* each letter keeps its own outline */
-  color: #fff;                           /* a meme caption: white letters, black outline, readable over any cutout */
-  -webkit-text-stroke: .02em var(--ink); /* thin, and drawn over the letter's edge so it never fattens it */
+  color: var(--ink);                     /* solid: it leads by being dark, the memes by their colour */
+  -webkit-text-stroke: 8px var(--bg);    /* a paper edge outside the letters, for the moment a cutout falls past */
+  paint-order: stroke fill;
 }
 .home-hero .hero-title { white-space: nowrap; }
 .home-hero .hero-title span + span { margin-left: .22em; }
@@ -576,8 +577,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-tagline {
   display: flex;
   align-items: center;
-  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
-  font-weight: 600;
+  font-size: clamp(1.05rem, 1.3vw, 1.35rem);
+  font-weight: 500;
   line-height: 1.2;
   color: var(--ink);
   white-space: nowrap;
@@ -635,6 +636,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 .cutout.captioned { z-index: 1; }
 .cutout.captioned img { transform: scale(1.14); }
+.cutout.linked { z-index: 1; }                /* the memes that share the fact the title shows */
+.cutout.linked img { transform: scale(1.14); }
 /* stop, or drop again: a paper tab standing on the ground line, in sight while the memes fall */
 .pile-btn {
   position: absolute;
@@ -831,7 +834,7 @@ body.collage-done .home-hero .hero-images {
 /* phone, 3 columns, square rows */
 @media (max-width: 640px) {
   .home-hero .hero-content { padding: 0 16px; }
-  .home-hero .hero-title { font-size: clamp(2.8rem, 22vw, 7.6rem); }      /* two lines on a phone */
+  .home-hero .hero-title { font-size: clamp(2.6rem, 17vw, 6.4rem); }      /* two lines on a phone */
   .home-hero .hero-title span { display: block; }
   .home-hero .hero-title span + span { margin: .02em 0 0; }
   .collage-sort button { font-size: 1rem; }
@@ -1007,7 +1010,7 @@ body.collage-done .home-hero .hero-images {
 /* ── Trail: the hero's dashed graph edge continued down the page ─────────────
    From 1025 px, where the contents column and the left gutter (--gutter-l) exist. One dashed line
    in the middle of that gutter, between the contents column and the titles, from the first section's triple
-   to the end of Property flow, with an end circle at both ends; a node at each chart title with a short
+   to the end of the last section, with an end circle at both ends; a node at each chart title with a short
    connector to it; and on the stretch above each section, in its 96 or 192 px gap, a triple from the
    chart's finding (.viz-trail-edge in visualizations.html). Static and decorative: the line, the circles
    and the nodes are pseudo-elements, the triples are aria-hidden. Charts, the story and the spectrum
@@ -1094,7 +1097,8 @@ body.collage-done .home-hero .hero-images {
 .viz-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; font-size: .75rem; color: var(--muted); }
 .viz-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .viz-legend i { display: inline-block; width: 9px; height: 9px; }
-.viz-legend-note { font-style: italic; }
+.viz-legend-note { font-style: normal; }
+.viz-split .viz-legend { margin-left: 10px; }      /* on the title's edge, like the buttons' text */
 
 /* ── Chart text: the scripts set sizes and colours; the shared parts are here ── */
 .graph-wrap svg text { font-family: var(--ui); }
@@ -1136,60 +1140,32 @@ body.collage-done .home-hero .hero-images {
 #graph-variant-gallery { flex: none; height: auto; overflow: visible; padding: 0 32px 20px var(--gutter-l); }   /* rows on the title's edge */
 .vg-container { width: 100%; }
 .vg-container a { text-decoration: none; }
-.vg-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 4px;
-  padding: 12px 0 14px;
-}
-.vg-legend-title { font-size: var(--label); font-weight: 600; color: var(--muted); }
-.vg-legend-item { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--muted); }
-.vg-legend-dot { flex-shrink: 0; width: 9px; height: 9px; }
-/* one meme per row: its name above, then the original large and its variants in full rows beside it */
-.vg-row { display: flex; flex-direction: column; gap: 12px; padding: 28px 0; }
-.vg-label { display: flex; align-items: baseline; gap: 8px; }
-.vg-meme-name {
-  font-family: var(--impact);
-  font-size: 1.15rem;
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-/* the column count comes from the script (--vg-cols), so the variants fill whole rows */
-.vg-thumbs {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--vg-cols, 7), minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  align-items: start;
-  gap: 12px;
-}
-.vg-thumb { position: relative; text-decoration: none; }
-.vg-thumb-original { grid-column: span 2; grid-row: span 2; }
-.vg-thumb img, .vg-thumb-missing {
+/* one row per meme: the original, then the groups of variants, each under a line in its extent's shade */
+.vg-row { display: grid; grid-template-columns: 1.5fr repeat(var(--all), minmax(0, 1fr)); align-items: start; gap: 8px; margin-bottom: 40px; }
+.vg-group { grid-column: span var(--n); min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.vg-meme-name { margin: 0 0 6px; font-family: var(--ui); font-size: 1.125rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.vg-ext-label { padding-top: 6px; border-top: 4px solid var(--c); font-size: .875rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.vg-thumbs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.vg-thumb { position: relative; display: block; }
+.vg-thumb img {
   display: block;
   width: 100%;
-  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-width: 3px !important;   /* the frame colour is the transformation extent, set inline by the script */
-  transition: transform .2s, box-shadow .2s;
+  background: #d9d4ca;
+  transition: transform .18s cubic-bezier(.23, 1, .32, 1);
 }
-.vg-thumb-missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--border);
-  color: var(--muted);
-  font-size: 1.2rem;
+@media (hover: hover) {
+  .vg-thumb:hover { z-index: 2; }
+  .vg-group:not(.vg-first) .vg-thumb:hover img { transform: scale(1.9); outline: 1px solid var(--ink); }
 }
-.vg-thumb:hover img { position: relative; z-index: 2; transform: scale(1.06); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .45); }
-.vg-ext-label { display: block; margin-top: 5px; font-size: .75rem; font-weight: 600; text-align: center; }
-.vg-thumb-original .vg-ext-label { font-weight: 800; }
+@media (max-width: 1099px) {
+  .vg-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vg-group { grid-column: auto; }
+  .vg-group .vg-thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .vg-first .vg-thumb { grid-column: span 2; }
+  .vg-group:not(.vg-first) .vg-thumb:hover img { transform: none; }
+}
 
 /* the eight dimensions: a heading, an underlined "Show explanations", a plain list */
 .transform-legend { margin: 0 0 12px; padding: 0 32px 0 var(--gutter-l); }
@@ -1280,36 +1256,191 @@ body.collage-done .home-hero .hero-images {
   pointer-events: none;
 }
 
-/* ── Platform story: chapters are text beside the chart, the current one at full strength ── */
-.viz-section.story-section { overflow: visible; }
-.story-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: var(--bg); }
-.story-sticky { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; }
-.story-sticky .graph-wrap { flex: 1; height: 100%; }
-.story-steps { padding: 20vh 24px 40vh 0; }
-.story-step {
-  margin-bottom: 45vh;
-  padding: 0 0 0 4px;
-  opacity: .45;
-  transition: opacity .3s, border-color .3s;
+/* ── Platform chapters: the periods in words, beside the ribbons ─────────── */
+.chapters { padding: 0 0 24px var(--gutter-l); }
+.chapter > button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--ui);
+  text-align: left;
+  cursor: pointer;
 }
-.story-step.active { opacity: 1; }
-.story-step h3 { margin-bottom: 8px; font-size: 1.4rem; letter-spacing: 0; text-transform: none; }
-.story-step p { font-size: .86rem; line-height: 1.6; color: var(--text); }
-.story-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; }
-.story-thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg); }
-.story-band { fill: var(--tint); fill-opacity: .7; }
-.story-layers path { stroke: rgba(255, 255, 255, .6); stroke-width: .5; cursor: pointer; }
-.story-labels text { font-size: 12px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; pointer-events: none; }
-.story-axis text { font-size: 12px; fill: var(--muted); }
+.chapter > button::after { content: '+'; float: right; font-family: var(--mono); font-weight: 400; }
+.chapter.open > button::after { content: '-'; }
+.chapter-body { padding: 0 0 16px; }
+.chapter-body p { margin: 0 0 12px; font-size: .9375rem; line-height: 1.45; color: var(--text); }
+.chapter-pics { display: flex; gap: 8px; }
+.chapter-pics img { display: block; width: 64px; height: 64px; object-fit: cover; background: #d9d4ca; }
 
-/* ── Property flow ────────────────────────────────────────────────────────── */
-.flow-stage { font-size: 12px; font-weight: 600; fill: var(--muted); }
-.flow-links path, .flow-hi path { fill: none; }
-.flow-hi path { pointer-events: none; }
-.flow-node text { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
-.flow-node.dim { opacity: .25; }
-.flow-node:focus { outline: none; }
-.flow-node:focus-visible rect { stroke: var(--focus); stroke-width: 2; }
+/* ── The two you can play ─────────────────────────────────────────────────── */
+#graph-confidence, #graph-flow, #graph-references { height: auto; padding: 0 32px 0 0; overflow: visible; }
+.play-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font: 600 1rem/1 var(--ui);
+  cursor: pointer;
+  transition: transform .14s cubic-bezier(.23, 1, .32, 1);
+}
+.play-btn:hover { background: #3a3733; }
+.play-btn:active { transform: scale(.97); }
+.play-btn[aria-disabled] { background: #6b655c; cursor: default; }
+.text-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* you against the classifier */
+.guess { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 48px; }
+.guess-pic { height: 320px; background: #fff; border: 1px solid var(--ink); }
+.guess-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.guess-q { margin: 0 0 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.guess-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.guess-choices button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 600 1rem/1 var(--ui);
+  cursor: pointer;
+}
+.guess-choices button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.guess-choices button:disabled { cursor: default; border-color: var(--border); color: var(--muted); }
+.guess-choices button.you { border: 2px solid var(--ink); color: var(--ink); }
+.guess-choices button.clip { border-color: var(--ink); background: var(--ink); color: #fff; }
+.guess-reply { min-height: 150px; padding-top: 24px; }
+.guess-reply p { margin: 0 0 16px; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.guess-reply .guess-clip { margin-bottom: 4px; font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.guess-reply a { color: var(--ink); text-underline-offset: 4px; }
+.sure { --name: 190px; }
+.sure-row, .sure-scale { display: grid; grid-template-columns: var(--name) repeat(var(--bins), minmax(0, 1fr)); gap: 4px; align-items: center; margin-bottom: 4px; }
+.sure-scale { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.sure-name { padding-right: 12px; font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+.sure-name b { display: block; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.sure-cell { position: relative; display: block; padding: 0; border: 0; background: #d9d4ca; aspect-ratio: 1; cursor: pointer; }
+.sure-cell img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sure-none { aspect-ratio: 1; }
+.sure-cell:hover, .sure-cell.here { z-index: 1; outline: 3px solid var(--ink); }
+.sure-cell.here { z-index: 2; outline-width: 5px; transform: scale(1.12); }
+.sure-ends { display: flex; justify-content: space-between; padding: 8px 0 0 calc(var(--name) + 4px); font-size: .875rem; font-weight: 600; color: var(--ink); }
+
+/* meme slot machine: one black box, four reels of pictures, a lever */
+.slot {
+  --side: 104px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  gap: 20px 0;
+  padding: 28px 0 28px 28px;
+  background: var(--ink);
+  color: #fff;
+}
+.slot-windows, .slot-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.slot-window { position: relative; aspect-ratio: 2 / 3; max-height: 60vh; overflow: hidden; background: #2a2825; }
+.slot-strip { position: absolute; top: 16.667%; left: 0; width: 100%; will-change: transform; }
+.slot-strip a, .slot-strip span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-bottom: 4px solid var(--ink); font-family: var(--impact); font-size: 4rem; color: #8a8378; }
+.slot-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the row that counts: a white frame around the picture each reel stops on */
+.slot-window::after { content: ''; position: absolute; inset: 16.667% 0; margin-bottom: 4px; border: 4px solid #fff; pointer-events: none; }
+.slot-lever { position: relative; grid-column: 2; grid-row: 1; width: 100%; padding: 0; border: 0; background: none; color: #fff; font: 600 1.125rem/1 var(--ui); cursor: pointer; }
+.slot-stick { position: absolute; top: 12%; bottom: 34%; left: 50%; width: 10px; margin-left: -5px; background: #b9b2a6; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.slot-stick::before { content: ''; position: absolute; top: -24px; left: -19px; width: 48px; height: 48px; border-radius: 50% !important; background: #d1402f; }
+.slot-stick::after { content: ''; position: absolute; bottom: -14px; left: -17px; width: 44px; height: 28px; background: #5c564d; }
+.slot-pull { position: absolute; right: 0; bottom: 22%; left: 0; text-align: center; }
+.slot-lever:hover .slot-stick { transform: scaleY(.94); }
+.slot-lever:active .slot-stick, .pulled .slot-stick { transform: scaleY(-.45); transition-duration: .16s; }
+.slot-lever:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.slot-values { grid-column: 1; }
+.slot-values label { display: block; min-width: 0; border-bottom: 2px solid #fff; }
+.slot-values span { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: .8125rem; color: #c9c2b5; }
+.slot-values select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 24px 0 0;
+  margin-left: -4px;                     /* the browser insets a list's text by 4 px */
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 600 1.25rem/1.2 var(--ui);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.slot-values option { background: #fff; color: #141414; font-size: 1rem; }
+.slot-result { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; min-height: 76px; padding-right: 28px; }
+.slot-result p { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.slot-result b { margin-right: 8px; font-family: var(--impact); font-size: 4rem; font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
+.slot-result .text-btn { min-height: 44px; color: #fff; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .jackpot .slot-window { animation: jackpot .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .jackpot .slot-window:nth-child(2) { animation-delay: .08s; }
+  .jackpot .slot-window:nth-child(3) { animation-delay: .16s; }
+  .jackpot .slot-window:nth-child(4) { animation-delay: .24s; }
+  @keyframes jackpot { 40% { transform: translateY(-14px); } }
+}
+@media (prefers-reduced-motion: reduce) { .slot-stick { transition: none; } }
+
+/* what memes refer to: pictures and an index, like the last pages of a book */
+.refs { display: grid; grid-template-columns: 352px minmax(0, 1fr); gap: 48px; align-items: start; }
+.refs-left { position: sticky; top: calc(var(--nav-h) + 24px); }
+.refs-pics { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.refs-pics button { display: block; padding: 0; border: 0; background: #d9d4ca; aspect-ratio: 1; cursor: pointer; }
+.refs-pics img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.refs-pics .on { position: relative; z-index: 1; outline: 3px solid var(--ink); transform: scale(1.35); }
+.refs-card { min-height: 250px; padding-top: 24px; }
+.refs-card p { margin: 0 0 12px; font-size: .9375rem; line-height: 1.4; color: var(--text); }
+.refs-card b { font-weight: 600; color: var(--ink); }
+.refs-card a { color: var(--ink); text-underline-offset: 3px; }
+.refs-card .refs-title { font-size: 1.25rem; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.refs-index { columns: 3; column-gap: 32px; }
+.refs-index summary { margin: 0 0 6px; list-style: none; cursor: pointer; font-size: 1.125rem; font-weight: 600; line-height: 1.2; text-transform: none; letter-spacing: 0; font-family: var(--ui); color: var(--ink); break-after: avoid; }
+.refs-index summary::-webkit-details-marker { display: none; }
+.refs-index summary span { font-family: var(--mono); font-size: .9375rem; font-weight: 400; color: var(--muted); }
+.refs-index ul { margin: 0 0 28px; padding: 0; list-style: none; }
+.refs-index li { break-inside: avoid; }
+.refs-index button { padding: 3px 0; border: 0; background: none; color: var(--text); font: 400 .875rem/1.3 var(--ui); text-align: left; cursor: pointer; }
+.refs-index button i { font-family: var(--mono); font-style: normal; font-size: .8125rem; color: var(--muted); }
+.refs-index button:hover, .refs-index .on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); }
+.refs-index .on { font-weight: 700; }
+@media (max-width: 1099px) {
+  .guess { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; }
+  .sure { --name: 130px; }
+  .refs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .refs-left { position: static; }
+  .refs-pics { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .refs-card { min-height: 200px; }
+}
+@media (max-width: 768px) {
+  #graph-confidence, #graph-flow, #graph-references { padding: 0; }
+  .chapters { padding-left: 0; }
+  .guess { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+  .guess-pic { height: 260px; }
+  .sure-row, .sure-scale { grid-template-columns: repeat(var(--bins), minmax(0, 1fr)); gap: 3px; }
+  .sure-scale > :first-child { display: none; }
+  .sure-row { margin-bottom: 12px; }
+  .sure-name { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; padding: 0; }
+  .sure-ends { padding-left: 0; }
+  .slot { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 -16px; padding: 16px; }
+  .slot-windows { gap: 4px; }
+  .slot-window::after { border-width: 3px; }
+  .slot-lever { grid-column: 1; grid-row: auto; order: 1; min-height: 56px; background: #d1402f; font-size: 1.25rem; }
+  .slot-stick { display: none; }
+  .slot-pull { position: static; }
+  .slot-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .slot-values select { font-size: 1rem; }
+  .slot-result { order: 2; min-height: 130px; padding: 0; }
+  .slot-result b { font-size: 3rem; }
+  .refs-index { columns: auto; }
+  .refs-index details { border-top: 1px solid var(--border); }
+  .refs-index summary { min-height: 44px; margin: 0; line-height: 44px; }
+  .refs-index summary::after { content: '+'; float: right; font-family: var(--mono); font-weight: 400; }
+  .refs-index [open] > summary::after { content: '-'; }
+  .refs-index button { padding: 6px 0; }
+}
 
 /* ── Drawer of memes for a selected node: an edge by shadow, no rules inside ── */
 .node-panel {
@@ -1428,28 +1559,19 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .viz-slider input { width: 120px; }
 
   .graph-wrap { flex: none; height: 380px; }
-  #graph-family, #graph-spectrum, #graph-walk, #graph-confidence, #graph-flow,
+  #graph-family, #graph-spectrum, #graph-walk,
   #graph-time, #graph-popularity { height: 460px; }   /* upright 13 px format names need the room */
   /* three wide charts draw at 640 px and scroll sideways inside their own box */
   .viz-hscroll { overflow-x: auto; overscroll-behavior-x: contain; }
   .viz-hscroll > .graph-wrap { width: 640px; }
   #graph-variant-gallery { padding: 0 0 12px; }
 
-  /* phones: the original across both columns, the variants in full rows of two */
-  .vg-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vg-thumb-original { grid-row: auto; }
-  .vg-legend { gap: 6px 14px; }
   .transform-legend { padding: 0; }
   .legend-grid { grid-template-columns: 1fr; }
   .legend-item p { margin-top: 2px; }
 
   .walk-card { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; }
   .walk-card img, .walk-hint, .zoom-tools span { display: none; }
-  .story-body { grid-template-columns: 1fr; }
-  .story-sticky { top: var(--nav-h); z-index: 1; height: 46vh; background: var(--bg); }
-  .story-steps { position: relative; z-index: 2; padding: 10vh 0 20vh; }
-  /* the chapters scroll over the chart, so they keep a light ground */
-  .story-step { margin-bottom: 40vh; padding: 14px 16px; background: var(--surface); box-shadow: 0 10px 28px rgba(0, 0, 0, .1); }
 
   .node-panel {
     bottom: 0;
