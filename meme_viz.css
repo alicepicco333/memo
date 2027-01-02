@@ -34,7 +34,9 @@
   --panel-w:   400px;
   --dot-nav-w: 208px;
   --nav-h:     48px;
+  --edge:      24px;      /* the one left edge: logo, Arrange, wall, footer (16 px on tablets and phones, like the bar) */
 }
+@media (max-width: 1024px) { :root { --edge: 16px; } }
 
 html { scroll-behavior: smooth; }
 
@@ -264,7 +266,7 @@ a { text-underline-offset: 3px; }
   .topnav-links {
     gap: 2px;
     margin-left: 0;
-    padding: 0 12px;
+    padding: 0 calc(var(--edge) - 11px);   /* the links have 11 px of padding: their text lands on the edge */
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -305,9 +307,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 32px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 40px 32px 28px;
+  padding: 40px var(--edge) 28px;
 }
 .site-footer-brand {
   display: inline-block;
@@ -329,9 +329,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 32px 22px;
+  padding: 0 var(--edge) 22px;
   font-size: .78rem;
   color: #8a8378;
 }
@@ -520,7 +518,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 /* ══ HOME ═══════════════════════════════════════════════════════════════════
    A poster first, then a working wall: the centred title over a pile of
    falling cutouts, a pause, then memes at two sizes with the Arrange
-   controls on the wall's own edge. */
+   controls on the same left edge. */
 .home-main { padding-top: 0; }
 .home-hero {
   position: relative;
@@ -561,25 +559,45 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   font-size: clamp(3.4rem, min(14vw, 22vh), 15rem);   /* as large as leaves the pile its room below and beside */
   font-weight: 900;
   line-height: .95;
-  letter-spacing: .01em;
-  color: var(--ink);
+  letter-spacing: .035em;
+  color: #fff;                           /* a meme caption: white letters, black outline, readable over any cutout */
+  -webkit-text-stroke: .075em var(--ink);
+  paint-order: stroke fill;
 }
 .home-hero .hero-title span { display: block; }
 .home-hero .hero-title span + span { margin-top: .08em; }
+/* the tagline is one triple of the site's graph: two nodes and the dashed edge between them, on paper,
+   so the pile passes behind it and the words stay readable */
 .home-hero .hero-tagline {
-  max-width: 44ch;
-  font-size: clamp(1.1rem, 1.5vw, 1.6rem);
-  font-weight: 400;
-  letter-spacing: .01em;
-  color: var(--muted);
-  text-wrap: balance;
-}
-.home-hero .hero-tagline span {          /* paper behind the words: cutouts pass behind them and they stay readable */
-  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
   background: var(--bg);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
 }
+.ht-edge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: .8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ht-edge::before, .ht-edge::after {       /* a dot at the node, then the dashed line */
+  content: '';
+  width: clamp(32px, 4vw, 64px);
+  height: 7px;
+  background:
+    radial-gradient(circle closest-side, var(--ink) 92%, transparent) left / 7px 7px no-repeat,
+    repeating-linear-gradient(90deg, #8a8378 0 3px, transparent 3px 7px) right / calc(100% - 9px) 1px no-repeat;
+}
+.ht-edge::after { transform: scaleX(-1); }
 .home-hero .hero-cta {
   display: inline-flex;
   align-items: center;
@@ -605,7 +623,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .pile-btn {
   position: absolute;
   top: calc(100% + 1px);
-  right: 48px;
+  right: var(--edge);
   z-index: 3;
   min-height: 44px;
   border: 0;
@@ -619,8 +637,6 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   cursor: pointer;
 }
 .pile-btn:hover { text-decoration-thickness: 2px; }
-@media (max-width: 980px) { .pile-btn { right: 32px; } }
-@media (max-width: 640px) { .pile-btn { right: 16px; } }
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {
@@ -630,7 +646,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   align-items: center;
   gap: 2px;
   width: max-content;
-  margin: 0 auto 8px;
+  margin: 0 var(--edge) 4px;
 }
 .collage-sort-title { padding: 0 10px 0 0; font-size: 1rem; font-weight: 500; color: var(--muted); }
 .collage-sort button {
@@ -658,27 +674,23 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 /* what the current order is */
 .collage-sort-note {
   max-width: 70ch;
-  margin: 0 auto 32px;
-  padding: 0 16px;
+  margin: 0 var(--edge) 24px;
   font-size: .9rem;
   line-height: 1.45;
   color: var(--muted);
-  text-align: center;
 }
 
-/* the wall: 48 px margins, 16 px gutters, square-ish rows */
+/* the wall: on the page's edge, 4 px gutters */
 .home-hero .hero-images {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: clamp(150px, 14vw, 210px);
+  grid-auto-rows: clamp(150px, 14vw, 340px);
   grid-auto-flow: dense;
-  gap: 16px;
+  gap: 4px;
   width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 var(--edge);
   overflow: visible;
 }
 .home-tile {
@@ -742,13 +754,12 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-graph-tip .hg-prop { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
 .home-graph-tip .hg-value { font-family: var(--ui); font-size: 13px; font-weight: 600; fill: var(--ink); }
 
-/* the end of the wall fades out and the link sits in the fade (until every tile is in, it stays below) */
+/* the end of the wall fades out; the link stands below it, on the edge */
 body.collage-done .home-hero .hero-images {
   -webkit-mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
 }
-.collage-more { position: relative; z-index: 5; padding: 48px 16px 128px; text-align: center; }
-body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
+.collage-more { position: relative; z-index: 5; padding: 32px var(--edge) 96px; }
 .collage-more a {
   padding: 12px 0;
   color: var(--ink);
@@ -759,19 +770,11 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   text-underline-offset: 7px;
 }
 
-/* from 1100 px Arrange sits on the wall's left edge and its note on the same line at the right edge */
-@media (min-width: 1100px) {
-  .home-hero { display: grid; grid-template-columns: auto 1fr; column-gap: 32px; }
-  .home-hero > .hero-content, .home-hero > .hero-images, .home-hero > .home-collage-sentinel { grid-column: 1 / -1; }
-  .collage-sort { margin: 0 0 32px 48px; }
-  .collage-sort-note { align-self: center; max-width: none; margin: 0 48px 32px 0; padding: 0; text-align: right; }
-}
 /* tablet, 4 columns: square rows, one large tile in every 7 */
 @media (max-width: 980px) {
   .home-hero .hero-images {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: calc((100vw - 64px - 48px) / 4);
-    padding: 0 32px;
+    grid-auto-rows: calc((100vw - 2 * var(--edge) - 12px) / 4);
   }
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+2),
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+9) {
@@ -791,17 +794,29 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
   .home-hero .hero-content { height: calc(100vh - var(--nav-h) - 32px); height: calc(100svh - var(--nav-h) - 32px); justify-content: flex-start; padding-bottom: 0; }
   .collage-sort-note { margin-bottom: 24px; }    /* note to wall: 24 */
 }
-/* phone, 3 columns: 8 px gutters, square rows */
+/* narrow: the triple stands upright */
+@media (max-width: 760px) {
+  .home-hero .hero-tagline { flex-direction: column; gap: 4px; font-size: 1.1rem; }
+  .ht-edge { flex-direction: column; gap: 2px; }
+  .ht-edge::before, .ht-edge::after {
+    width: 7px;
+    height: 20px;
+    background:
+      radial-gradient(circle closest-side, var(--ink) 92%, transparent) top / 7px 7px no-repeat,
+      repeating-linear-gradient(#8a8378 0 3px, transparent 3px 7px) bottom / 1px calc(100% - 9px) no-repeat;
+  }
+  .ht-edge::after { transform: scaleY(-1); }
+}
+/* phone, 3 columns, square rows */
 @media (max-width: 640px) {
   .home-hero .hero-content { padding: 0 16px; }
   .home-hero .hero-title { font-size: clamp(2.8rem, 21vw, 7rem); }
-  .home-hero .hero-tagline { font-size: .98rem; }
+
   .collage-sort-title { display: none; }
+  .collage-sort { margin-left: calc(var(--edge) - 12px); }   /* the first choice's text on the edge */
   .home-hero .hero-images {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: calc((100vw - 48px) / 3);
-    gap: 8px;
-    padding: 0 16px;
+    grid-auto-rows: calc((100vw - 2 * var(--edge) - 8px) / 3);
   }
 }
 @media (prefers-reduced-motion: reduce) {

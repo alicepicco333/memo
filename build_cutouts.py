@@ -165,13 +165,13 @@ def outline(alpha):
     solid = cv2.morphologyEx((alpha > 110).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     cs, _ = cv2.findContours(solid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     c = max(cs, key=cv2.contourArea)
-    for eps in (5, 6, 7, 9, 12):   # px off the true edge; coarser only when the outline has too many points
+    for eps in (10, 12, 15, 18, 22):   # px off the true edge (2 to 4 on screen); few points keep the physics fast
         pts = [(int(p[0][0]), int(p[0][1])) for p in cv2.approxPolyDP(c, eps, True)]
         area = sum(pts[k - 1][0] * pts[k][1] - pts[k][0] * pts[k - 1][1] for k in range(len(pts)))
         if area < 0:
             pts.reverse()
         tris = triangulate(pts)
-        if tris and len(pts) <= 30:
+        if tris and len(pts) <= 13:
             return [[v for i in poly for v in pts[i]] for poly in merge(pts, tris)]
     hull = cv2.convexHull(c)
     return [[int(v) for p in cv2.approxPolyDP(hull, 8, True) for v in p[0]]]
