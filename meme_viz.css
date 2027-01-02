@@ -969,11 +969,9 @@ body.collage-done .home-hero .hero-images {
   background: transparent;
 }
 .graph-wrap svg { display: block; width: 100%; height: 100%; }
-/* charts made of memes: an ink outline on hover; in Platform origin a frame in the platform's colour */
+/* charts made of memes: an ink outline on hover */
 .pic-edge { fill: none; stroke: none; pointer-events: all; }
-#graph-platform-time .pic-edge { stroke: var(--c); stroke-width: 3; }
-@media (max-width: 768px) { #graph-platform-time .pic-edge { stroke-width: 1.5; } }
-.stack:hover .pic-edge, .layer:hover .pic-edge, .pic:hover .pic-edge, .pic.hot .pic-edge { stroke: var(--ink) !important; stroke-width: 3; }
+.stack:hover .pic-edge, .pic:hover .pic-edge { stroke: var(--ink); stroke-width: 3; }
 .graph-wrap canvas { display: block; }
 .viz-hscroll-hint { margin: 8px 0 0; font-size: .875rem; color: var(--muted); }
 

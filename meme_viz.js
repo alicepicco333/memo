@@ -737,7 +737,7 @@ function slantDepth(labelW, deg) {
 }
 
 /* ── Charts made of memes ──────────────────────────────────────────────────── */
-// The first three charts are drawn with pictures. Each has one picture sheet (img/viz/, made by
+// Popularity is a stack of pictures; the timeline has one beside each format. Each has one picture sheet (img/viz/, made by
 // build_viz_atlas.py); atlas.json says which cell shows which meme. Without it the squares stay plain.
 let ATLAS = {};
 const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -898,7 +898,7 @@ function buildPopularityByFormat() {
   const pics = stacks.selectAll('g.pic').data((d, col) => {
     const cells = ATLAS.popularity ? ATLAS.popularity.groups[d.format] || [] : [];
     const n = (d.avgViews || 0) / per;
-    return d3.range(Math.ceil(n)).map(i => ({ col, i, h: size * Math.min(1, n - i), cell: cells.length ? cells[i % cells.length] : null }));
+    return d3.range(Math.ceil(n)).map(i => ({ col, i, h: size * Math.min(1, n - i), cell: cells[i] }));
   }).join('g').attr('class', 'pic');
   pics.each(function(d) { drawPicture(d3.select(this), 'popularity', d.cell, size, d.h); });
   dropIn(wrap, pics, d => [0, iH - d.i * size - d.h], d => d.col * 18 + d.i * 45);
@@ -911,141 +911,108 @@ function buildPopularityByFormat() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   2. FORMAT TIMELINE — Bubble matrix (year × format)
+   2. FORMAT TIMELINE — one hill per format, all on the same scale
    ═══════════════════════════════════════════════════════════════════════════ */
 function buildTimeline() {
   const wrap = document.getElementById('graph-time');
   if (!wrap || !DATA) return;
 
   const { nodes, links, nodeToMemes } = DATA.graphs.time;
-  const yearNodes = nodes.filter(d => d.group === 'year').sort((a, b) => a.year - b.year);
-  const fmtNodes  = nodes.filter(d => d.group === 'format').sort((a, b) => b.count - a.count);
-  // The sparse early years share the first column
-  const first = (ATLAS.time && ATLAS.time.firstYear) || 2009;
-  const column = yr => Math.max(first, +yr);
-  const years = [...new Set(yearNodes.map(d => column(d.year)))];
-  const yearName = yr => yr === first ? `to ${yr}` : String(yr);
-  const fmts  = fmtNodes.map(d => d.id);
-
-  const matrix = {};
+  const [from, to] = d3.extent(nodes.filter(d => d.group === 'year'), d => d.year);
+  const counts = {};
   links.forEach(l => {
-    const yr  = column(l.source?.id ?? l.source);
-    const fmt = String(l.target?.id ?? l.target);
-    if (!matrix[fmt]) matrix[fmt] = {};
-    matrix[fmt][yr] = (matrix[fmt][yr] || 0) + (l.value || 1);
+    const fmt = String(l.target?.id ?? l.target), yr = +(l.source?.id ?? l.source);
+    (counts[fmt] = counts[fmt] || {})[yr] = (counts[fmt][yr] || 0) + (l.value || 1);
+  });
+  const mobile = isMobile();
+  const PER = 0.55, PIC = 34;            // pixels per entry; side of the picture beside a name
+  let bottom = 0;
+  const rows = nodes.filter(d => d.group === 'format' && counts[d.id]).sort((a, b) => b.count - a.count).map(d => {
+    const points = d3.range(from, to + 1).map(year => ({ year, count: counts[d.id][year] || 0 }));
+    const peak = points[d3.maxIndex(points, p => p.count)];
+    const h = Math.max(PIC + 18, peak.count * PER + 22);
+    bottom += h;
+    return { fmt: d.id, points, peak, h, base: bottom };   // base: where the hill stands
   });
 
-  const rect = wrap.getBoundingClientRect();
-  const W = rect.width  || window.innerWidth  - 48;
-  const mobile = isMobile();
-
+  const W = wrap.getBoundingClientRect().width || window.innerWidth - 48;
   wrap.innerHTML = '';
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   wrap.appendChild(svgEl);
-  const svg = d3.select(svgEl);
-
-  // The longest format name starts on the section title's edge; under the axis only the room the
-  // slanted years need.
-  const fmtW = textWidth(svgEl, fmts, TICK_PX);
-  const yearW = textWidth(svgEl, years.map(yearName), TICK_PX);
-  const margin = { top: 12, right: mobile ? 8 : 24, bottom: slantDepth(yearW, 45) + 8, left: titleInset(wrap) + fmtW + 9 };
+  const margin = { top: 28, right: mobile ? 14 : 24, bottom: 30, left: titleInset(wrap) };
   const iW = W - margin.left - margin.right;
-  const rowH = Math.max(28, Math.min(48, iW / years.length));
-  const iH = rowH * fmts.length;
-  const H = iH + margin.top + margin.bottom;
+  const H = bottom + margin.top + margin.bottom;
   wrap.style.height = H + 'px';
   svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  // label every year if the slanted years clear each other, else every 2nd, 5th or 10th
-  const yearStep = iW / Math.max(1, years.length);
-  const every = [1, 2, 5, 10].find(n => n * yearStep * Math.SQRT1_2 >= TICK_PX + 3) || 10;
+  const x = d3.scaleLinear().domain([from, to]).range([0, iW]);
+  const g = d3.select(svgEl).append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-  const root = svg.append('g');
-  const g = root.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+  const ticks = d3.range(from, to + 1).filter(y => y % (mobile ? 10 : 5) === 0);
+  const marks = g.append('g').selectAll('g').data(ticks).join('g').attr('transform', d => `translate(${x(d)},0)`);
+  marks.append('line').attr('y2', bottom).attr('stroke', '#d9d4ca').attr('stroke-width', 1);
+  [-10, bottom + 20].forEach(y => marks.append('text').attr('y', y).attr('text-anchor', d => d === from ? 'start' : 'middle')
+    .style('font-size', TICK_PX + 'px').style('fill', MUTED_INK).text(d => d));
 
-  const xScale = d3.scaleBand().domain(years).range([0, iW]);
-  const yScale = d3.scaleBand().domain(fmts).range([0, iH]);
-  const bubbles = [];
-  fmts.forEach(fmt => years.forEach(year => {
-    const count = (matrix[fmt] || {})[String(year)] || 0;
-    if (count > 0) bubbles.push({ fmt, year, count });
-  }));
-  // the area of a picture follows the number of entries; the busiest years overlap a little
-  const side = d3.scaleSqrt().domain([0, d3.max(bubbles, d => d.count) || 1])
-    .range([0, Math.min(xScale.bandwidth(), yScale.bandwidth()) * 1.3]);
-  bubbles.sort((a, b) => b.count - a.count);   // small pictures lie on top of large ones
+  const row = g.selectAll('g.hill').data(rows).join('g').attr('class', 'hill').attr('transform', d => `translate(0,${d.base})`);
+  row.append('line').attr('x2', iW).attr('stroke', '#141414').attr('stroke-width', 1);
+  const shape = d3.area().x(p => x(p.year)).y0(0).y1(p => -p.count * PER).curve(d3.curveMonotoneX);
+  const hills = row.append('path').attr('d', d => shape(d.points)).attr('fill', '#141414');
+  const tops = row.append('text')
+    .attr('x', d => x(d.peak.year)).attr('y', d => -d.peak.count * PER - 6).attr('text-anchor', 'middle')
+    .style('font-size', TICK_PX + 'px').style('font-weight', 600).style('fill', '#141414')
+    .text(d => `${d.peak.count} in ${d.peak.year}`);
 
-  g.append('g').selectAll('line.gy').data(fmts).join('line')
-    .attr('x1', 0).attr('x2', iW)
-    .attr('y1', d => yScale(d) + yScale.bandwidth() / 2)
-    .attr('y2', d => yScale(d) + yScale.bandwidth() / 2)
-    .attr('stroke', '#e0e0ec').attr('stroke-width', .6);
+  // the year under the pointer; years with one entry or none are not in the data, so it goes to the nearest that is
+  const cursor = row.append('g').style('display', 'none').style('pointer-events', 'none');
+  cursor.append('line').attr('stroke', '#141414').attr('stroke-width', 1);
+  cursor.append('circle').attr('r', 5).attr('fill', '#fff').attr('stroke', '#141414').attr('stroke-width', 2);
+  const nearest = (e, d) => {
+    const year = x.invert(d3.pointer(e, g.node())[0]);
+    return d3.least(d.points.filter(p => p.count), p => Math.abs(p.year - year));
+  };
+  row.append('rect')
+    .attr('y', d => -d.h).attr('width', iW).attr('height', d => d.h).attr('fill', 'transparent').style('cursor', 'pointer')
+    .on('mousemove', function(e, d) {
+      const p = nearest(e, d), c = d3.select(this.parentNode).select('g').style('display', null).attr('transform', `translate(${x(p.year)},0)`);
+      c.select('line').attr('y2', -p.count * PER);
+      c.select('circle').attr('cy', -p.count * PER);
+      showTip(`<b>${d.fmt}</b><br>${p.year}: <b>${p.count}</b> entries<br><small>Click to browse</small>`, e);
+      moveTip(e);
+    })
+    .on('mouseout', function() { d3.select(this.parentNode).select('g').style('display', 'none'); hideTip(); })
+    .on('click', (e, d) => {
+      const p = nearest(e, d), inYear = new Set(nodeToMemes[String(p.year)] || []);
+      const all = nodeToMemes[d.fmt] || [], some = all.filter(s => inYear.has(s));
+      openPanel(`${d.fmt} in ${p.year}`, some.length ? some : all, 'time', d.fmt);
+    });
 
-  const pictureOf = d => ATLAS.time && (ATLAS.time.groups[`${d.fmt}|${d.year}`] || [])[0];
-  const pics = g.selectAll('g.pic').data(bubbles).join('g')
-    .attr('class', 'pic')
-    .style('cursor', 'pointer')
+  // name and picture stand in the quiet early years, on the title's left edge
+  const name = row.append('g').attr('transform', d => `translate(0,${-PIC - 12})`).style('cursor', 'pointer')
     .on('mouseover', (e, d) => {
-      const cell = pictureOf(d);
-      showTip(`<b>${d.fmt}</b><br>${yearName(d.year)}: <b>${d.count}</b> entries` +
-        (cell != null ? `<br>In the picture: ${escHtml(slugTitle(ATLAS.time.slugs[cell]))}` : '') +
-        '<br><small>Click to browse</small>', e);
+      const cell = ATLAS.time && (ATLAS.time.groups[d.fmt] || [])[0];
+      showTip(`<b>${d.fmt}</b><br>` + (cell != null ? `Most viewed of ${d.peak.year}: ${escHtml(slugTitle(ATLAS.time.slugs[cell]))}<br>` : '') +
+        '<small>Click to browse the format</small>', e);
     })
     .on('mousemove', moveTip).on('mouseout', hideTip)
-    .on('click', (e, d) => {
-      const fmtSlugs = nodeToMemes[d.fmt] || [];
-      const yearSet  = new Set(yearNodes.filter(n => column(n.year) === d.year).flatMap(n => nodeToMemes[String(n.year)] || []));
-      const filtered = fmtSlugs.filter(s => yearSet.has(s));
-      openPanel(`${d.fmt} ${d.year === first ? 'up to' : 'in'} ${d.year}`, filtered.length ? filtered : fmtSlugs, 'time', d.fmt);
-    });
-  pics.each(function(d) { drawPicture(d3.select(this), 'time', pictureOf(d), Math.max(5, side(d.count))); });
+    .on('click', (e, d) => openPanel(d.fmt, nodeToMemes[d.fmt] || [], 'time', 'format'));
+  name.append('g').attr('class', 'pic').each(function(d) {
+    drawPicture(d3.select(this), 'time', ATLAS.time && (ATLAS.time.groups[d.fmt] || [])[0], PIC);
+  });
+  name.append('text').attr('x', PIC + 9).attr('y', PIC / 2).attr('dy', '.35em')
+    .style('font-size', (mobile ? TICK_PX : 15) + 'px').style('font-weight', 600).style('fill', '#141414')
+    .style('paint-order', 'stroke').style('stroke', '#f7f5f0').style('stroke-width', '4px').text(d => d.fmt);
 
-  g.append('g').attr('transform', `translate(0,${iH})`)
-    .call(d3.axisBottom(xScale).tickFormat(yearName)
-      .tickValues(years.filter(y => y === first || (y - first) % every === 0)))
-    .selectAll('text')
-    .attr('transform', 'rotate(-45)').style('text-anchor', 'end')
-    .attr('dy', '.15em').attr('dx', '-.4em')
-    .style('font-size', TICK_PX + 'px').style('fill', '#1a1a3a');
-
-  function formatAxis(sel) {
-    sel.call(d3.axisLeft(yScale))
-      .selectAll('text').style('font-size', TICK_PX + 'px').style('fill', '#1a1a3a')
-      .style('cursor', 'pointer')
-      .on('mouseenter', (e, fmt) => pics.classed('hot', d => d.fmt === fmt))
-      .on('mouseleave', () => pics.classed('hot', false))
-      .on('click', (e, fmt) => openPanel(fmt, nodeToMemes[fmt] || [], 'time', 'format'));
-  }
-  g.append('g').call(formatAxis);
-
-  g.selectAll('.domain, .tick line').attr('stroke', '#d0d0e0');
-
-  // Phones: the chart scrolls sideways in its box. The format names stay in a column on the left (a
-  // copy of the axis that sticks to the box's edge) and the box opens on the most recent years.
-  const box = wrap.parentElement;
-  const sideways = mobile && box.classList.contains('viz-hscroll');
-  wrap.style.overflow = sideways ? 'visible' : '';   // the sticky column needs the box as its scroller
-  if (sideways) {
-    const colW = margin.left + 1, colH = H;
-    const column = document.createElement('div');
-    column.className = 'viz-hscroll-labels';
-    column.setAttribute('aria-hidden', 'true');
-    column.style.cssText = `position:sticky;left:0;z-index:1;width:${colW}px;height:${colH}px;margin-top:${-H}px;background:var(--bg)`;
-    wrap.appendChild(column);
-    d3.select(column).append('svg').attr('viewBox', `0 0 ${colW} ${colH}`)
-      .append('g').attr('transform', `translate(${margin.left},${margin.top})`).call(formatAxis)
-      .selectAll('.domain, .tick line').attr('stroke', '#d0d0e0');
-    box.scrollLeft = box.scrollWidth;
-  }
-
-  dropIn(wrap, pics, d => {
-    const w = Math.max(5, side(d.count));
-    return [xScale(d.year) + (xScale.bandwidth() - w) / 2, yScale(d.fmt) + (yScale.bandwidth() - w) / 2];
-  }, d => years.indexOf(d.year) * 35 + (fmts.length - fmts.indexOf(d.fmt)) * 12);
+  if (CALM) return;
+  hills.attr('transform', 'scale(1,0)');
+  tops.style('opacity', 0);
+  revealOnView(wrap, () => {
+    hills.transition().delay((d, i) => i * 45).duration(650).ease(d3.easeCubicOut).attr('transform', 'scale(1,1)');
+    tops.transition().delay((d, i) => i * 45 + 450).duration(200).style('opacity', 1);
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   4. PLATFORM ORIGIN x TIME PERIOD — 100% stacked bars
+   4. PLATFORM ORIGIN x TIME PERIOD — ribbons: each period ranks its platforms
    ═══════════════════════════════════════════════════════════════════════════ */
 function buildPlatformTimeStacked() {
   const wrap = document.getElementById('graph-platform-time');
@@ -1081,30 +1048,32 @@ function buildPlatformTimeStacked() {
   // Ordina le piattaforme per somma decrescente
   const sortedPlatforms = [...platforms].sort((a, b) => (platformTotals[b] || 0) - (platformTotals[a] || 0));
 
+  const mobile = isMobile();
+  wrap.style.height = '';
+  wrap.innerHTML = '';
   const rect = wrap.getBoundingClientRect();
   const W = rect.width || (window.innerWidth - 48);
-  const H = rect.height || (window.innerHeight - 72);
-
-  wrap.innerHTML = '';
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   wrap.appendChild(svgEl);
   const svg = d3.select(svgEl);
 
-  // The percentages start on the section title's edge (on the chart's own edge when the title sits
-  // beside it); the legend on the right is as wide as its longest line.
-  const legendNote = hiddenPlatforms.size
-    ? ['Shares re-normalised.', 'Click to show or hide.']
-    : ['Click a platform', 'to hide it.'];
-  const legendW = Math.max(18 + textWidth(svgEl, platforms.map(platformLabel), TICK_PX), textWidth(svgEl, legendNote, LABEL_PX));
-  const periodW = textWidth(svgEl, periods.map(p => p.period), TICK_PX);
-  const left = titleInset(wrap) + textWidth(svgEl, ['100%'], TICK_PX) + 9;
-  const right = legendW + 24;
-  const slant = labelSlant((W - left - right) / periods.length * 0.78, periodW);
-  const margin = { top: 16, right, bottom: slantDepth(periodW, slant) + 8, left };
-  const iW = W - margin.left - margin.right;
-  const room = H - margin.top - margin.bottom;
+  // The switches run in lines under the chart; on phones they are also its key
+  const left = titleInset(wrap), iW = W - left - (mobile ? 0 : 24);
+  const pitch = mobile ? 44 : 32;
+  let sx = 0, sy = 0;
+  const switches = platforms.map(platform => {
+    const w = 18 + textWidth(svgEl, [platformLabel(platform)], TICK_PX) + 20;
+    if (sx && sx + w - 20 > iW) { sx = 0; sy += pitch; }
+    const at = { platform, x: sx, y: sy, w };
+    sx += w;
+    return at;
+  });
+  const keyH = sy + pitch + 24;
+  const top = 30;
+  const iH = mobile ? 420 : Math.max(420, (rect.height || 620) - top - keyH - 20);
+  const H = top + iH + 20 + keyH;
+  wrap.style.height = H + 'px';
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
   const rows = periods.map(periodRow => {
     const row = { period: periodRow.period };
@@ -1122,15 +1091,6 @@ function buildPlatformTimeStacked() {
     return row;
   });
 
-  // 100 pictures to a bar, one for each 1%: as many to a row as gives the largest pictures,
-  // leaving room beside each bar for the percentages (none on phones: tap a platform for its share)
-  const step = iW / rows.length;
-  const beside = step < 100 ? 8 : 44;
-  const across = [4, 5, 10].map(n => ({ n, size: Math.min((step - beside) / n, room * n / 100) })).sort((a, b) => b.size - a.size)[0];
-  const size = across.size;
-  const iH = size * 100 / across.n;
-  const x = d3.scaleBand().domain(rows.map(d => d.period)).range([0, iW]);
-
   const platformColorMap = {
     '4chan':     '#6b9a4b',  // medium green  — 4chan green
     'Facebook':  '#8aa5d6',  // cornflower    — Facebook blue
@@ -1144,122 +1104,104 @@ function buildPlatformTimeStacked() {
   };
   const color = platform =>
     platformColorMap[platform] || '#b0b8c8';
+  const light = platform => {   // ink or white on the colour, whichever reads better
+    const c = d3.rgb(color(platform)), f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) > 0.19;
+  };
 
-
-  // Stack manuale per ogni periodo: per ogni barra, ordina le piattaforme per percentuale decrescente
-  // Costruisci dati per ogni periodo
-  const stacked = {};
-  let yMax = 0;
-  rows.forEach((row, periodIdx) => {
-    // Ordina piattaforme per valore decrescente in questo periodo
-    const order = Object.keys(row)
-      .filter(k => k !== 'period' && k !== '_order')
-      .map(platform => ({ platform, value: row[platform] }))
-      .sort((a, b) => b.value - a.value)
-      .map(obj => obj.platform);
-    let y0 = 0;
+  // In each period the largest platform is on top; Other is always last
+  const GAP = 5;
+  const barW = mobile ? 46 : Math.min(124, iW * 0.19);
+  const x = i => i * (iW - barW) / Math.max(1, rows.length - 1);
+  const blocks = [];
+  rows.forEach((row, i) => {
+    const order = sortedPlatforms.filter(p => row[p] > 0)
+      .sort((a, b) => (a === 'Other') - (b === 'Other') || row[b] - row[a]);
+    const sum = d3.sum(order, p => row[p]) || 1, room = iH - GAP * (platforms.length - 1);
+    let y = 0;
     order.forEach(platform => {
-      const value = row[platform];
-      const y1 = y0 + value;
-      if (!stacked[platform]) stacked[platform] = [];
-      stacked[platform].push({ y0, y1, period: row.period, platform, value });
-      y0 = y1;
-      if (y1 > yMax) yMax = y1;
-    });
-    // Assicura che tutte le piattaforme abbiano una entry anche se 0
-    sortedPlatforms.forEach(platform => {
-      if (!order.includes(platform)) {
-        if (!stacked[platform]) stacked[platform] = [];
-        const y1 = y0;
-        stacked[platform].push({ y0: y1, y1: y1, period: row.period, platform, value: 0 });
-      }
+      const h = row[platform] / sum * room;
+      blocks.push({ platform, period: row.period, i, value: row[platform], y, h });
+      y += h + GAP;
     });
   });
+  const ribbons = blocks.map(a => ({ a, b: blocks.find(b => b.i === a.i + 1 && b.platform === a.platform) })).filter(r => r.b);
 
-  const y = d3.scaleLinear().domain([0, yMax]).range([iH, 0]);
-
-  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-
-  // Largest remainders turn the shares into whole pictures that add up to the bar
-  const segments = [];
-  rows.forEach(row => {
-    const segs = Object.keys(stacked).map(pf => ({ ...stacked[pf].find(d => d.period === row.period), key: pf }))
-      .filter(d => d.value > 0).sort((a, b) => a.y0 - b.y0);
-    segs.forEach(d => { d.n = Math.floor(d.value * 100); });
-    let left = Math.round(d3.sum(segs, d => d.value) * 100) - d3.sum(segs, d => d.n);
-    [...segs].sort((a, b) => (b.value * 100 % 1) - (a.value * 100 % 1)).forEach(d => { if (left-- > 0) d.n++; });
-    let from = 0;
-    segs.forEach(d => { d.from = from; from += d.n; segments.push(d); });
-  });
-  const barX = d => x(d.period);
-  const layers = g.selectAll('g.layer').data(segments).join('g')
-    .attr('class', 'layer')
+  const g = svg.append('g').attr('transform', `translate(${left},${top})`);
+  const flow = g.append('g');
+  const ribbon = flow.selectAll('path').data(ribbons).join('path')
+    .attr('fill', d => color(d.a.platform)).attr('fill-opacity', 0.42)
+    .attr('d', ({ a, b }) => {
+      const x0 = x(a.i) + barW, x1 = x(b.i), m = (x0 + x1) / 2;
+      return `M${x0},${a.y}C${m},${a.y} ${m},${b.y} ${x1},${b.y}V${b.y + b.h}C${m},${b.y + b.h} ${m},${a.y + a.h} ${x0},${a.y + a.h}Z`;
+    })
+    .on('mouseover', (e, d) => {
+      focus(d.a.platform);
+      showTip(`<b>${platformLabel(d.a.platform)}</b><br>${d.a.period}: <b>${(d.a.value * 100).toFixed(1)}%</b><br>${d.b.period}: <b>${(d.b.value * 100).toFixed(1)}%</b>`, e);
+    })
+    .on('mousemove', moveTip).on('mouseout', () => { focus(null); hideTip(); });
+  const block = flow.selectAll('g').data(blocks).join('g')
+    .attr('transform', d => `translate(${x(d.i)},${d.y})`)
     .style('cursor', 'pointer')
     .on('mouseover', (e, d) => {
-        const proportion = (d.y1 - d.y0) * 100;
-        showTip(`<b>${platformLabel(d.platform)}</b><br>${d.period}: <b>${proportion.toFixed(1)}%</b><br><small>Click to browse</small>`, e);
-      })
-      .on('mousemove', moveTip)
-      .on('mouseout', hideTip)
-      .on('click', (e, d) => {
-        const key = `${d.period}||${d.platform}`;
-        let slugs = comboToMemes[key] || [];
-        if (!slugs.length && DATA && DATA.memes) {
-          const PERIOD_MAP = {
-            'Pre2010':      'Pre2010',
-            '2010-2015':    'Period2010to2015',
-            '2016-2020':    'Period2016to2020',
-            '2021-present': 'Period2021toPresent'
-          };
-          const storedPeriod = PERIOD_MAP[d.period] || d.period;
-          const namedPlatforms = new Set(platforms.filter(p => p !== 'Other'));
-          slugs = Object.keys(DATA.memes).filter(slug => {
-            const m = DATA.memes[slug];
-            if (m.hasTimePeriod !== storedPeriod) return false;
-            // Suppress impossible platform/period combinations from click-through panels.
-            if (storedPeriod === 'Pre2010' && MODERN_PLATFORMS.has(m.hasOriginPlatform)) return false;
-            if (storedPeriod === 'Period2010to2015' && POST2015_PLATFORMS.has(m.hasOriginPlatform)) return false;
-            if (d.key === 'Other') return !m.hasOriginPlatform || !namedPlatforms.has(m.hasOriginPlatform);
-            return m.hasOriginPlatform === d.key;
-          });
-        }
-        openPanel(`${platformLabel(d.platform)} in ${d.period}`, slugs, 'platformTime', 'segment');
-      });
-  const pics = layers.selectAll('g.pic').data(d => {
-    const cells = ATLAS.platform ? ATLAS.platform.groups[`${d.period}|${d.platform}`] || [] : [];
-    return d3.range(d.n).map(i => ({ seg: d, at: d.from + i, cell: cells.length ? cells[i % cells.length] : null }));
-  }).join('g').attr('class', 'pic').style('--c', d => color(d.seg.platform));
-  pics.each(function(d) { drawPicture(d3.select(this), 'platform', d.cell, size - (size < 16 ? 1 : 2)); });
-  dropIn(wrap, pics, d => [barX(d.seg) + d.at % across.n * size, iH - (Math.floor(d.at / across.n) + 1) * size],
-    d => rows.findIndex(r => r.period === d.seg.period) * 120 + d.at * 9);
-  if (beside > 8) layers.filter(d => d.n >= 4).append('text')
-    .attr('x', d => barX(d) + across.n * size + 5).attr('y', d => iH - (d.from + d.n / 2) / across.n * size).attr('dy', '.35em')
+      focus(d.platform);
+      const proportion = d.value * 100;
+      showTip(`<b>${platformLabel(d.platform)}</b><br>${d.period}: <b>${proportion.toFixed(1)}%</b><br><small>Click to browse</small>`, e);
+    })
+    .on('mousemove', moveTip)
+    .on('mouseout', () => { focus(null); hideTip(); })
+    .on('click', (e, d) => {
+      const key = `${d.period}||${d.platform}`;
+      let slugs = comboToMemes[key] || [];
+      if (!slugs.length && DATA && DATA.memes) {
+        const PERIOD_MAP = {
+          'Pre2010':      'Pre2010',
+          '2010-2015':    'Period2010to2015',
+          '2016-2020':    'Period2016to2020',
+          '2021-present': 'Period2021toPresent'
+        };
+        const storedPeriod = PERIOD_MAP[d.period] || d.period;
+        const namedPlatforms = new Set(platforms.filter(p => p !== 'Other'));
+        slugs = Object.keys(DATA.memes).filter(slug => {
+          const m = DATA.memes[slug];
+          if (m.hasTimePeriod !== storedPeriod) return false;
+          // Suppress impossible platform/period combinations from click-through panels.
+          if (storedPeriod === 'Pre2010' && MODERN_PLATFORMS.has(m.hasOriginPlatform)) return false;
+          if (storedPeriod === 'Period2010to2015' && POST2015_PLATFORMS.has(m.hasOriginPlatform)) return false;
+          if (d.platform === 'Other') return !m.hasOriginPlatform || !namedPlatforms.has(m.hasOriginPlatform);
+          return m.hasOriginPlatform === d.platform;
+        });
+      }
+      openPanel(`${platformLabel(d.platform)} in ${d.period}`, slugs, 'platformTime', 'segment');
+    });
+  block.append('rect').attr('width', barW).attr('height', d => Math.max(1, d.h)).attr('fill', d => color(d.platform));
+  const fits = block.filter(d => d.h >= 15);
+  const label = (sel, at, anchor, text) => sel.append('text')
+    .attr('x', at).attr('y', d => d.h / 2).attr('dy', '.35em').attr('text-anchor', anchor)
+    .style('font-size', TICK_PX + 'px').style('font-weight', 600).style('pointer-events', 'none')
+    .attr('fill', d => light(d.platform) ? '#141414' : '#fff').text(text);
+  const share = d => Math.round(d.value * 100) + '%';
+  if (mobile) label(fits, barW / 2, 'middle', share);
+  else {
+    label(fits, 8, 'start', d => platformLabel(d.platform));
+    label(fits, barW - 8, 'end', share);
+  }
+  function focus(platform) {
+    ribbon.attr('fill-opacity', d => !platform ? 0.42 : d.a.platform === platform ? 0.8 : 0.12);
+  }
+
+  g.append('g').selectAll('text').data(rows).join('text')
+    .attr('x', (d, i) => mobile && i === rows.length - 1 ? x(i) + barW : x(i)).attr('y', -12)
+    .attr('text-anchor', (d, i) => mobile && i === rows.length - 1 ? 'end' : 'start')
     .style('font-size', TICK_PX + 'px').style('font-weight', 600).style('fill', '#141414')
-    .text(d => Math.round(d.value * 100) + '%');
+    .text(d => d.period === 'Pre2010' ? 'Before 2010' : mobile ? d.period.replace('-present', ' on') : d.period.replace('-present', ' to now'));
 
-  g.append('g')
-    .attr('transform', `translate(0,${iH})`)
-    .call(d3.axisBottom(x).tickSize(0).tickPadding(9))
-    .selectAll('text')
-    .call(slantLabels, slant)
-    .filter(() => !slant).attr('x', -step / 2).style('text-anchor', 'start');   // each name starts under its bar
-
-  g.append('g')
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d => `${Math.round(d * 100)}%`))
-    .selectAll('text')
-    .style('font-size', TICK_PX + 'px')
-    .style('fill', '#1a1a3a');
-
-  g.selectAll('.domain, .tick line').attr('stroke', '#d0d0e0');
-
-  // Each platform is a toggle: rows up to 44 px tall when the chart has the height for it
-  const pitch = Math.max(24, Math.min(44, Math.floor((room - 2 * 18) / platforms.length)));
-  const legend = svg.append('g').attr('transform', `translate(${W - margin.right + 24},${margin.top})`);
-  platforms.forEach((platform, i) => {
-    const y0 = i * pitch;
+  const key = svg.append('g').attr('transform', `translate(${left},${top + iH + 20})`);
+  switches.forEach(({ platform, x: kx, y: ky, w }) => {
     const off = hiddenPlatforms.has(platform);
-    const item = legend.append('g')
+    const item = key.append('g')
       .attr('class', 'legend-toggle' + (off ? ' off' : ''))
+      .attr('transform', `translate(${kx},${ky})`)
       .attr('tabindex', 0)
       .attr('role', 'button')
       .attr('aria-pressed', String(!off))
@@ -1267,31 +1209,23 @@ function buildPlatformTimeStacked() {
       .style('cursor', 'pointer')
       .on('click', () => togglePlatform(platform))
       .on('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlatform(platform); } });
-    item.append('rect')   // the whole row is the target
-      .attr('x', -4).attr('y', y0)
-      .attr('width', legendW + 8).attr('height', pitch)
-      .attr('fill', 'transparent');
-    item.append('rect')
-      .attr('x', 0)
-      .attr('y', y0 + pitch / 2 - 6)
-      .attr('width', 12)
-      .attr('height', 12)
-      .attr('fill', off ? 'none' : color(platform))
-      .attr('stroke', color(platform));
-    item.append('text')
-      .attr('x', 18)
-      .attr('y', y0 + pitch / 2)
-      .attr('dy', '.35em')
-      .attr('fill', '#1a1a3a')
-      .style('font-size', TICK_PX + 'px')
-      .text(platformLabel(platform));
+    item.append('rect').attr('x', -4).attr('width', w - 8).attr('height', pitch).attr('fill', 'transparent');   // the target
+    item.append('rect').attr('y', pitch / 2 - 6).attr('width', 12).attr('height', 12)
+      .attr('fill', off ? 'none' : color(platform)).attr('stroke', color(platform));
+    item.append('text').attr('x', 18).attr('y', pitch / 2).attr('dy', '.35em').attr('fill', '#141414')
+      .style('font-size', TICK_PX + 'px').text(platformLabel(platform));
   });
-  legend.append('text')
-    .attr('y', platforms.length * pitch + 12)
-    .attr('fill', MUTED_INK).style('font-size', LABEL_PX + 'px').attr('font-style', 'italic')
-    .selectAll('tspan').data(legendNote).join('tspan')
-    .attr('x', 0).attr('dy', (d, i) => i ? '1.3em' : '.71em')
-    .text(d => d);
+  key.append('text').attr('y', sy + pitch + 14).attr('fill', MUTED_INK).style('font-size', LABEL_PX + 'px')
+    .text(hiddenPlatforms.size ? 'The other shares are recalculated to add up to 100%.' : 'Click a platform to hide it.');
+
+  // the chart is drawn from the oldest period to now, once
+  if (CALM || wrap.dataset.drawn) return;
+  const clip = svg.append('clipPath').attr('id', 'flow-clip').append('rect').attr('y', -4).attr('width', 0).attr('height', iH + 8);
+  flow.attr('clip-path', 'url(#flow-clip)');
+  revealOnView(wrap, () => {
+    wrap.dataset.drawn = '1';
+    clip.transition().duration(1100).ease(d3.easeCubicInOut).attr('width', iW).on('end', () => flow.attr('clip-path', null));
+  });
 }
 
 function togglePlatform(platform) {

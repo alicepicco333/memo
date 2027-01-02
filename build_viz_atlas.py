@@ -1,8 +1,7 @@
-"""Picture sheets for the first three charts on visualizations.html, written to img/viz/.
+"""Picture sheets for two charts on visualizations.html, written to img/viz/.
 
-  time.webp      one meme per format and year: the most viewed that has a picture
+  time.webp        one meme per format, from the year in which the format has most entries
   popularity.webp  the most viewed memes of each format, enough for one per 10,000 average views
-  platform.webp  the most viewed memes of each period and platform, up to one per 1% of the bar
   atlas.json     for each sheet its cell size and columns, and for each group the cells' numbers and slugs
 
 Pictures come from img/wall/ (build_wall_thumbs.py). Memes listed in wall_exclude.json are left out of the
@@ -10,6 +9,7 @@ pictures; they still count in every number. Run again after meme_data.json or wa
 
 Usage: python build_viz_atlas.py
 """
+import hashlib
 import json
 import math
 import os
@@ -21,7 +21,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'img', 'viz')
 COLS = 20
 PER_PICTURE = 10000   # average views per picture in the popularity chart
-FIRST_YEAR = 2009     # this year and everything before it share the first column
 
 
 def load(name):
@@ -67,36 +66,37 @@ graphs = data['graphs']
 time_groups, used = {}, set()
 node = graphs['time']['nodeToMemes']
 formats = [n for n in graphs['time']['nodes'] if n['group'] == 'format']
-years = sorted(n['year'] for n in graphs['time']['nodes'] if n['group'] == 'year')
-columns = {FIRST_YEAR: [y for y in years if y <= FIRST_YEAR], **{y: [y] for y in years if y > FIRST_YEAR}}
+counts = {}
+for link in graphs['time']['links']:
+    years = counts.setdefault(link['target'], {})
+    years[int(link['source'])] = years.get(int(link['source']), 0) + link.get('value', 1)
 for fmt in sorted(formats, key=lambda n: n['count']):       # small formats choose first
-    for column, members in columns.items():
-        in_years = {s for y in members for s in node.get(str(y), [])}
-        pick = ranked([s for s in node.get(fmt['id'], []) if s in in_years])
-        if pick:
-            one = next((s for s in pick if s not in used), pick[0])
-            used.add(one)
-            time_groups[f"{fmt['id']}|{column}"] = [one]
+    years = counts[fmt['id']]
+    peak = min(y for y in years if years[y] == max(years.values()))
+    in_year = set(node.get(str(peak), []))
+    pick = ranked([s for s in node.get(fmt['id'], []) if s in in_year])
+    if pick:
+        one = next((s for s in pick if s not in used), pick[0])
+        used.add(one)
+        time_groups[fmt['id']] = [one]
 
 pop = graphs['popularity']
-pop_groups = {p['format']: ranked(pop['nodeToMemes'].get(p['format'], []))[:math.ceil((p['avgViews'] or 0) / PER_PICTURE)]
-              for p in pop['points'] if p.get('format')}
+# no meme (and no picture) appears twice: the formats with the least to spare choose first
+need = {p['format']: math.ceil((p['avgViews'] or 0) / PER_PICTURE) for p in pop['points'] if p.get('format')}
+choice = {f: ranked(pop['nodeToMemes'].get(f, [])) for f in need}
+pop_groups, shown = {}, set()
+for fmt in sorted(need, key=lambda f: len(choice[f]) - need[f]):
+    pop_groups[fmt] = []
+    for slug in choice[fmt]:
+        with open(thumb(slug), 'rb') as f:
+            picture = hashlib.md5(f.read()).hexdigest()
+        if len(pop_groups[fmt]) < need[fmt] and not {slug, picture} & shown:
+            shown |= {slug, picture}
+            pop_groups[fmt].append(slug)
+    if len(pop_groups[fmt]) < need[fmt]:
+        print(fmt, 'has', len(pop_groups[fmt]), 'pictures for', need[fmt])
 
-period_ids = {'Pre2010': 'Pre2010', '2010-2015': 'Period2010to2015', '2016-2020': 'Period2016to2020',
-              '2021-present': 'Period2021toPresent'}
-named = {s['platform'] for p in graphs['platformTime']['periods'] for s in p['segments']} - {'Other'}
-plat_groups = {}
-for p in graphs['platformTime']['periods']:
-    for s in p['segments']:
-        slugs = graphs['platformTime']['comboToMemes'].get(f"{p['period']}||{s['platform']}")
-        if not slugs:
-            slugs = [k for k, m in memes.items() if m.get('hasTimePeriod') == period_ids[p['period']]
-                     and m.get('hasOriginPlatform') not in named]
-        plat_groups[f"{p['period']}|{s['platform']}"] = ranked(slugs)[:max(1, round(s['ratio'] * 100) + 1)]
-
-atlas = {'time': sheet('time', 104, time_groups), 'popularity': sheet('popularity', 68, pop_groups),
-         'platform': sheet('platform', 56, plat_groups)}
-atlas['time']['firstYear'] = FIRST_YEAR
+atlas = {'time': sheet('time', 104, time_groups), 'popularity': sheet('popularity', 68, pop_groups)}
 atlas['popularity']['perPicture'] = PER_PICTURE
 with open(os.path.join(OUT, 'atlas.json'), 'w', encoding='utf-8', newline='\n') as f:
     json.dump(atlas, f, ensure_ascii=False, separators=(',', ':'))
