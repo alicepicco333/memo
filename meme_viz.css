@@ -31,12 +31,21 @@
   --serif:     'Newsreader', 'Iowan Old Style', Georgia, serif;
   --ui:        'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
   --mono:      'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  /* the title scale, about 1.5 a step: page, chapter, section, small heading. The home title stands above it */
+  --t-page:    clamp(3.25rem, 6.4vw, 6rem);
+  --t-long:    clamp(2.75rem, 4.4vw, 4.25rem);   /* page titles of a sentence or a meme's name */
+  --t-chapter: clamp(2.5rem, 4.4vw, 4.25rem);
+  --t-section: clamp(2rem, 2.8vw, 2.5rem);
+  --t-small:   1.35rem;
   --panel-w:   400px;
   --dot-nav-w: 208px;
   --nav-h:     72px;      /* the floating bar (12 + 48) and the space under it */
   --edge:      24px;      /* the one left edge: logo, Arrange, wall, footer (16 px on tablets and phones, like the bar) */
 }
 @media (max-width: 1024px) { :root { --edge: 16px; } }
+@media (max-width: 768px) {
+  :root { --t-page: clamp(2.5rem, 13vw, 4.5rem); --t-long: clamp(2.1rem, 10.5vw, 3.5rem); --t-chapter: clamp(1.9rem, 9.4vw, 3.25rem); --t-section: 1.7rem; --t-small: 1.25rem; }
+}
 
 html { scroll-behavior: smooth; }
 /* pulled past its end, the page shows the footer's ink, not paper (the body paints the paper above it) */
@@ -323,7 +332,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   display: inline-block;
   margin-bottom: 20px;
   font-family: var(--impact);
-  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  font-size: calc(var(--t-long) * .85);   /* under every page title */
   line-height: .96;
   letter-spacing: .02em;
   text-transform: uppercase;
@@ -501,10 +510,11 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   order: 1;
   margin: 0;
   font-family: var(--impact);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-size: var(--t-page);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: .03em;
+  line-height: .98;
+  letter-spacing: .01em;
+  text-wrap: balance;
   text-align: left;
   text-transform: uppercase;
   color: var(--ink);
@@ -865,7 +875,7 @@ body.collage-done .home-hero .hero-images {
 .viz-chapter::after { content: ''; position: absolute; right: 0; bottom: 0; left: var(--gutter-l); height: 3px; background: var(--ink); }
 .viz-section + .viz-chapter { margin-top: 160px; }
 .viz-chapter + .viz-section { margin-top: 64px; }
-.viz-chapter h2 { margin: 0; padding-bottom: 20px; font-size: clamp(3rem, 5.4vw, 5.5rem); line-height: .95; letter-spacing: .01em; text-wrap: balance; }
+.viz-chapter h2 { margin: 0; padding-bottom: 20px; font-size: var(--t-chapter); line-height: .95; letter-spacing: .01em; text-wrap: balance; }
 .viz-chapter-crowd { display: flex; flex-shrink: 0; align-items: flex-end; gap: 12px; }
 .viz-chapter-crowd a { display: block; }
 .viz-chapter-crowd a[href$='/tralalero-tralala'] { position: relative; z-index: 1; margin-bottom: -16px; }   /* stands in front of the line */
@@ -894,7 +904,7 @@ body.collage-done .home-hero .hero-images {
   gap: 16px;
   padding: 32px 32px 32px var(--gutter-l);
 }
-.sec-header h3 { font-size: clamp(2rem, 2.8vw, 2.5rem); letter-spacing: .01em; }
+.sec-header h3 { font-size: var(--t-section); letter-spacing: .01em; }
 .sec-header > p { max-width: 72ch; font-size: 1rem; line-height: 1.5; color: var(--muted); }
 
 /* one finding per chart: 24 px ink, about 30 characters a line, and the memes that show it */
@@ -1519,11 +1529,11 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .viz-section + .viz-chapter { margin-top: 112px; }
   .viz-chapter { gap: 16px; min-height: 0; margin-right: 16px; margin-left: 16px; padding-left: 0; }
   .viz-chapter::after { left: 0; }
-  .viz-chapter h2 { padding-bottom: 14px; font-size: 2.75rem; }
+  .viz-chapter h2 { padding-bottom: 14px; }
   .viz-chapter-crowd img { height: calc(var(--h) * .66); }
   .viz-chapter-crowd a:not(:last-child) { display: none; }
   .sec-header { gap: 8px; padding: 16px 0 24px; }
-  .sec-header h3 { flex: 1 1 100%; font-size: 1.75rem; }
+  .sec-header h3 { flex: 1 1 100%; }
   .sec-header > p { flex: 1 1 100%; font-size: .95rem; }
   .viz-finding-text { font-size: 1.25rem; }
   .viz-howto { padding: 12px 0 0; }
@@ -1577,17 +1587,17 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 }
 .page.hidden { display: none; }
 .page-inner { max-width: 900px; margin: 0 auto; padding: 52px 32px 80px; }
-.page-inner h1 { margin-bottom: 8px; font-size: clamp(2.4rem, 5vw, 3.4rem); }
-.about-part { margin: 96px 0 8px; padding-top: 32px; border-top: 1px solid var(--ink); font-size: clamp(1.9rem, 3.6vw, 2.6rem); scroll-margin-top: 24px; }
+.page-inner h1 { margin-bottom: 8px; font-size: var(--t-page); }
+.about-part { margin: 96px 0 8px; padding-top: 32px; border-top: 1px solid var(--ink); font-size: var(--t-section); letter-spacing: .01em; scroll-margin-top: 24px; }
 .page-inner .page-sub { margin-bottom: 40px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
 
 /* ── About: headings without rules, figures without frames ───────────────── */
 .about-section { margin-bottom: 64px; }
-.about-section :is(h2, h3) { margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.about-section :is(h2, h3) { margin-bottom: 16px; font-size: var(--t-small); font-weight: 600; line-height: 1.25; color: var(--ink); }
 .about-section p { margin-bottom: 12px; font-size: 1rem; line-height: 1.75; color: var(--text); }
 .about-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 8px; }
 .stat-card { text-align: left; }
-.stat-num { display: block; margin-bottom: 6px; font-size: 2.4rem; }
+.stat-num { display: block; margin-bottom: 6px; font-size: min(2rem, var(--t-section)); }
 .stat-label { font-size: var(--label); font-weight: 600; color: var(--muted); }
 /* an ordered list without visible numbers: the order reads left to right, screen readers still get it */
 .about-pipeline { display: flex; gap: 32px; margin: 8px 0 0; padding: 0; list-style: none; overflow: hidden; }
@@ -1610,7 +1620,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   text-align: left;
   cursor: pointer;
 }
-.ds-ov-num { font-size: 2.8rem; }
+.ds-ov-num { font-size: min(2rem, var(--t-section)); }
 .ds-ov-label { font-size: .9rem; font-weight: 600; color: var(--text); }
 .ds-ov-sub { font-size: .9rem; font-weight: 600; color: var(--muted); }
 .ds-ov-go { margin-top: 10px; font-size: .9rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -1626,7 +1636,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   margin-bottom: 20px;
 }
 .ds-sec-hd-left { flex: 1; min-width: 200px; }
-.ds-sec-title { margin: 0 0 6px; font-size: 1.9rem; }
+.ds-sec-title { margin: 0 0 6px; font-size: var(--t-section); letter-spacing: .01em; }
 .ds-sec-desc { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--muted); }
 .ds-vtoggle-bar { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
 .dataset-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
@@ -1688,8 +1698,13 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .meme-page-img-col img { display: block; width: 100%; background: #eee; }
 .meme-page-img-col a { display: block; margin-top: 10px; font-size: .75rem; color: var(--muted); text-align: center; text-decoration: none; }
 .meme-page-img-col a:hover { color: var(--accent2); }
-.meme-page-info h1 { margin-bottom: 4px; font-size: 2.6rem; }
+.meme-page-info h1 { margin-bottom: 8px; font-size: var(--t-long); line-height: 1; letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
 .meme-page-info .meme-page-id { margin-bottom: 28px; font-family: monospace; font-size: .7rem; color: var(--muted); }
+@media (max-width: 768px) {
+  .meme-page-layout { grid-template-columns: minmax(0, 1fr); }   /* picture, then the name and its details */
+  .meme-page-img-col { position: static; }
+  .detail-key { width: 132px; }
+}
 .detail-section { margin-bottom: 20px; }
 .detail-section-title { margin-bottom: 8px; padding-bottom: 4px; font-size: var(--label); font-weight: 600; color: var(--ink); }
 .detail-row { display: flex; gap: 8px; margin-bottom: 5px; font-size: .8rem; line-height: 1.4; }
@@ -1712,7 +1727,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   gap: 8px 24px;
   padding: 48px var(--onto-edge) 0;
 }
-.onto-doc-header h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.5rem); }
+.onto-doc-header h1 { flex: 1 1 100%; margin: 0; font-size: var(--t-long); line-height: 1; letter-spacing: .01em; text-wrap: balance; }
 .onto-doc-header p { flex: 1 1 32ch; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .onto-doc-header code { font-family: var(--mono); font-size: .8125rem; }
 .onto-doc-actions { display: flex; flex-wrap: wrap; margin: 0 -10px 0 auto; }   /* link text ends on the right edge */
@@ -1752,7 +1767,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .onto-doc-empty { margin: 0; font-size: .875rem; color: var(--muted); }
 .onto-doc-sec { padding-top: 96px; }
 .onto-doc-sec:focus { outline: none; }   /* a place to read from, not a control */
-.onto-doc-sec h2 { margin: 0 0 32px; font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
+.onto-doc-sec h2 { margin: 0 0 32px; font-size: var(--t-section); letter-spacing: .01em; }
 .onto-doc-sec h2 span { margin-left: .2em; color: var(--muted); }
 /* overview: one sentence, the figures in ink */
 .onto-overview-text { max-width: 60ch; margin: 0; font-size: 1.125rem; line-height: 1.55; color: var(--text); }
@@ -1791,7 +1806,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   gap: 8px 24px;
   padding: 16px 0 0;
 }
-.onto-graph-head h2 { margin: 0; font-family: var(--impact); font-size: 1.6rem; font-weight: 400; line-height: 1.08; letter-spacing: .045em; }
+.onto-graph-head h2 { margin: 0; font-family: var(--impact); font-size: var(--t-section); font-weight: 400; line-height: 1.08; letter-spacing: .01em; text-transform: uppercase; }
 .onto-graph-head p { max-width: 60ch; margin: 0; font-size: .9rem; color: var(--muted); }
 /* the key: one quiet run of marks, each drawn the way the graph draws it */
 .onto-graph-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 16px 0 0; font-size: .8125rem; color: var(--muted); }
