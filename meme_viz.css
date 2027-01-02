@@ -39,6 +39,11 @@
 @media (max-width: 1024px) { :root { --edge: 16px; } }
 
 html { scroll-behavior: smooth; }
+/* pulled past its end, the page shows the footer's ink, not paper (the body paints the paper above it) */
+@supports (animation-timeline: scroll()) {
+  html { animation: past-the-end linear both; animation-timeline: scroll(root); }
+  @keyframes past-the-end { 0%, 60% { background-color: #f7f5f0; } 61%, 100% { background-color: #141414; } }
+}
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -307,21 +312,28 @@ a { text-underline-offset: 3px; }
 }
 body.home-page .site-footer { z-index: 290; }   /* above the wall, below the bar (300) */
 /* the visualizations app's overlay views (about, dataset, ontology...) carry their own copy */
-.page > .site-footer { z-index: auto; margin-top: 48px; }
-#page-ontology > .site-footer { margin-top: 0; }
+.site-footer { margin-top: 236px; }
+.page { overscroll-behavior-y: none; }
+.page > .site-footer { z-index: auto; }
 body:has(.page:not(.hidden)) > .site-footer { display: none; }
+/* a few cutouts stand on the footer's edge; each opens its meme */
+.site-footer-crowd { position: absolute; right: var(--edge); bottom: 100%; left: var(--edge); display: flex; align-items: flex-end; justify-content: space-between; }
+.site-footer-crowd a { display: block; }
+.site-footer-crowd img { display: block; width: auto; height: var(--h); margin-bottom: -2px; transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) { .site-footer-crowd a:hover img { transform: scale(1.1); } }
 .site-footer-inner {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 32px;
-  padding: 40px var(--edge) 28px;
+  padding: 56px var(--edge) 72px;
 }
 .site-footer-brand {
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
   font-family: var(--impact);
-  font-size: 1.6rem;
-  letter-spacing: .05em;
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  line-height: .96;
+  letter-spacing: .02em;
   text-transform: uppercase;
   color: #fff;
   text-decoration: none;
@@ -340,9 +352,16 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   font-size: .9375rem;
   color: #8a8378;
 }
+@media (min-width: 769px) and (max-width: 1240px) {
+  .site-footer-crowd img { height: calc(var(--h) * .82); }
+  .site-footer-crowd a:nth-child(n+7) { display: none; }
+}
 @media (max-width: 768px) {
   .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px 16px 20px; }
   .site-footer-about { grid-column: 1 / -1; }
+  .site-footer { margin-top: 150px; }
+  .site-footer-crowd img { height: calc(var(--h) * .56); }
+  .site-footer-crowd a:nth-child(n+5) { display: none; }
   .site-footer-base { padding: 0 16px 20px; }
 }
 
@@ -613,6 +632,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .cutout.captioned { z-index: 1; }
 .cutout.captioned img { transform: scale(1.14); }
 /* cutouts that sit on the title are drawn before the letters; #pile still takes the pointer for them */
+.pile, .home-hero .hero-title, .home-hero .hero-title span { transition: none !important; }   /* measured the moment they change */
 .pile-front { z-index: 4; pointer-events: none; }
 /* the ground line and the strip under it */
 .pile-foot { position: absolute; inset: auto 0 0; z-index: 3; height: var(--foot); border-top: 1px solid var(--ink); background: var(--bg); }
@@ -641,6 +661,36 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 .pile-btn:hover { text-decoration-thickness: 2px; }
 
+/* ── Three compositions to choose from (?hero=a, b, c) ── */
+html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-content { container-type: inline-size; align-items: flex-start; gap: 0; padding: 0 var(--edge); text-align: left; }
+html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-title { margin: 0; line-height: .8; letter-spacing: .01em; -webkit-text-stroke: 0; }
+html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-cta { margin: 0; }
+/* a: the title is the ground, margin to margin */
+html[data-hero=a] .home-hero .hero-content { --foot: 104px; justify-content: flex-end; padding-bottom: var(--foot); }
+html[data-hero=a] .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / var(--fit, 8.2)); }
+html[data-hero=a] .home-hero .hero-cta { position: absolute; left: var(--edge); bottom: 16px; z-index: 5; }
+html[data-hero=a] .pile-foot { border: 0; padding-top: 8px; }
+html[data-hero=a] .pile-btn { bottom: 18px; }
+/* b: a small title, large memes */
+html[data-hero=b] .home-hero .hero-content { --foot: 44px; flex-direction: row; justify-content: space-between; padding-top: 28px; }
+html[data-hero=b] .home-hero .hero-title { font-size: clamp(2.6rem, 4.6cqw, 5.5rem); line-height: .96; }
+html[data-hero=b] .home-hero .hero-title span { display: block; margin: 0; }
+/* c: two halves */
+html[data-hero=c] .home-hero .hero-content { --foot: 72px; justify-content: flex-end; gap: 28px; padding-bottom: calc(var(--foot) + 24px); }
+html[data-hero=c] .home-hero .hero-title { font-size: min(11.6cqw, 23vh); line-height: .9; }
+html[data-hero=c] .home-hero .hero-title :is(span, b) { display: block; width: max-content; margin: 0; }
+html[data-hero=c] .pile { left: 52%; }
+html[data-hero=c] .pile-foot { left: 52%; }
+html[data-hero=c] .pile-years span:first-child { padding-left: 0; }
+@media (max-width: 1240px) { html:is([data-hero=b], [data-hero=c]) .home-hero .hero-content { --foot: 72px; } }
+@media (max-width: 768px) {
+  html[data-hero=a] .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / var(--fit, 4.2)); line-height: .88; }
+  html[data-hero=a] .home-hero .hero-title span { display: block; margin: 0; }
+  html[data-hero=b] .home-hero .hero-content { flex-direction: column; justify-content: flex-start; gap: 20px; }
+  html[data-hero=c] .home-hero .hero-content { justify-content: flex-start; padding-top: 12px; gap: 20px; }
+  html[data-hero=c] .home-hero .hero-title { font-size: 22cqw; }
+  html[data-hero=c] :is(.pile, .pile-foot) { left: 0; }
+}
 @media (max-width: 1240px) { .home-hero .hero-content { --foot: 72px; } }   /* the years get their own row */
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
@@ -1902,3 +1952,5 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .onto-graph svg { height: 460px; }
   .onto-graph-hint { flex-basis: 100%; margin: 4px 0 0 9px; }   /* its own line, on the text edge */
 }
+/* the narrowest phones: the Arrange choices take a second row rather than widen the page */
+@media (max-width: 380px) { .home-hero .collage-sort { flex-wrap: wrap; } }
