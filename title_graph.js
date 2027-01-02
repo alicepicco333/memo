@@ -1,185 +1,164 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   title_graph.js: hovering the title on the home page draws the graph behind it.
-   Thin lines grow from the pointer to three properties (hasFormat, created,
-   hasImageType), on to their values, and down to the cutouts in the pile that
-   have them (memes_lite.json). Leaving the title draws them back in.
-   On touch screens a tap on the title shows or hides it.
+   title_graph.js: hovering the title on the home page shows one fact of the graph.
+   One property and its value ("hasFormat Character") appear on the clear paper by the
+   button, with thin lines down to the fallen cutouts that share it (memes_lite.json).
+   Each hover shows another fact. On touch screens a tap shows one and the next tap
+   changes it; a tap anywhere else puts it away.
    ══════════════════════════════════════════════════════════════════════════ */
 (function() {
   'use strict';
 
   var hero = document.querySelector('.home-hero .hero-content');
   var title = document.querySelector('.home-hero .hero-title');
+  var cta = document.querySelector('.home-hero .hero-cta');
+  var tagline = document.querySelector('.home-hero .hero-tagline');
   var pile = document.getElementById('pile');
-  if (!hero || !title || !pile) return;
+  if (!hero || !title || !cta || !pile) return;
 
-  var TAN = '#9c8b73', LINE = '#b8ab97', FINE = '#c9c3b8';
-  var GROW = 1500, SHRINK = 450;            // ms for the whole graph to appear and to go
+  var TAN = '#9c8b73', INK = '#141414', PAPER = '#f7f5f0';
+  var GROW = 700, SHRINK = 220;
+  var FONT = 14;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   var canvas = document.createElement('canvas');
   canvas.className = 'title-graph';
   canvas.setAttribute('aria-hidden', 'true');
   hero.insertBefore(canvas, hero.firstChild);
   var ctx = canvas.getContext('2d');
+  var mono = getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace';
 
-  var facts = null, props = [], values = [], edges = [];
+  var facts = null, seen = {}, fact = null, next = null;
   var W = 0, H = 0, on = false, t = 0, last = 0, frame = 0;
-  var root = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
 
   function load() {
     if (!facts) facts = fetch('memes_lite.json').then(function(r) { return r.json(); }).then(function(rows) {
       var by = {};
-      rows.forEach(function(m) { by['meme:' + m.s] = [m.f, m.y, m.t]; });
+      rows.forEach(function(m) { by['meme:' + m.s] = { hasFormat: m.f, created: m.y }; });
       return by;
     });
     return facts;
   }
+  function spots() { return window.memoPile ? window.memoPile.spots() : []; }
 
-  // free paper: not under the letters, the tagline, the button or the pile
-  function freeSpots(n, top) {
-    var box = hero.getBoundingClientRect(), spots = [], tries = 0;
-    var taken = Array.prototype.map.call(hero.querySelectorAll('.hero-title, .hero-tagline, .hero-cta'), function(el) {
-      var r = el.getBoundingClientRect();
-      return [r.left - box.left - 12, r.top - box.top - 10, r.right - box.left + 12, r.bottom - box.top + 10];
+  // the facts that two to seven different cutouts on the floor share; one not shown yet, at random
+  function choose(by) {
+    var found = {};
+    spots().forEach(function(s) {
+      var m = by[s.key] || {};
+      Object.keys(m).forEach(function(p) {
+        if (!m[p] || m[p] === 'Unknown') return;
+        var id = p + ' ' + m[p], f = found[id] || (found[id] = { id: id, prop: p, value: String(m[p]), keys: [] });
+        if (f.keys.indexOf(s.key) < 0) f.keys.push(s.key);
+      });
     });
-    var apart = Math.sqrt(W * top / n) * 0.75;
-    while (spots.length < n && tries++ < 6000) {
-      if (tries % 300 === 0) apart *= 0.85;
-      var x = 14 + Math.random() * (W - 28), y = 12 + Math.random() * (top - 24);
-      if (taken.some(function(r) { return x > r[0] && x < r[2] && y > r[1] && y < r[3]; })) continue;
-      if (spots.some(function(s) { return Math.hypot(s.x - x, s.y - y) < apart; })) continue;
-      spots.push({ x: x, y: y });
-    }
-    return spots;
+    var all = Object.keys(found).map(function(k) { return found[k]; })
+      .filter(function(f) { return f.keys.length > 1 && f.keys.length < 8; });
+    var fresh = all.filter(function(f) { return !seen[f.id]; });
+    if (!fresh.length) { seen = {}; fresh = all.filter(function(f) { return !fact || f.id !== fact.id; }); }
+    var f = fresh[Math.floor(Math.random() * fresh.length)];
+    if (f) seen[f.id] = true;
+    return f;
   }
 
-  function build(by) {
+  // the clearest paper below the tagline: beside the button, or between it and the pile on a phone
+  function place(f) {
     W = hero.clientWidth;
     H = hero.clientHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var spots = window.memoPile ? window.memoPile.spots() : [], found = {}, top = H;
-    spots.forEach(function(s) { if (s.y > H * 0.4) top = Math.min(top, s.y); });
-    props = [0, 1, 2].map(function() { return { x: 0, y: 0 }; });
-    values = [];
-    edges = [];
-    spots.forEach(function(s, i) {
-      (by[s.key] || []).forEach(function(v, p) {
-        if (!v) return;
-        var id = p + '|' + v, node = found[id];
-        if (!node) {
-          node = found[id] = { p: p, memes: [], sum: 0, turn: Math.random() * 6.28, rate: 0.5 + Math.random() * 0.5 };
-          values.push(node);
+    ctx.font = FONT + 'px ' + mono;
+    f.w = ctx.measureText(f.prop + ' ' + f.value).width;
+    f.propW = ctx.measureText(f.prop + ' ').width;
+    var box = hero.getBoundingClientRect(), b = cta.getBoundingClientRect(), g = tagline.getBoundingClientRect();
+    var button = { l: b.left - box.left - 20, r: b.right - box.left + 20, t: b.top - box.top - 12, b: b.bottom - box.top + 12 };
+    var half = f.w / 2 + 10, top = g.bottom - box.top + 22, best = null, all = spots();
+    for (var y = top; y < Math.min(H * 0.72, button.b + 90); y += 10) {
+      for (var x = half + 16; x <= W - half - 16; x += 20) {
+        if (x + half > button.l && x - half < button.r && y + 14 > button.t && y - 14 < button.b) continue;
+        var near = 1e9;
+        for (var i = 0; i < all.length; i++) {
+          var dx = Math.max(0, Math.abs(all[i].x - x) - half), dy = all[i].y - y;
+          near = Math.min(near, Math.hypot(dx, dy) - all[i].r);
         }
-        node.memes.push(i);
-        node.sum += s.x;
-      });
-    });
-    // each value takes the free spot nearest above its own memes, so the lines run down and cross less
-    var free = freeSpots(values.length + 6, Math.max(top - 20, H * 0.5));
-    values.sort(function(a, b) { return b.memes.length - a.memes.length; });
-    values = values.filter(function(v) {
-      if (!free.length) return false;
-      var x = v.sum / v.memes.length, best = 0;
-      free.forEach(function(s, i) { if (Math.abs(s.x - x) < Math.abs(free[best].x - x)) best = i; });
-      var spot = free.splice(best, 1)[0];
-      v.hx = spot.x;
-      v.hy = spot.y;
-      return true;
-    });
-    props.forEach(function(p, k) {          // a property sits between the pointer and the middle of its values
-      var mine = values.filter(function(v) { return v.p === k; });
-      if (!mine.length) { p.none = true; return; }
-      p.hx = mine.reduce(function(s, v) { return s + v.hx; }, 0) / mine.length;
-      p.hy = mine.reduce(function(s, v) { return s + v.hy; }, 0) / mine.length;
-      edges.push({ a: root, b: p, from: 0, to: 0.18, color: TAN });
-    });
-    values.forEach(function(v) {
-      var start = 0.16 + Math.random() * 0.14;
-      edges.push({ a: props[v.p], b: v, from: start, to: start + 0.3, color: LINE });
-      v.memes.forEach(function(i) {
-        var s = start + 0.28 + Math.random() * 0.1;
-        edges.push({ a: v, meme: i, from: s, to: Math.min(1, s + 0.32), color: FINE });
-      });
-    });
+        // clear paper first, then close to the button
+        var score = Math.min(near, 60) - Math.abs(x - W / 2) * 0.03 - Math.abs(y - (button.t + button.b) / 2) * 0.05;
+        if (!best || score > best.score) best = { x: x, y: y, score: score };
+      }
+    }
+    if (!best) return false;
+    f.x = best.x;
+    f.y = best.y;
+    return true;
   }
 
   function ease(k) { return k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3); }
 
-  function paint(now) {
-    var spots = window.memoPile ? window.memoPile.spots() : [], i, e, b, k;
-    var drift = calm.matches ? 0 : 5;
-    root.x += (aim.x - root.x) * 0.09;
-    root.y += (aim.y - root.y) * 0.09;
-    for (i = 0; i < props.length; i++) if (!props[i].none) {
-      props[i].x = props[i].hx + (root.x - props[i].hx) * 0.45;
-      props[i].y = props[i].hy + (root.y - props[i].hy) * 0.45;
-    }
-    for (i = 0; i < values.length; i++) {
-      values[i].x = values[i].hx + Math.cos(now / 1000 * values[i].rate + values[i].turn) * drift;
-      values[i].y = values[i].hy + Math.sin(now / 1100 * values[i].rate + values[i].turn) * drift;
-      values[i].seen = 0;
-    }
+  function paint() {
     ctx.clearRect(0, 0, W, H);
-    ctx.globalAlpha = calm.matches ? t : 1;
-    ctx.lineWidth = 0.75;
-    for (i = 0; i < edges.length; i++) {
-      e = edges[i];
-      b = e.b || spots[e.meme];
-      if (!b) continue;
-      k = calm.matches ? 1 : ease((t - e.from) / (e.to - e.from));
-      if (!k) continue;
-      if (e.b) e.b.seen = k;
-      ctx.strokeStyle = e.color;
+    if (!fact) return;
+    var fade = calm.matches || !on ? t : Math.min(1, t * 4), grow = calm.matches || !on ? 1 : ease((t - 0.1) / 0.9);
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = TAN;
+    ctx.lineWidth = 1;
+    var all = spots(), x0 = fact.x, y0 = fact.y + 14, done = {};
+    all.forEach(function(s) {
+      if (fact.keys.indexOf(s.key) < 0 || done[s.key] || s.y < y0) return;     // lines only go down: never over the tagline
+      done[s.key] = true;
       ctx.beginPath();
-      ctx.moveTo(e.a.x, e.a.y);
-      ctx.lineTo(e.a.x + (b.x - e.a.x) * k, e.a.y + (b.y - e.a.y) * k);
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0 + (s.x - x0) * grow, y0 + (s.y - y0) * grow);
       ctx.stroke();
-    }
+    });
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(x0 - fact.w / 2 - 8, fact.y - 12, fact.w + 16, 25);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.font = FONT + 'px ' + mono;
+    ctx.fillStyle = '#6b6254';
+    ctx.fillText(fact.prop, x0 - fact.w / 2, fact.y);
+    ctx.fillStyle = INK;
+    ctx.fillText(fact.value, x0 - fact.w / 2 + fact.propW, fact.y);
+    ctx.beginPath();
+    ctx.arc(x0, y0, 2.5, 0, 6.2832);
     ctx.fillStyle = TAN;
-    for (i = 0; i < values.length; i++) if (values[i].seen > 0.85) {
-      ctx.beginPath();
-      ctx.arc(values[i].x, values[i].y, 1.6 + Math.min(2, values[i].memes.length * 0.2), 0, 6.2832);
-      ctx.fill();
-    }
+    ctx.fill();
   }
 
   function tick(now) {
     frame = 0;
-    var dt = Math.min(now - last, 50);
+    var dt = Math.max(0, Math.min(now - last, 50)), up = on && !next;
     last = now;
-    t = Math.max(0, Math.min(1, t + (on ? dt / (calm.matches ? 200 : GROW) : -dt / (calm.matches ? 200 : SHRINK))));
-    if (!on && t === 0) { ctx.clearRect(0, 0, W, H); return; }     // nothing runs while it is hidden
-    paint(now);
+    t = Math.max(0, Math.min(1, t + (up ? dt / (calm.matches ? 200 : GROW) : -dt / SHRINK)));
+    if (t === 0 && !up) {
+      ctx.clearRect(0, 0, W, H);
+      fact = next;
+      next = null;
+      if (!fact || !on) { fact = null; return; }     // nothing runs while it is hidden
+    }
+    paint();
     frame = requestAnimationFrame(tick);
   }
 
-  function place(e) {
-    var r = hero.getBoundingClientRect();
-    aim.x = e.clientX - r.left;
-    aim.y = e.clientY - r.top;
-  }
-  function show(e) {
-    place(e);
+  function show() {
     on = true;
     load().then(function(by) {
-      if (!on || frame && t > 0) return;    // gone already, or still drawing back in: just grow again
-      root.x = aim.x;
-      root.y = aim.y;
-      build(by);
+      if (!on) return;
+      var f = choose(by);
+      if (!f || !place(f)) return;
+      if (fact && t > 0) next = f;      // the old one leaves first
+      else { fact = f; t = 0; }
       last = performance.now();
       if (!frame) frame = requestAnimationFrame(tick);
     }).catch(function() { facts = null; });
   }
   function hide() { on = false; }
 
-  title.addEventListener('pointerenter', function(e) { if (e.pointerType === 'mouse') show(e); });
-  title.addEventListener('pointermove', function(e) { if (on) place(e); });
+  title.addEventListener('pointerenter', function(e) { if (e.pointerType === 'mouse') show(); });
   title.addEventListener('pointerleave', function(e) { if (e.pointerType === 'mouse') hide(); });
-  title.addEventListener('click', function(e) {
-    if (e.pointerType && e.pointerType !== 'mouse') { if (on) hide(); else show(e); }
+  title.addEventListener('click', function(e) { if (e.pointerType && e.pointerType !== 'mouse') show(); });
+  document.addEventListener('pointerdown', function(e) {
+    if (on && e.pointerType !== 'mouse' && !title.contains(e.target)) hide();
   });
   window.addEventListener('resize', hide);
 })();

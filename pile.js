@@ -46,15 +46,30 @@
     wall(-2000, H, W + 4000, 400);
     wall(-400, -9000, 400, 9400 + H);
     wall(W, -9000, 400, 9400 + H);
+    // nothing rests behind the page's button (a pointed roof sends cutouts down its sides; on a phone there is no
+    // room beside it, and the heap stays below) or behind the tab in the corner
+    var c = boxOf(layer.parentNode.querySelector('.hero-cta')), mid = (c.l + c.r) / 2;
+    if (c.l > sizeOf() * 2.2) shape([[c.l - 10, c.b + 8], [c.l - 10, c.t], [mid, c.t - (c.r - c.l) * 0.35], [c.r + 10, c.t], [c.r + 10, c.b + 8]]);
+    button.hidden = false;
+    var b = boxOf(button);
+    shape([[b.l - 24, H], [b.l, b.t - 4], [W, b.t - 34], [W, H]]);
+  }
+  function boxOf(el) {
+    var r = el.getBoundingClientRect(), o = layer.getBoundingClientRect();
+    return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top };
+  }
+  function shape(pts) {
+    ground.createFixture(new planck.Polygon(pts.map(function(p) { return { x: p[0] / PX, y: p[1] / PX }; })), { friction: 0.1 });
   }
 
   /* ── How many, how large, and where they fall ── */
+  function sizeOf() { return Math.max(66, Math.min(Math.sqrt(W * H) * 0.095, 150)); }
   function plan() {
-    var size = Math.max(50, Math.min(W * 0.052, 96));   // side of a square with the cutout's area
-    // cutout surface: a low heap that stays under the button, whatever the window
+    var size = sizeOf();   // side of a square with the cutout's area
+    // cutout surface: a heap that fills the paper under the button, whatever the window
     var cta = layer.parentNode.querySelector('.hero-cta');
     var room = H - (cta.getBoundingClientRect().bottom - layer.getBoundingClientRect().top) - 24;
-    var area = W * Math.max(Math.min(room, H * 0.36), 110) * 0.6;
+    var area = W * Math.max(Math.min(room, H * 0.42), 110) * 0.6;
     var count = Math.round(area / (size * size));
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more
@@ -258,7 +273,7 @@
     spots: function() {
       return items.map(function(it) {
         var p = it.body.getPosition();
-        return { key: it.el.dataset.key, x: p.x * PX, y: p.y * PX };
+        return { key: it.el.dataset.key, x: p.x * PX, y: p.y * PX, r: Math.min(it.w, it.h) / 2 };
       });
     }
   };

@@ -45,11 +45,15 @@ PICKS = {
     'squidward-trying-to-sleep': 'isnet', 'swole-doge-vs-cheems': 'isnet', 'terrified-noot-noot': 'isnet',
     'tired-spongebob': 'isnet', 'tralalero-tralala': 'isnet',
     'youve-been-gnomed': 'isnet',
-    'big-brain-wojak': 'anime', 'grug-wojak': 'anime', 'shroomjak-mushroom-wojak': 'anime',
-    'copium': 'flood', 'fat-yoshi': 'flood',
+    'big-brain-wojak': 'anime', 'fat-yoshi': 'flood',
     'pepelaugh': 'flood', 'poggers': 'flood', 'sans': 'flood', 'shadow-wizard-money-gang': 'flood',
     't-pose': 'flood', 'tbh-autism-creature-yippee': 'flood', 'the-weighted-companion-cube': 'flood',
 }
+# cropped by their picture's edge: that edge becomes a curve, so a tumbled cutout shows no straight cut (B bottom, L left)
+CURVE = {'two-soyjaks-pointing': 'B', 'pepehands': 'B', 'ironic-doge-memes': 'B', 'stonks': 'B',
+         'awkward-look-monkey-puppet': 'B', 'butter-pikachu': 'B', 'cats-can-have-little-a-salami': 'B',
+         'dumb-patrick-patrick-drooling': 'B', 'kermit-the-dog': 'B', 'mr-incredible-becoming-uncanny': 'B',
+         'pepelaugh': 'BL'}
 MODELS = {'isnet': 'isnet-general-use', 'anime': 'isnet-anime'}
 _sessions = {}
 
@@ -107,6 +111,21 @@ def largest_piece(alpha, fill):
         solid = cv2.drawContours(np.zeros_like(keep), cs, -1, 1, -1)
         alpha = np.where(cv2.erode(solid, np.ones((5, 5), np.uint8)) > 0, 255, alpha)
     return alpha.astype(np.uint8)
+
+
+def curve(alpha, edges):
+    # running it twice changes nothing: the middle of the curve touches the old edge
+    for edge in edges:
+        turn = {'B': 0, 'L': 1}[edge]
+        a = np.rot90(alpha, turn).copy()
+        h, w = a.shape
+        cols = np.where((a[-3:] > 110).any(0))[0]
+        mid, half = (cols[0] + cols[-1]) / 2, max((cols[-1] - cols[0]) / 2, 1)
+        rise = np.sqrt(np.clip(1 - ((np.arange(w) - mid) / half) ** 2, 0, 1))
+        foot = h - 0.42 * half * (1 - rise)
+        a = (a * np.clip(foot[None, :] - np.arange(h)[:, None], 0, 1)).astype(np.uint8)
+        alpha = np.rot90(a, -turn).copy()
+    return alpha
 
 
 # ── outline to convex polygons: ear clipping, then merging triangles while the result stays convex ──
@@ -189,11 +208,15 @@ def main():
         im = Image.open(os.path.join(OUT, slug + '.webp')).convert('RGBA') if how == 'file' else source(slug, memes)
         rgb, alpha = cut(im, how)
         alpha = largest_piece(alpha, how == 'isnet')
+        if slug in CURVE:
+            ys, xs = np.where(alpha > 20)
+            inner = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            alpha[inner] = curve(alpha[inner], CURVE[slug])
         ys, xs = np.where(alpha > 20)
         box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
         piece = Image.fromarray(np.dstack([rgb[box], alpha[box]]))
         piece.thumbnail((SIDE, SIDE), Image.LANCZOS)
-        if how != 'file':
+        if how != 'file' or slug in CURVE:
             piece.save(os.path.join(OUT, slug + '.webp'), quality=82, method=6)
         alpha = np.array(Image.open(os.path.join(OUT, slug + '.webp')).convert('RGBA'))[..., 3]
         polys = outline(alpha)

@@ -562,15 +562,15 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title {
   display: inline-block;
   font-family: var(--impact);
-  font-size: clamp(3.4rem, min(19vw, 24vh), 18rem);   /* as large as leaves the pile its room below */
+  font-size: min(11.3vw, 34vh);          /* one line from edge to edge; the height it saves goes to the pile */
   font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
   line-height: .95;
   letter-spacing: .025em;                /* each letter keeps its own outline */
   color: #fff;                           /* a meme caption: white letters, black outline, readable over any cutout */
   -webkit-text-stroke: .02em var(--ink); /* thin, and drawn over the letter's edge so it never fattens it */
 }
-.home-hero .hero-title span { display: block; }
-.home-hero .hero-title span + span { margin-top: .02em; }
+.home-hero .hero-title { white-space: nowrap; }
+.home-hero .hero-title span + span { margin-left: .22em; }
 /* the tagline is one triple of the site's graph: two nodes and the directed edge between them. The thin paper
    outline keeps the words readable while a cutout falls past */
 .home-hero .hero-tagline {
@@ -831,7 +831,9 @@ body.collage-done .home-hero .hero-images {
 /* phone, 3 columns, square rows */
 @media (max-width: 640px) {
   .home-hero .hero-content { padding: 0 16px; }
-  .home-hero .hero-title { font-size: clamp(2.8rem, 22vw, 7.6rem); }
+  .home-hero .hero-title { font-size: clamp(2.8rem, 22vw, 7.6rem); }      /* two lines on a phone */
+  .home-hero .hero-title span { display: block; }
+  .home-hero .hero-title span + span { margin: .02em 0 0; }
   .collage-sort button { font-size: 1rem; }
   .collage-sort button.active { font-size: 1.05rem; }
 

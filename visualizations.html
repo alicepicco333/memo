@@ -29,8 +29,8 @@
 
   <!-- Side navigation (viz only) -->
   <nav class="dot-nav" id="dot-nav" aria-label="Contents">
-    <a class="dot active" href="#sec-time" aria-current="location">Temporal format distribution</a>
-    <a class="dot" href="#sec-popularity">Popularity × format</a>
+    <a class="dot active" href="#sec-popularity" aria-current="location">Popularity × format</a>
+    <a class="dot" href="#sec-time">Temporal format distribution</a>
     <a class="dot" href="#sec-platform-time">Platform × TimePeriod</a>
     <a class="dot" href="#sec-variant-bubble">Creative productivity × cultural prominence</a>
     <a class="dot" href="#sec-variant-gallery">Variant gallery</a>
@@ -61,27 +61,9 @@
          from its finding (.viz-trail-edge). -->
     <div class="viz-trail">
 
-    <section class="viz-section" id="sec-time">
-      <span class="viz-trail-edge" aria-hidden="true">hasFormat · Exploitable</span>
-      <div class="viz-group-label">Global dataset</div>
-      <header class="sec-header">
-        <h2>Temporal distribution of format</h2>
-        <div class="viz-finding">
-          <p class="viz-finding-text">In 2019, the busiest year, Exploitable leads with 155 of the 665 entries.</p>
-          <ul class="viz-finding-memes" aria-label="Memes that show it">
-            <li><a href="#meme/woman-yelling-at-a-cat" title="Woman Yelling At A Cat"><img src="img/findings/woman-yelling-at-a-cat.webp" alt="Woman Yelling At A Cat" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/average-fan-vs-average-enjoyer" title="Average Fan Vs Average Enjoyer"><img src="img/findings/average-fan-vs-average-enjoyer.webp" alt="Average Fan Vs Average Enjoyer" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/staring-hamster" title="Staring Hamster"><img src="img/findings/staring-hamster.webp" alt="Staring Hamster" width="64" height="64" loading="lazy" decoding="async"></a></li>
-            <li><a href="#meme/unbothered-moisturized-happy-in-my-lane-focused-flourishing" title="Unbothered Moisturized Happy In My Lane Focused Flourishing"><img src="img/findings/unbothered-moisturized-happy-in-my-lane-focused.webp" alt="Unbothered Moisturized Happy In My Lane Focused Flourishing" width="64" height="64" loading="lazy" decoding="async"></a></li>
-          </ul>
-        </div>
-      </header>
-      <div class="graph-wrap" id="graph-time"></div>
-      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each hill is a format: the higher it is, the more entries from that year. All hills use the same scale, and the number marks the peak. Move across the chart to go through the years: each picture changes to the most viewed meme of that format and year. Click a picture to open the meme, or a hill to browse that year.</p>
-    </section>
-
     <section class="viz-section" id="sec-popularity">
       <span class="viz-trail-edge" aria-hidden="true">hasFormat · Creepypasta</span>
+      <div class="viz-group-label">Global dataset</div>
       <header class="sec-header">
         <h2>Popularity × format</h2>
         <div class="viz-finding">
@@ -99,6 +81,24 @@
       </div>
       <p class="viz-hscroll-hint">Scroll sideways to see the whole chart.</p>
       <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each format is a stack of its most viewed memes, one picture for every 10,000 average views. The number on top is how many entries the format has. Click a stack to browse them.</p>
+    </section>
+
+    <section class="viz-section" id="sec-time">
+      <span class="viz-trail-edge" aria-hidden="true">hasFormat · Exploitable</span>
+      <header class="sec-header">
+        <h2>Temporal distribution of format</h2>
+        <div class="viz-finding">
+          <p class="viz-finding-text">In 2019, the busiest year, Exploitable leads with 155 of the 665 entries.</p>
+          <ul class="viz-finding-memes" aria-label="Memes that show it">
+            <li><a href="#meme/woman-yelling-at-a-cat" title="Woman Yelling At A Cat"><img src="img/findings/woman-yelling-at-a-cat.webp" alt="Woman Yelling At A Cat" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/average-fan-vs-average-enjoyer" title="Average Fan Vs Average Enjoyer"><img src="img/findings/average-fan-vs-average-enjoyer.webp" alt="Average Fan Vs Average Enjoyer" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/staring-hamster" title="Staring Hamster"><img src="img/findings/staring-hamster.webp" alt="Staring Hamster" width="64" height="64" loading="lazy" decoding="async"></a></li>
+            <li><a href="#meme/unbothered-moisturized-happy-in-my-lane-focused-flourishing" title="Unbothered Moisturized Happy In My Lane Focused Flourishing"><img src="img/findings/unbothered-moisturized-happy-in-my-lane-focused.webp" alt="Unbothered Moisturized Happy In My Lane Focused Flourishing" width="64" height="64" loading="lazy" decoding="async"></a></li>
+          </ul>
+        </div>
+      </header>
+      <div class="graph-wrap" id="graph-time"></div>
+      <p class="viz-howto"><span class="viz-howto-label">How to read </span>Each hill is a format: the higher it is, the more entries from that year. All hills use the same scale, and the number marks the peak. Move across the chart to go through the years: each picture changes to the most viewed meme of that format and year. Click a picture to open the meme, or a hill to browse that year.</p>
     </section>
 
     <section class="viz-section viz-split" id="sec-platform-time">
