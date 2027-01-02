@@ -90,7 +90,8 @@ Promise.all([
     'cultural_reference_annotations.json'
   ]).catch(function() { return []; }),
   // the charts measure their labels to fit them, so they draw with the page's fonts in place
-  document.fonts ? document.fonts.ready.catch(function() {}) : null
+  document.fonts ? document.fonts.ready.catch(function() {}) : null,
+  fetchJson('img/viz/atlas.json').catch(function() { return {}; })
 ])
   .then(function(result) {
     var memeData = result[0];
@@ -99,6 +100,7 @@ Promise.all([
     var transformAnnots = result[3];
     var culturalAnnots = result[4];
 
+    ATLAS         = result[6];
     DATA          = memeData;
     D0_DATA       = d0Data;
     VARIANTS_DATA = variantsData;
@@ -734,6 +736,39 @@ function slantDepth(labelW, deg) {
   return Math.ceil(9 + labelW * Math.sin(a) + TICK_PX * Math.cos(a));
 }
 
+/* ── Charts made of memes ──────────────────────────────────────────────────── */
+// The first three charts are drawn with pictures. Each has one picture sheet (img/viz/, made by
+// build_viz_atlas.py); atlas.json says which cell shows which meme. Without it the squares stay plain.
+let ATLAS = {};
+const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function slugTitle(slug) { return slug ? slug.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : ''; }
+
+/* Put picture `cell` of a sheet into `g` as a square of `size` px (a shorter `h` cuts its top off). */
+function drawPicture(g, sheet, cell, size, h = size) {
+  g.append('rect').attr('width', size).attr('height', h).attr('fill', '#d9d4ca');
+  const a = ATLAS[sheet];
+  if (a && cell != null) {
+    const sx = cell % a.cols * a.cell, sy = Math.floor(cell / a.cols) * a.cell, part = a.cell * h / size;
+    g.append('svg').style('width', size + 'px').style('height', h + 'px').attr('width', size).attr('height', h)
+      .attr('viewBox', `${sx} ${sy + a.cell - part} ${a.cell} ${part}`).attr('preserveAspectRatio', 'none')
+      .append('image').attr('href', `img/viz/${sheet}.webp`).attr('width', a.w).attr('height', a.h);
+  }
+  g.append('rect').attr('class', 'pic-edge').attr('width', size).attr('height', h);
+}
+
+/* Entrance: the pictures drop onto their places, like the memes on the home page. */
+function dropIn(wrap, sel, at, delay) {
+  sel.attr('transform', d => { const [x, y] = at(d); return `translate(${x},${y})`; });
+  if (CALM) return;
+  sel.style('opacity', 0);
+  revealOnView(wrap, () => {
+    sel.attr('transform', d => { const [x, y] = at(d); return `translate(${x},${y - 90})`; });
+    sel.transition().delay(delay).duration(520).ease(d3.easeBounceOut)
+      .attr('transform', d => { const [x, y] = at(d); return `translate(${x},${y})`; })
+      .on('start', function() { d3.select(this).style('opacity', 1); });
+  });
+}
+
 /* Platforms toggled off in the Platform × TimePeriod legend */
 const hiddenPlatforms = new Set();
 
@@ -782,12 +817,10 @@ function buildPopularityByFormat() {
 
   const rect = wrap.getBoundingClientRect();
   const W = rect.width || (window.innerWidth - 48);
-  const H = rect.height || (window.innerHeight - 72);
   const mobile = isMobile();
 
   wrap.innerHTML = '';
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   wrap.appendChild(svgEl);
   const svg = d3.select(svgEl);
@@ -796,31 +829,27 @@ function buildPopularityByFormat() {
   // ticks; under the axis only as much room as the format names need.
   const yMax = d3.max(points, d => d.avgViews || 0) || 1;
   const yFormat = d3.format('~s');   // 0, 20k, 140k: no trailing ".0"
-  const yTickW = textWidth(svgEl, d3.scaleLinear().domain([0, yMax * 1.08]).ticks(6).map(yFormat), TICK_PX);
+  const yTickW = textWidth(svgEl, d3.scaleLinear().domain([0, yMax]).ticks(6).map(yFormat), TICK_PX);
   const fmtW = textWidth(svgEl, points.map(d => d.format), TICK_PX);
   const inset = titleInset(wrap);
   const left = inset + LABEL_PX + 16 + yTickW + 9;
   const slant = labelSlant((W - left - 24) / points.length, fmtW);
-  const margin = { top: 24, right: mobile ? 8 : 24, bottom: slantDepth(fmtW, slant) + 8, left };
+  const margin = { top: 26, right: mobile ? 8 : 24, bottom: slantDepth(fmtW, slant) + 8, left };
   const iW = W - margin.left - margin.right;
-  const iH = H - margin.top - margin.bottom;
 
   const x = d3.scaleBand()
     .domain(points.map(d => d.format))
     .range([0, iW])
-    .padding(0.22);
+    .padding(0.08);
 
-  const y = d3.scaleLinear()
-    .domain([0, yMax * 1.08])
-    .range([iH, 0]);
-
-  const maxEntries = d3.max(points, d => d.entries || 0) || 1;
-  // rMax grows with chart width; bandwidth cap is removed — bubbles may overlap, which is fine.
-  // range starts at 4 so the smallest formats are always a visible dot.
-  const rMax = Math.min(28, Math.max(18, iW / 28));
-  const r = d3.scaleSqrt()
-    .domain([0, maxEntries])
-    .range([4, rMax]);
+  // One picture = 10,000 average views, so the height of the chart follows from the width of a column.
+  const per = (ATLAS.popularity && ATLAS.popularity.perPicture) || 10000;
+  const size = Math.min(40, x.bandwidth());
+  const iH = Math.ceil(size * yMax / per);
+  const H = iH + margin.top + margin.bottom;
+  wrap.style.height = H + 'px';
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const y = d3.scaleLinear().domain([0, yMax]).range([iH, 0]);
 
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
@@ -848,20 +877,9 @@ function buildPopularityByFormat() {
     .style('font-size', LABEL_PX + 'px')
     .text('Average views');
 
-  const color = d3.scaleSequential(d3.interpolateYlOrRd)
-    .domain([0, yMax]);
-
-  g.selectAll('circle.pop')
-    .data(points)
-    .join('circle')
-    .attr('class', 'pop')
-    .attr('cx', d => x(d.format) + x.bandwidth() / 2)
-    .attr('cy', iH)
-    .attr('r', 0)
-    .attr('fill', d => color(d.avgViews || 0))
-    .attr('stroke', '#fff')
-    .attr('stroke-width', 1.5)
-    .attr('opacity', 0.88)
+  const stacks = g.selectAll('g.stack').data(points).join('g')
+    .attr('class', 'stack')
+    .attr('transform', d => `translate(${x(d.format) + (x.bandwidth() - size) / 2},0)`)
     .style('cursor', 'pointer')
     .on('mouseover', (e, d) => {
       showTip(
@@ -874,46 +892,21 @@ function buildPopularityByFormat() {
     })
     .on('mousemove', moveTip)
     .on('mouseout', hideTip)
-    .on('click', (e, d) => {
-      openPanel(d.format, nodeToMemes[d.format] || [], 'popularity', 'format');
-    })
-    .call(sel => revealOnView(wrap, () => sel.transition()
-      .delay((d, i) => i * 28).duration(650).ease(d3.easeCubicOut)
-      .attr('cy', d => y(d.avgViews || 0))
-      .attr('r', d => r(d.entries || 0))));
-
-  // ── Size legend ──────────────────────────────────────────────────────────
-  // Vertical stack in top-right: largest circle first, count labels to the left.
-  const legendSteps = [200, 600, 1200].filter(v => v <= maxEntries * 1.05);
-  if (!mobile && legendSteps.length) {
-    const lg = g.append('g').attr('transform', `translate(${iW - 6}, 8)`);
-
-    lg.append('text')
-      .attr('x', 0).attr('y', 0)
-      .attr('text-anchor', 'end')
-      .style('font-size', LABEL_PX + 'px').style('fill', MUTED_INK).style('font-style', 'italic')
-      .text('entries');
-
-    let lyOff = 16;
-    [...legendSteps].reverse().forEach(val => {
-      const rad = r(val);
-      lyOff += rad;
-      // semi-transparent backing so circle shows over any stray data
-      lg.append('circle')
-        .attr('cx', -rad - 4).attr('cy', lyOff)
-        .attr('r', rad + 2)
-        .attr('fill', 'var(--surface)').attr('opacity', 0.75);
-      lg.append('circle')
-        .attr('cx', -rad - 4).attr('cy', lyOff)
-        .attr('r', rad)
-        .attr('fill', 'none').attr('stroke', '#8a8378').attr('stroke-width', 1.2);
-      lg.append('text')
-        .attr('x', -rad * 2 - 14).attr('y', lyOff + 4)
-        .attr('text-anchor', 'end')
-        .style('font-size', LABEL_PX + 'px').style('fill', MUTED_INK)
-        .text(val >= 1000 ? (val / 1000) + 'k' : val);
-      lyOff += rad + 8;
-    });
+    .on('click', (e, d) => openPanel(d.format, nodeToMemes[d.format] || [], 'popularity', 'format'));
+  stacks.append('rect')   // the whole column is the target
+    .attr('y', -margin.top).attr('width', size).attr('height', iH + margin.top).attr('fill', 'transparent');
+  const pics = stacks.selectAll('g.pic').data((d, col) => {
+    const cells = ATLAS.popularity ? ATLAS.popularity.groups[d.format] || [] : [];
+    const n = (d.avgViews || 0) / per;
+    return d3.range(Math.ceil(n)).map(i => ({ col, i, h: size * Math.min(1, n - i), cell: cells.length ? cells[i % cells.length] : null }));
+  }).join('g').attr('class', 'pic');
+  pics.each(function(d) { drawPicture(d3.select(this), 'popularity', d.cell, size, d.h); });
+  dropIn(wrap, pics, d => [0, iH - d.i * size - d.h], d => d.col * 18 + d.i * 45);
+  if (size >= 24) {
+    stacks.append('text')
+      .attr('x', size / 2).attr('y', d => y(d.avgViews || 0) - 7).attr('text-anchor', 'middle')
+      .style('font-size', LABEL_PX + 'px').style('fill', MUTED_INK)
+      .text(d => d3.format(d.entries >= 1000 ? '.2~s' : 'd')(d.entries || 0));
   }
 }
 
@@ -927,12 +920,16 @@ function buildTimeline() {
   const { nodes, links, nodeToMemes } = DATA.graphs.time;
   const yearNodes = nodes.filter(d => d.group === 'year').sort((a, b) => a.year - b.year);
   const fmtNodes  = nodes.filter(d => d.group === 'format').sort((a, b) => b.count - a.count);
-  const years = yearNodes.map(d => d.year);
+  // The sparse early years share the first column
+  const first = (ATLAS.time && ATLAS.time.firstYear) || 2009;
+  const column = yr => Math.max(first, +yr);
+  const years = [...new Set(yearNodes.map(d => column(d.year)))];
+  const yearName = yr => yr === first ? `to ${yr}` : String(yr);
   const fmts  = fmtNodes.map(d => d.id);
 
   const matrix = {};
   links.forEach(l => {
-    const yr  = String(l.source?.id ?? l.source);
+    const yr  = column(l.source?.id ?? l.source);
     const fmt = String(l.target?.id ?? l.target);
     if (!matrix[fmt]) matrix[fmt] = {};
     matrix[fmt][yr] = (matrix[fmt][yr] || 0) + (l.value || 1);
@@ -940,12 +937,10 @@ function buildTimeline() {
 
   const rect = wrap.getBoundingClientRect();
   const W = rect.width  || window.innerWidth  - 48;
-  const H = rect.height || window.innerHeight - 72;
   const mobile = isMobile();
 
   wrap.innerHTML = '';
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   wrap.appendChild(svgEl);
   const svg = d3.select(svgEl);
@@ -953,10 +948,14 @@ function buildTimeline() {
   // The longest format name starts on the section title's edge; under the axis only the room the
   // slanted years need.
   const fmtW = textWidth(svgEl, fmts, TICK_PX);
-  const yearW = textWidth(svgEl, years, TICK_PX);
+  const yearW = textWidth(svgEl, years.map(yearName), TICK_PX);
   const margin = { top: 12, right: mobile ? 8 : 24, bottom: slantDepth(yearW, 45) + 8, left: titleInset(wrap) + fmtW + 9 };
   const iW = W - margin.left - margin.right;
-  const iH = H - margin.top  - margin.bottom;
+  const rowH = Math.max(28, Math.min(48, iW / years.length));
+  const iH = rowH * fmts.length;
+  const H = iH + margin.top + margin.bottom;
+  wrap.style.height = H + 'px';
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // label every year if the slanted years clear each other, else every 2nd, 5th or 10th
   const yearStep = iW / Math.max(1, years.length);
   const every = [1, 2, 5, 10].find(n => n * yearStep * Math.SQRT1_2 >= TICK_PX + 3) || 10;
@@ -964,12 +963,17 @@ function buildTimeline() {
   const root = svg.append('g');
   const g = root.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-  const xScale = d3.scaleBand().domain(years).range([0, iW]).padding(.18);
-  const yScale = d3.scaleBand().domain(fmts).range([0, iH]).padding(.28);
-  const maxVal = d3.max(links, d => d.value) || 1;
-  const rMax   = Math.min(xScale.bandwidth(), yScale.bandwidth()) / 2 * 0.9;
-  const rScale = d3.scaleSqrt().domain([0, maxVal]).range([0, rMax]);
-  const color  = d3.scaleOrdinal(d3.schemeSet2).domain(fmts);
+  const xScale = d3.scaleBand().domain(years).range([0, iW]);
+  const yScale = d3.scaleBand().domain(fmts).range([0, iH]);
+  const bubbles = [];
+  fmts.forEach(fmt => years.forEach(year => {
+    const count = (matrix[fmt] || {})[String(year)] || 0;
+    if (count > 0) bubbles.push({ fmt, year, count });
+  }));
+  // the area of a picture follows the number of entries; the busiest years overlap a little
+  const side = d3.scaleSqrt().domain([0, d3.max(bubbles, d => d.count) || 1])
+    .range([0, Math.min(xScale.bandwidth(), yScale.bandwidth()) * 1.3]);
+  bubbles.sort((a, b) => b.count - a.count);   // small pictures lie on top of large ones
 
   g.append('g').selectAll('line.gy').data(fmts).join('line')
     .attr('x1', 0).attr('x2', iW)
@@ -977,40 +981,28 @@ function buildTimeline() {
     .attr('y2', d => yScale(d) + yScale.bandwidth() / 2)
     .attr('stroke', '#e0e0ec').attr('stroke-width', .6);
 
-  g.append('g').selectAll('line.gx').data(years).join('line')
-    .attr('x1', d => xScale(d) + xScale.bandwidth() / 2)
-    .attr('x2', d => xScale(d) + xScale.bandwidth() / 2)
-    .attr('y1', 0).attr('y2', iH)
-    .attr('stroke', '#ebebf5').attr('stroke-width', .6);
-
-  const bubbles = [];
-  fmts.forEach(fmt => years.forEach(year => {
-    const count = (matrix[fmt] || {})[String(year)] || 0;
-    if (count > 0) bubbles.push({ fmt, year, count });
-  }));
-
-  const bubbleSel = g.selectAll('circle.bubble').data(bubbles).join('circle')
-    .attr('class', 'bubble')
-    .attr('cx', d => xScale(d.year) + xScale.bandwidth() / 2)
-    .attr('cy', d => yScale(d.fmt)  + yScale.bandwidth() / 2)
-    .attr('r',  0)
-    .attr('fill', d => color(d.fmt))
-    .attr('opacity', .82)
-    .attr('stroke', 'white').attr('stroke-width', 1.5)
+  const pictureOf = d => ATLAS.time && (ATLAS.time.groups[`${d.fmt}|${d.year}`] || [])[0];
+  const pics = g.selectAll('g.pic').data(bubbles).join('g')
+    .attr('class', 'pic')
     .style('cursor', 'pointer')
-    .on('mouseover', (e, d) =>
-      showTip(`<b>${d.fmt}</b><br>${d.year}: <b>${d.count}</b> entries<br><small>Click to browse</small>`, e))
+    .on('mouseover', (e, d) => {
+      const cell = pictureOf(d);
+      showTip(`<b>${d.fmt}</b><br>${yearName(d.year)}: <b>${d.count}</b> entries` +
+        (cell != null ? `<br>In the picture: ${escHtml(slugTitle(ATLAS.time.slugs[cell]))}` : '') +
+        '<br><small>Click to browse</small>', e);
+    })
     .on('mousemove', moveTip).on('mouseout', hideTip)
     .on('click', (e, d) => {
       const fmtSlugs = nodeToMemes[d.fmt] || [];
-      const yearSet  = new Set(nodeToMemes[String(d.year)] || []);
+      const yearSet  = new Set(yearNodes.filter(n => column(n.year) === d.year).flatMap(n => nodeToMemes[String(n.year)] || []));
       const filtered = fmtSlugs.filter(s => yearSet.has(s));
-      openPanel(`${d.fmt} in ${d.year}`, filtered.length ? filtered : fmtSlugs, 'time', d.fmt);
+      openPanel(`${d.fmt} ${d.year === first ? 'up to' : 'in'} ${d.year}`, filtered.length ? filtered : fmtSlugs, 'time', d.fmt);
     });
+  pics.each(function(d) { drawPicture(d3.select(this), 'time', pictureOf(d), Math.max(5, side(d.count))); });
 
   g.append('g').attr('transform', `translate(0,${iH})`)
-    .call(d3.axisBottom(xScale).tickFormat(d3.format('d'))
-      .tickValues(years.filter(y => y % every === 0)))
+    .call(d3.axisBottom(xScale).tickFormat(yearName)
+      .tickValues(years.filter(y => y === first || (y - first) % every === 0)))
     .selectAll('text')
     .attr('transform', 'rotate(-45)').style('text-anchor', 'end')
     .attr('dy', '.15em').attr('dx', '-.4em')
@@ -1020,8 +1012,8 @@ function buildTimeline() {
     sel.call(d3.axisLeft(yScale))
       .selectAll('text').style('font-size', TICK_PX + 'px').style('fill', '#1a1a3a')
       .style('cursor', 'pointer')
-      .on('mouseenter', (e, fmt) => bubbleSel.transition().duration(150).attr('opacity', d => d.fmt === fmt ? .95 : .08))
-      .on('mouseleave', () => bubbleSel.transition().duration(150).attr('opacity', .82))
+      .on('mouseenter', (e, fmt) => pics.classed('hot', d => d.fmt === fmt))
+      .on('mouseleave', () => pics.classed('hot', false))
       .on('click', (e, fmt) => openPanel(fmt, nodeToMemes[fmt] || [], 'time', 'format'));
   }
   g.append('g').call(formatAxis);
@@ -1046,9 +1038,10 @@ function buildTimeline() {
     box.scrollLeft = box.scrollWidth;
   }
 
-  revealOnView(wrap, () => bubbleSel.transition()
-    .delay(d => years.indexOf(d.year) * 22).duration(450).ease(d3.easeBackOut)
-    .attr('r', d => rScale(d.count)));
+  dropIn(wrap, pics, d => {
+    const w = Math.max(5, side(d.count));
+    return [xScale(d.year) + (xScale.bandwidth() - w) / 2, yScale(d.fmt) + (yScale.bandwidth() - w) / 2];
+  }, d => years.indexOf(d.year) * 35 + (fmts.length - fmts.indexOf(d.fmt)) * 12);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1111,7 +1104,7 @@ function buildPlatformTimeStacked() {
   const slant = labelSlant((W - left - right) / periods.length * 0.78, periodW);
   const margin = { top: 16, right, bottom: slantDepth(periodW, slant) + 8, left };
   const iW = W - margin.left - margin.right;
-  const iH = H - margin.top - margin.bottom;
+  const room = H - margin.top - margin.bottom;
 
   const rows = periods.map(periodRow => {
     const row = { period: periodRow.period };
@@ -1129,10 +1122,14 @@ function buildPlatformTimeStacked() {
     return row;
   });
 
-  const x = d3.scaleBand()
-    .domain(rows.map(d => d.period))
-    .range([0, iW])
-    .padding(0.22);
+  // 100 pictures to a bar, one for each 1%: as many to a row as gives the largest pictures,
+  // leaving room beside each bar for the percentages (none on phones: tap a platform for its share)
+  const step = iW / rows.length;
+  const beside = step < 100 ? 8 : 44;
+  const across = [4, 5, 10].map(n => ({ n, size: Math.min((step - beside) / n, room * n / 100) })).sort((a, b) => b.size - a.size)[0];
+  const size = across.size;
+  const iH = size * 100 / across.n;
+  const x = d3.scaleBand().domain(rows.map(d => d.period)).range([0, iW]);
 
   const platformColorMap = {
     '4chan':     '#6b9a4b',  // medium green  — 4chan green
@@ -1183,23 +1180,22 @@ function buildPlatformTimeStacked() {
 
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-  // Per ogni piattaforma, disegna i rettangoli in ogni periodo
-  Object.keys(stacked).forEach(platform => {
-    g.append('g')
-      .attr('class', 'layer')
-      .attr('fill', color(platform))
-      .selectAll('rect')
-      .data(stacked[platform].map((d, i) => ({ ...d, key: platform, data: rows[i] })))
-      .join('rect')
-      .attr('x', d => x(d.period))
-      .attr('y', iH)
-      .attr('height', 0)
-      .attr('width', x.bandwidth())
-      .attr('stroke', '#fff')
-      .attr('stroke-width', 1)
-      .attr('pointer-events', d => (d.y1 - d.y0) < 0.001 ? 'none' : 'all')
-      .style('cursor', 'pointer')
-      .on('mouseover', (e, d) => {
+  // Largest remainders turn the shares into whole pictures that add up to the bar
+  const segments = [];
+  rows.forEach(row => {
+    const segs = Object.keys(stacked).map(pf => ({ ...stacked[pf].find(d => d.period === row.period), key: pf }))
+      .filter(d => d.value > 0).sort((a, b) => a.y0 - b.y0);
+    segs.forEach(d => { d.n = Math.floor(d.value * 100); });
+    let left = Math.round(d3.sum(segs, d => d.value) * 100) - d3.sum(segs, d => d.n);
+    [...segs].sort((a, b) => (b.value * 100 % 1) - (a.value * 100 % 1)).forEach(d => { if (left-- > 0) d.n++; });
+    let from = 0;
+    segs.forEach(d => { d.from = from; from += d.n; segments.push(d); });
+  });
+  const barX = d => x(d.period);
+  const layers = g.selectAll('g.layer').data(segments).join('g')
+    .attr('class', 'layer')
+    .style('cursor', 'pointer')
+    .on('mouseover', (e, d) => {
         const proportion = (d.y1 - d.y0) * 100;
         showTip(`<b>${platformLabel(d.platform)}</b><br>${d.period}: <b>${proportion.toFixed(1)}%</b><br><small>Click to browse</small>`, e);
       })
@@ -1229,18 +1225,24 @@ function buildPlatformTimeStacked() {
         }
         openPanel(`${platformLabel(d.platform)} in ${d.period}`, slugs, 'platformTime', 'segment');
       });
-  });
-
-  revealOnView(wrap, () => g.selectAll('.layer rect').transition()
-    .delay(d => x.domain().indexOf(d.period) * 90).duration(600).ease(d3.easeCubicOut)
-    .attr('y', d => y(d.y1))
-    .attr('height', d => Math.max(0, y(d.y0) - y(d.y1))));
+  const pics = layers.selectAll('g.pic').data(d => {
+    const cells = ATLAS.platform ? ATLAS.platform.groups[`${d.period}|${d.platform}`] || [] : [];
+    return d3.range(d.n).map(i => ({ seg: d, at: d.from + i, cell: cells.length ? cells[i % cells.length] : null }));
+  }).join('g').attr('class', 'pic').style('--c', d => color(d.seg.platform));
+  pics.each(function(d) { drawPicture(d3.select(this), 'platform', d.cell, size - (size < 16 ? 1 : 2)); });
+  dropIn(wrap, pics, d => [barX(d.seg) + d.at % across.n * size, iH - (Math.floor(d.at / across.n) + 1) * size],
+    d => rows.findIndex(r => r.period === d.seg.period) * 120 + d.at * 9);
+  if (beside > 8) layers.filter(d => d.n >= 4).append('text')
+    .attr('x', d => barX(d) + across.n * size + 5).attr('y', d => iH - (d.from + d.n / 2) / across.n * size).attr('dy', '.35em')
+    .style('font-size', TICK_PX + 'px').style('font-weight', 600).style('fill', '#141414')
+    .text(d => Math.round(d.value * 100) + '%');
 
   g.append('g')
     .attr('transform', `translate(0,${iH})`)
-    .call(d3.axisBottom(x))
+    .call(d3.axisBottom(x).tickSize(0).tickPadding(9))
     .selectAll('text')
-    .call(slantLabels, slant);
+    .call(slantLabels, slant)
+    .filter(() => !slant).attr('x', -step / 2).style('text-anchor', 'start');   // each name starts under its bar
 
   g.append('g')
     .call(d3.axisLeft(y).ticks(5).tickFormat(d => `${Math.round(d * 100)}%`))
@@ -1251,7 +1253,7 @@ function buildPlatformTimeStacked() {
   g.selectAll('.domain, .tick line').attr('stroke', '#d0d0e0');
 
   // Each platform is a toggle: rows up to 44 px tall when the chart has the height for it
-  const pitch = Math.max(24, Math.min(44, Math.floor((iH - 2 * 18) / platforms.length)));
+  const pitch = Math.max(24, Math.min(44, Math.floor((room - 2 * 18) / platforms.length)));
   const legend = svg.append('g').attr('transform', `translate(${W - margin.right + 24},${margin.top})`);
   platforms.forEach((platform, i) => {
     const y0 = i * pitch;

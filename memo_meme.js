@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    memo_meme.js — site-wide meme touches (loaded on every page)
-   · "Random meme" button in the navbar → a meme card with its name as Impact
-     bottom text, plus Another / Open
+   · "Random meme" button in the navbar → a meme card with its name and
+     properties on white, plus Another / Open
    · Caption banners: page titles become white Impact "top text" over a strip
      of real memes from the corpus
    Reads memes_lite.json (a small index built by build_memes_lite.py).
@@ -82,7 +82,8 @@
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', 'Random meme');
     card.innerHTML =
-      '<figure class="rm-figure"><img alt="" id="rm-img"/><figcaption class="rm-caption" id="rm-name"></figcaption></figure>' +
+      '<div class="rm-figure"><img alt="" id="rm-img"/></div>' +
+      '<p class="rm-name" id="rm-name"></p>' +
       '<div class="rm-meta" id="rm-meta"></div>' +
       '<div class="rm-actions"><button type="button" class="rm-again">Another one</button>' +
       '<a class="rm-open" id="rm-open" href="#">Open entry →</a></div>';
@@ -125,8 +126,8 @@
       img.alt = nameOf(m.s);
       document.getElementById('rm-name').textContent = nameOf(m.s);
       document.getElementById('rm-meta').innerHTML =
-        [m.y, m.f, m.t, m.v ? Number(m.v).toLocaleString() + ' views' : null]
-          .filter(Boolean).map(function(x) { return '<span>' + esc(x) + '</span>'; }).join('');
+        [['hasFormat', m.f], ['created', m.y], ['hasImageType', m.t], ['views', m.v ? Number(m.v).toLocaleString('en') : null]]
+          .filter(function(x) { return x[1]; }).map(function(x) { return '<span>' + x[0] + ' ' + esc(String(x[1])) + '</span>'; }).join('');
       document.getElementById('rm-open').href = memeHref(m.s);
     });
   }
