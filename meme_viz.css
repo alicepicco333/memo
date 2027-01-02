@@ -558,7 +558,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title {
   display: inline-block;
   font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  font-size: clamp(3.4rem, 9vw, 8rem);
+  font-size: clamp(3.4rem, min(14vw, 22vh), 15rem);   /* as large as leaves the pile its room below and beside */
   font-weight: 900;
   line-height: .95;
   letter-spacing: .01em;
@@ -568,7 +568,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-hero .hero-title span + span { margin-top: .08em; }
 .home-hero .hero-tagline {
   max-width: 44ch;
-  font-size: 1.1rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.6rem);
   font-weight: 400;
   letter-spacing: .01em;
   color: var(--muted);
@@ -794,7 +794,7 @@ body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 /* phone, 3 columns: 8 px gutters, square rows */
 @media (max-width: 640px) {
   .home-hero .hero-content { padding: 0 16px; }
-  .home-hero .hero-title { font-size: clamp(2.8rem, 15vw, 4rem); }
+  .home-hero .hero-title { font-size: clamp(2.8rem, 21vw, 7rem); }
   .home-hero .hero-tagline { font-size: .98rem; }
   .collage-sort-title { display: none; }
   .home-hero .hero-images {

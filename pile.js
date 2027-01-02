@@ -68,8 +68,8 @@
     var right = Math.max.apply(null, blocks.map(function(b) { return b.right; }));
     var bottom = Math.max.apply(null, blocks.map(function(b) { return b.bottom; }));
     sides = [[0, left], [right, W]].filter(function(s) { return s[1] - s[0] > size * 1.6; });
-    var beside = sides.reduce(function(sum, s) { return sum + s[1] - s[0]; }, 0) * H * 0.5;
-    var under = (sides.length ? right - left : W) * Math.max(0, H - bottom) * 0.8;
+    var beside = sides.reduce(function(sum, s) { return sum + s[1] - s[0]; }, 0) * H * 0.38;   // kept low: a narrow column would grow a tower
+    var under = sides.length ? (right - left) * Math.max(0, H - bottom) * 1.1 : W * Math.max(0, H - bottom) * 0.8;
     var area = (under + beside) * 0.74;
     size = Math.max(size, Math.sqrt(area / shapes.length));   // a tall screen gets larger cutouts, not a thin pile
     var count = Math.round(area / (size * size));
@@ -81,7 +81,7 @@
       var w = s.w * k, h = s.h * k, pad = Math.hypot(w, h) / 2;
       var from = pad, to = W - pad;                       // a narrow screen has no room beside the title
       if (sides.length) {
-        var column = Math.random() < under / (under + beside) ? [left, right] : sides[i % sides.length];
+        var column = (i + 0.5) * under / (under + beside) % 1 < under / (under + beside) ? [left, right] : sides[i % sides.length];
         from = column[0] + pad;
         to = column[1] - pad;
       }
