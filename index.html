@@ -11,8 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
-  <link rel="stylesheet" href="meme_viz.css?v=5"/>
-  <script>document.documentElement.dataset.hero = new URLSearchParams(location.search).get('hero') || 'a';   // three compositions to choose from: ?hero=a, b, c</script>
+  <link rel="stylesheet" href="meme_viz.css?v=6"/>
 </head>
 <body class="home-page">
   <nav class="topnav" id="topnav">
@@ -31,13 +30,9 @@
     <section class="viz-section hero-section home-hero" id="sec-hero">
       <div class="hero-content">
         <h1 class="hero-title"><span><b>THE</b> <b>MEME</b></span> <span><b>ONTOLOGY</b></span></h1>
-        <a class="hero-cta" href="visualizations.html">Explore 5,000 memes <span aria-hidden="true">→</span></a>
         <div class="pile" id="pile" aria-hidden="true"></div>
-        <div class="pile pile-front" id="pile-front" aria-hidden="true"></div>
-        <div class="pile-foot">
-          <div class="pile-years" id="pile-years" hidden></div>
-          <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
-        </div>
+        <div class="pile-years" id="pile-years" hidden></div>
+        <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
       </div>
       <div class="collage-sort" role="group" aria-label="Arrange the collage">
         <button type="button" data-sort="shuffle" class="active" aria-pressed="true">Shuffle</button>
@@ -152,14 +147,14 @@
         });
       }
 
-      // over the cutout; under it where the caption would cover the title or the button
+      // over the cutout; under it where the caption would cover the title or the menu
       function placeOnPile() {
         tipFrame = 0;
         if (!tipTile || !tipTile.isConnected) return hideTip();
         var r = tipTile.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
         var x = Math.max(8, Math.min(r.left + (r.width - w) / 2, document.documentElement.clientWidth - w - 8));
         var y = r.top - h - 2;
-        var covers = Array.prototype.some.call(document.querySelectorAll('.topnav, .hero-title, .hero-cta'), function(el) {
+        var covers = Array.prototype.some.call(document.querySelectorAll('.topnav, .hero-title'), function(el) {
           var b = el.getBoundingClientRect();
           return x < b.right && x + w > b.left && y < b.bottom && y + h > b.top;
         });

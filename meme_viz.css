@@ -542,8 +542,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 
 
 /* ══ HOME ═══════════════════════════════════════════════════════════════════
-   A poster first, then a working wall: the centred title over a pile of
-   falling cutouts, a pause, then memes at two sizes with the Arrange
+   A poster first, then a working wall: cutouts piling up on a title that
+   runs from margin to margin, a pause, then memes at two sizes with the Arrange
    controls on the same left edge. */
 .home-main { padding-top: 0; }
 .home-hero {
@@ -558,95 +558,68 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   background: var(--bg);
 }
 
-/* hero: the first screen is the poster alone. Title and button stand on clean paper; the
-   cutouts (pile.js) fall behind them and settle in a low heap on the ground line, a few land on top
-   of the title; the strip under the line is the foot of the screen; after a 64 px pause Arrange and the wall follow */
+/* hero: the first screen is the poster alone. The title stands at its foot, from margin to margin (pile.js sets
+   the exact size), and is the ground the cutouts fall on; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
+  --foot: 28px;                          /* under the letters: the same margin as at the sides, and the years */
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 28px;
-  height: calc(100vh - var(--nav-h) - 4px);     /* 4 px under the bar; the line is the foot of the first screen */
+  align-items: flex-start;
+  justify-content: flex-end;
+  container-type: inline-size;
+  height: calc(100vh - var(--nav-h) - 4px);
   height: calc(100svh - var(--nav-h) - 4px);
-  min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
+  min-height: 460px;                     /* short windows scroll rather than squeeze the poster */
   margin-bottom: 64px;
-  /* the middle of the title (6.84vw) with its gap and button (84px) stands 39% down the screen, just above the heap */
-  padding: max(20px, calc(39vh - var(--nav-h) - 4px - (6.84vw + 84px) / 2)) 20px 0;
-  --foot: 44px;                          /* the strip under the ground line: years and the pile's button */
-  overflow: visible;
-  text-align: center;
+  padding: 0 var(--edge) var(--foot);
 }
-.home-hero .hero-title, .home-hero .hero-cta { position: relative; z-index: 3; }
 .home-hero .hero-title {
-  display: inline-block;
+  position: relative;
+  z-index: 3;
+  margin: 0;
   font-family: var(--impact);
-  font-size: min(7.2vw, 24vh);           /* one line */
+  font-size: calc((100cqw - 2 * var(--edge)) / 8.2);
   font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
-  line-height: .95;
-  letter-spacing: .025em;                /* each letter keeps its own outline */
-  color: var(--ink);                     /* solid: it leads by being dark, the memes by their colour */
-  -webkit-text-stroke: 8px var(--bg);    /* a paper edge outside the letters, for the moment a cutout falls past */
-  paint-order: stroke fill;
+  line-height: .8;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: var(--ink);
 }
-.home-hero .hero-title { white-space: nowrap; }
 .home-hero .hero-title b { display: inline-block; font-weight: 400; }
-/* the opening: each word slides up into its line from behind a straight edge, the button fades in, and then the
+/* the opening: each word slides up into its line from behind a straight edge, and then the
    memes fall (pile.js waits for this to end) */
 @media (prefers-reduced-motion: no-preference) {
   .home-hero .hero-title b { animation: word-in .7s cubic-bezier(.16, 1, .3, 1) backwards; }
   .home-hero .hero-title b + b { animation-delay: .1s; }
   .home-hero .hero-title span + span b { animation-delay: .2s; }
-  .home-hero .hero-cta { animation: cta-in .3s ease-out .6s backwards; }
 }
 @keyframes word-in {
   from { transform: translateY(100%); clip-path: inset(0 0 100%); }
   to { transform: none; clip-path: inset(0); }
 }
-@keyframes cta-in { from { opacity: 0; } }
-.home-hero .hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin: 8px 0 0;
-  padding: 0 24px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform .14s cubic-bezier(.23, 1, .32, 1);
-}
-.home-hero .hero-cta:hover { background: #3a3733; }
-.home-hero .hero-cta:active { transform: scale(.97); }
-.home-hero .hero-cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-/* the pile: cutouts moved by pile.js, stacking on the ground line under and beside the title. The layer takes
+/* the pile: cutouts moved by pile.js, stacking on the title's letters. The layer takes
    the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
 .pile { position: absolute; inset: 0 0 var(--foot); z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
 .cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 .cutout.captioned { z-index: 1; }
 .cutout.captioned img { transform: scale(1.14); }
-/* cutouts that sit on the title are drawn before the letters; #pile still takes the pointer for them */
 .pile, .home-hero .hero-title, .home-hero .hero-title span { transition: none !important; }   /* measured the moment they change */
-.pile-front { z-index: 4; pointer-events: none; }
-/* the ground line and the strip under it */
-.pile-foot { position: absolute; inset: auto 0 0; z-index: 3; height: var(--foot); border-top: 1px solid var(--ink); background: var(--bg); }
 /* the heap sorted by year: one label under each stack, a tick where the stack begins */
-.pile-years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 28px; }
+.pile-years { position: absolute; inset: auto 0 0; z-index: 3; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--foot); }
 .pile-years[hidden] { display: none; }
 .pile-years span { padding: 7px 0 0 10px; font-size: .875rem; font-weight: 600; line-height: 21px; text-align: left; font-variant-numeric: tabular-nums; }
 .pile-years span:first-child { padding-left: var(--edge); }
 .pile-years span + span { border-left: 1px solid var(--ink); }
-/* stop, sort, or drop again */
+/* stop, sort, or drop again: under the menu, on its right edge */
 .pile-btn {
   position: absolute;
-  bottom: 0;
+  top: 0;
   right: 0;
+  z-index: 4;
   min-height: 44px;
   padding: 0 var(--edge) 0 16px;
   border: 0;
@@ -660,38 +633,6 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   cursor: pointer;
 }
 .pile-btn:hover { text-decoration-thickness: 2px; }
-
-/* ── Three compositions to choose from (?hero=a, b, c) ── */
-html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-content { container-type: inline-size; align-items: flex-start; gap: 0; padding: 0 var(--edge); text-align: left; }
-html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-title { margin: 0; line-height: .8; letter-spacing: .01em; -webkit-text-stroke: 0; }
-html:is([data-hero=a], [data-hero=b], [data-hero=c]) .home-hero .hero-cta { margin: 0; }
-/* a: the title is the ground, margin to margin */
-html[data-hero=a] .home-hero .hero-content { --foot: 104px; justify-content: flex-end; padding-bottom: var(--foot); }
-html[data-hero=a] .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / var(--fit, 8.2)); }
-html[data-hero=a] .home-hero .hero-cta { position: absolute; left: var(--edge); bottom: 16px; z-index: 5; }
-html[data-hero=a] .pile-foot { border: 0; padding-top: 8px; }
-html[data-hero=a] .pile-btn { bottom: 18px; }
-/* b: a small title, large memes */
-html[data-hero=b] .home-hero .hero-content { --foot: 44px; flex-direction: row; justify-content: space-between; padding-top: 28px; }
-html[data-hero=b] .home-hero .hero-title { font-size: clamp(2.6rem, 4.6cqw, 5.5rem); line-height: .96; }
-html[data-hero=b] .home-hero .hero-title span { display: block; margin: 0; }
-/* c: two halves */
-html[data-hero=c] .home-hero .hero-content { --foot: 72px; justify-content: flex-end; gap: 28px; padding-bottom: calc(var(--foot) + 24px); }
-html[data-hero=c] .home-hero .hero-title { font-size: min(11.6cqw, 23vh); line-height: .9; }
-html[data-hero=c] .home-hero .hero-title :is(span, b) { display: block; width: max-content; margin: 0; }
-html[data-hero=c] .pile { left: 52%; }
-html[data-hero=c] .pile-foot { left: 52%; }
-html[data-hero=c] .pile-years span:first-child { padding-left: 0; }
-@media (max-width: 1240px) { html:is([data-hero=b], [data-hero=c]) .home-hero .hero-content { --foot: 72px; } }
-@media (max-width: 768px) {
-  html[data-hero=a] .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / var(--fit, 4.2)); line-height: .88; }
-  html[data-hero=a] .home-hero .hero-title span { display: block; margin: 0; }
-  html[data-hero=b] .home-hero .hero-content { flex-direction: column; justify-content: flex-start; gap: 20px; }
-  html[data-hero=c] .home-hero .hero-content { justify-content: flex-start; padding-top: 12px; gap: 20px; }
-  html[data-hero=c] .home-hero .hero-title { font-size: 22cqw; }
-  html[data-hero=c] :is(.pile, .pile-foot) { left: 0; }
-}
-@media (max-width: 1240px) { .home-hero .hero-content { --foot: 72px; } }   /* the years get their own row */
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {
@@ -844,15 +785,13 @@ body.collage-done .home-hero .hero-images {
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-last-child(-n+13) { grid-column: auto; grid-row: auto; }
 @media (max-width: 768px) {
   .home-hero { padding: calc(var(--nav-h) + 32px) 0 0; }
-  /* phones: the title block first, the pile below it, the ground line at the foot of the first screen */
-  .home-hero .hero-content { height: calc(100vh - var(--nav-h) - 32px); height: calc(100svh - var(--nav-h) - 32px); justify-content: flex-start; padding-bottom: 0; }
+  /* the title takes two lines, each from margin to margin */
+  .home-hero .hero-content { height: calc(100vh - var(--nav-h) - 32px); height: calc(100svh - var(--nav-h) - 32px); }
+  .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / 4.2); line-height: .88; }
+  .home-hero .hero-title span { display: block; width: max-content; }
 }
 /* phone, 3 columns, square rows */
 @media (max-width: 640px) {
-  .home-hero .hero-content { padding: max(0px, calc(39vh - var(--nav-h) - 32px - (32vw + 84px) / 2)) 16px 0; }
-  .home-hero .hero-title { font-size: clamp(2.6rem, 17vw, 6.4rem); }      /* two lines on a phone */
-  .home-hero .hero-title span { display: block; }
-  .home-hero .hero-title span + span { margin-top: .02em; }
   .collage-sort button { font-size: 1rem; }
   .collage-sort button.active { font-size: 1.05rem; }
 
@@ -862,7 +801,7 @@ body.collage-done .home-hero .hero-images {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-tile img, .cutout img, .home-hero .hero-cta { transition: none; }
+  .home-tile img, .cutout img { transition: none; }
 }
 
 
