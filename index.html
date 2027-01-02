@@ -30,9 +30,10 @@
     <section class="viz-section hero-section home-hero" id="sec-hero">
       <div class="hero-content">
         <h1 class="hero-title"><span>THE MEME</span><span>ONTOLOGY</span></h1>
-        <p class="hero-tagline">5,000 Know Your Meme entries, modelled as an OWL&nbsp;2 knowledge graph</p>
+        <p class="hero-tagline"><span>5,000 Know Your Meme entries, modelled as an OWL&nbsp;2 knowledge graph</span></p>
         <a class="hero-cta" href="visualizations.html">Explore the visualizations <span aria-hidden="true">→</span></a>
         <div class="pile" id="pile" aria-hidden="true"></div>
+        <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
       </div>
       <div class="collage-sort" role="group" aria-label="Arrange the collage">
         <span class="collage-sort-title">Arrange</span>
@@ -122,7 +123,7 @@
       }
 
       // the edges it draws, named as in the ontology (meme_ontology.ttl)
-      function triplesOf(item) {
+      function triplesOf(item, onPile) {
         var rows = [];
         if (item.type === 'variant') {
           if (item.parentName) rows.push(['isVariantOf', item.parentName]);
@@ -131,7 +132,8 @@
         } else {
           if (item.format) rows.push(['hasFormat', item.format]);
           if (item.year) rows.push(['created', item.year]);
-          if (item.imageType) rows.push(['hasImageType', item.imageType]);
+          // the classifier typed the entry's own image, which is not always the picture that was cut out
+          if (item.imageType && !onPile) rows.push(['hasImageType', item.imageType]);
           if (item.views > 0) rows.push(['views', shortCount(item.views)]);
         }
         return rows;
@@ -172,8 +174,8 @@
       // a dot for each value (coloured like the Knowledge-graph walk where the walk has the property),
       // and each value written as a triple, "property · value"
       var TIP_DOT = { hasFormat: '#c8742a', hasImageType: '#8e5cc9' };
-      function drawTip(item, img) {
-        var rows = triplesOf(item);
+      function drawTip(item, img, onPile) {
+        var rows = triplesOf(item, onPile);
         var PAD = 16, R = 30, PITCH = 28, CAP = 40;          // CAP: the caption's band
         var block = rows.length ? PITCH * (rows.length - 1) : 0;
         var gh = Math.max(2 * R + 8, block + 20);            // the graph's band
@@ -238,7 +240,7 @@
         var img = tile.querySelector('img');
         if (!item || !img) return;
         ensureTip();
-        if (tile !== tipTile) drawTip(item, img);
+        if (tile !== tipTile) drawTip(item, img, tile.classList.contains('cutout'));
         tipTile = tile;
         tipMode = mode;
         tip.classList.add('show');

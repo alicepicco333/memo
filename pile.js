@@ -11,6 +11,7 @@
 
   var layer = document.getElementById('pile');
   var textParts = document.querySelectorAll('.home-hero .hero-title, .home-hero .hero-tagline, .home-hero .hero-cta');
+  var button = document.getElementById('pile-btn');
   if (!layer || !window.planck) return;
 
   var PX = 60;                 // pixels in a metre
@@ -69,7 +70,7 @@
     var under = right * Math.max(0, H - bottom) * 0.62;  // room under the title block
     room = W - right < size * 1.6 ? 0 : W - right;
     edge = right;
-    var beside = room * H * 0.64;                        // and next to it
+    var beside = room * H * 0.52;                        // and next to it
     var area = (room ? under + beside : W * Math.max(0, H - bottom) * 0.8) * 0.74;
     size = Math.max(size, Math.sqrt(area / shapes.length));   // a tall screen gets larger cutouts, not a thin pile
     var count = Math.round(area / (size * size));
@@ -91,7 +92,7 @@
     var a = document.createElement('a');
     a.className = 'cutout';
     a.href = 'visualizations.html#meme/' + encodeURIComponent(q.shape.s);
-    a.tabIndex = -1;                                // the wall and the dataset carry the keyboard links
+    a.tabIndex = -1;                                // the dataset page is the keyboard's way to every meme
     a.dataset.key = 'meme:' + q.shape.s;
     a.style.width = q.w + 'px';
     a.style.height = q.h + 'px';
@@ -196,8 +197,9 @@
       spare -= STEP;
     }
     draw(spare / STEP);
-    if (!resting()) run();          // a settled pile costs nothing
-    else draw(1);
+    if (!resting()) return run();
+    draw(1);                        // a settled pile costs nothing
+    label(false);
   }
   function run() {
     if (frame || !onScreen || !world) return;
@@ -206,6 +208,26 @@
       tick(now);
     });
   }
+
+  // the button stops the fall while it lasts (the pile jumps to its rest), then offers another one
+  var falling = false;
+  function label(on) {
+    falling = on;
+    button.hidden = false;
+    button.textContent = on ? 'Stop the memes' : 'Drop them again';
+  }
+  function finish() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    for (var i = 0; i < 900 && !(i > 60 && resting()); i++) step();
+    items.forEach(function(it) { it.body.setAwake(false); });
+    draw(1);
+    label(false);
+  }
+  button.addEventListener('click', function() {
+    if (falling) finish();
+    else start(still.matches);
+  });
 
   function start(settled) {
     if (frame) cancelAnimationFrame(frame);
@@ -216,12 +238,8 @@
     clock = spare = quiet = 0;
     buildRoom();
     plan();
-    if (settled) {
-      for (var i = 0; i < 900 && !(i > 60 && resting()); i++) step();
-      items.forEach(function(it) { it.body.setAwake(false); });
-      draw(1);
-      return;
-    }
+    if (settled) return finish();
+    label(true);
     last = performance.now();
     run();
   }

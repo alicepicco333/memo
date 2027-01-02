@@ -155,7 +155,7 @@ a { text-underline-offset: 3px; }
   .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; letter-spacing: .03em; }
 }
 @media (min-width: 769px) and (max-width: 999px) {
-  .rm-btn { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
+  .rm-btn { flex: 0 0 44px; width: 44px; margin-right: -4.5px; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
 }
 .topnav-link {
@@ -273,7 +273,7 @@ a { text-underline-offset: 3px; }
   }
   .topnav-links::-webkit-scrollbar { display: none; }
   .topnav-link { flex-shrink: 0; justify-content: center; white-space: nowrap; }
-  .rm-btn { position: absolute; top: 2px; right: 4px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
+  .rm-btn { position: absolute; top: -2px; right: 1.5px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
   .rm-card { left: 12px; right: 12px; width: auto; }
 }
@@ -529,8 +529,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 
 /* hero: the first screen is the poster alone. Title, tagline and button stand on the page's left edge,
-   24 and 32 apart; the cutouts (pile.js) fall behind them and stack on the ground line, which is the
-   foot of the screen; after a 64 px pause Arrange and the wall follow */
+   24 and 32 apart; the cutouts (pile.js) fall behind them and stack on the ground line, just
+   above the foot of the screen; after a 48 px pause Arrange and the wall follow */
 .home-hero .hero-content {
   position: relative;
   z-index: 2;
@@ -538,10 +538,10 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
-  height: calc(100vh - var(--nav-h));
-  height: calc(100svh - var(--nav-h));
-  min-height: 560px;                     /* short windows scroll rather than squeeze the poster */
-  margin-bottom: 64px;
+  height: calc(100vh - var(--nav-h) - 96px);    /* 96 px: the floor and the Arrange row show under it */
+  height: calc(100svh - var(--nav-h) - 96px);
+  min-height: 496px;                     /* short windows scroll rather than squeeze the poster */
+  margin-bottom: 48px;
   padding: 48px var(--edge) 0;
   border-bottom: 1px solid var(--ink);   /* the ground line: the floor the cutouts stack on */
 }
@@ -565,6 +565,12 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   color: var(--muted);
   text-wrap: balance;
 }
+.home-hero .hero-tagline span {          /* paper behind the words: cutouts pass behind them and they stay readable */
+  padding: 2px 0;
+  background: var(--bg);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .home-hero .hero-cta {
   display: inline-flex;
   align-items: center;
@@ -586,6 +592,24 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .pile { position: absolute; inset: 0; z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
 .cutout img { display: block; width: 100%; height: 100%; }
+/* stop, or drop again: a text action just under the ground line, its words ending on the page's right edge */
+.pile-btn {
+  position: absolute;
+  top: 100%;
+  right: var(--edge);
+  z-index: 3;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.pile-btn:hover { text-decoration-thickness: 2px; }
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {
@@ -720,6 +744,7 @@ body.collage-done .home-hero .hero-images {
 }
 
 /* tablet, 4 columns: square rows, one large tile in every 7 */
+@media (min-width: 641px) and (max-width: 1024px) { .home-hero .hero-title { font-size: clamp(4rem, 13vw, 8rem); } }
 @media (max-width: 980px) {
   .home-hero .hero-images {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -43,10 +43,10 @@ PICKS = {
     'mike-wazowski-sulley-face-swap': 'isnet', 'mr-incredible-becoming-uncanny': 'isnet',
     'nerd-emoji': 'isnet', 'shocked-turtle-huh': 'isnet',
     'squidward-trying-to-sleep': 'isnet', 'swole-doge-vs-cheems': 'isnet', 'terrified-noot-noot': 'isnet',
-    'thumbs-up-crying-cat': 'isnet', 'tired-spongebob': 'isnet', 'tralalero-tralala': 'isnet',
+    'tired-spongebob': 'isnet', 'tralalero-tralala': 'isnet',
     'youve-been-gnomed': 'isnet',
     'big-brain-wojak': 'anime', 'grug-wojak': 'anime', 'shroomjak-mushroom-wojak': 'anime',
-    '30-year-old-boomer': 'flood', 'bongo-cat': 'flood', 'copium': 'flood', 'fat-yoshi': 'flood',
+    'copium': 'flood', 'fat-yoshi': 'flood',
     'pepelaugh': 'flood', 'poggers': 'flood', 'sans': 'flood', 'shadow-wizard-money-gang': 'flood',
     't-pose': 'flood', 'tbh-autism-creature-yippee': 'flood', 'the-weighted-companion-cube': 'flood',
 }
