@@ -199,7 +199,7 @@ a { text-underline-offset: 3px; }
 .rm-btn svg circle { fill: currentColor; stroke: none; }
 .rm-btn:hover svg { transform: rotate(-12deg); transition: transform .2s; }
 /* open: the label takes the selected state (Impact), like the current page */
-.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: .85rem; letter-spacing: .05em; }
+.rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: .85rem; font-weight: 400; letter-spacing: .05em; }
 .rm-card {
   position: fixed;
   top: calc(var(--nav-h) + 10px);
@@ -226,9 +226,10 @@ a { text-underline-offset: 3px; }
   text-align: center;
   text-transform: uppercase;
   color: #fff;
-  -webkit-text-stroke: 1.5px #000;
+  letter-spacing: .03em;
+  -webkit-text-stroke: 2px var(--ink);   /* 1 px shows; the soft shadow does the rest on pale images */
   paint-order: stroke fill;
-  text-shadow: 0 2px 0 #000;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
 }
 .rm-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px 0; font-size: .66rem; color: var(--muted); }
 .rm-actions { display: flex; gap: 8px; padding: 10px 12px 12px; }
@@ -559,10 +560,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   font-size: clamp(3.4rem, min(19vw, 24vh), 18rem);   /* as large as leaves the pile its room below */
   font-weight: 400;                      /* Impact has one weight: anything bolder is smeared by the browser */
   line-height: .95;
-  letter-spacing: .01em;                 /* neighbouring letters share one black line */
+  letter-spacing: .025em;                /* each letter keeps its own outline */
   color: #fff;                           /* a meme caption: white letters, black outline, readable over any cutout */
-  -webkit-text-stroke: .08em var(--ink);
-  paint-order: stroke fill;
+  -webkit-text-stroke: .02em var(--ink); /* thin, and drawn over the letter's edge so it never fattens it */
 }
 .home-hero .hero-title span { display: block; }
 .home-hero .hero-title span + span { margin-top: .02em; }
@@ -730,7 +730,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   color: #fff;
   font-family: var(--impact);
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .04em;
   text-transform: uppercase;
   box-shadow: 0 0 0 2px var(--bg);
@@ -752,6 +752,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   color: #fff;
   text-align: center;
   paint-order: stroke fill;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
   pointer-events: none;
 }
 .meme-cap.on-pile { position: fixed; top: 0; right: auto; bottom: auto; z-index: 90; width: max-content; max-width: 270px; padding: 4px 6px; }
@@ -760,20 +761,20 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   font-family: var(--impact);
   font-weight: 400;
   line-height: 1.08;
-  letter-spacing: .02em;
+  letter-spacing: .03em;
   text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: break-word;
-  -webkit-text-stroke: .16em var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
 }
 .meme-cap-prop {
   display: block;
   margin-top: 4px;
   font-family: var(--ui);
   font-size: .9rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
-  -webkit-text-stroke: 3.5px var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
 }
 .meme-cap-prop span { font-weight: 500; }
 
