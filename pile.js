@@ -25,8 +25,7 @@
   var shapes = [], world, ground, items = [], queue = [], blocks = [];
   var W = 0, H = 0, clock = 0, spare = 0, last = 0, frame = 0, onScreen = true;
   var drag = null, quiet = 0;  // quiet: seconds since the last drop or grab
-  var room = 0;                // px beside the title block, 0 when a cutout does not fit there
-  var edge = 0;                // the title block's right side
+  var sides = [];              // the free columns beside the title block: [from, to] in px, when a cutout fits
 
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -56,8 +55,8 @@
       var range = document.createRange();
       range.selectNodeContents(el);
       var r = el.classList.contains('hero-cta') ? el.getBoundingClientRect() : range.getBoundingClientRect();
-      var b = { right: r.right - box.left + CLEAR, bottom: r.bottom - box.top + CLEAR };
-      wall(-400, -9000, 400 + b.right, 9000 + b.bottom, TEXT);
+      var b = { left: r.left - box.left - CLEAR, right: r.right - box.left + CLEAR, bottom: r.bottom - box.top + CLEAR };
+      wall(b.left, -9000, b.right - b.left, 9000 + b.bottom, TEXT);
       return b;
     });
   }
@@ -65,13 +64,13 @@
   /* ── How many, how large, and where they fall ── */
   function plan() {
     var size = Math.max(72, Math.min(W * 0.085, 150));   // side of a square with the cutout's area
+    var left = Math.min.apply(null, blocks.map(function(b) { return b.left; }));
     var right = Math.max.apply(null, blocks.map(function(b) { return b.right; }));
     var bottom = Math.max.apply(null, blocks.map(function(b) { return b.bottom; }));
-    var under = right * Math.max(0, H - bottom) * 0.62;  // room under the title block
-    room = W - right < size * 1.6 ? 0 : W - right;
-    edge = right;
-    var beside = room * H * 0.52;                        // and next to it
-    var area = (room ? under + beside : W * Math.max(0, H - bottom) * 0.8) * 0.74;
+    sides = [[0, left], [right, W]].filter(function(s) { return s[1] - s[0] > size * 1.6; });
+    var beside = sides.reduce(function(sum, s) { return sum + s[1] - s[0]; }, 0) * H * 0.5;
+    var under = (sides.length ? right - left : W) * Math.max(0, H - bottom) * 0.8;
+    var area = (under + beside) * 0.74;
     size = Math.max(size, Math.sqrt(area / shapes.length));   // a tall screen gets larger cutouts, not a thin pile
     var count = Math.round(area / (size * size));
     var picks = shuffle(shapes.slice(0, FIRST)).concat(shuffle(shapes.slice(FIRST)));
@@ -81,8 +80,11 @@
       k = Math.min(k, size * 1.75 / Math.max(s.w, s.h));
       var w = s.w * k, h = s.h * k, pad = Math.hypot(w, h) / 2;
       var from = pad, to = W - pad;                       // a narrow screen has no room beside the title
-      if (room && Math.random() < under / (under + beside)) to = right - pad;
-      else if (room) from = right + pad;
+      if (sides.length) {
+        var column = Math.random() < under / (under + beside) ? [left, right] : sides[i % sides.length];
+        from = column[0] + pad;
+        to = column[1] - pad;
+      }
       return { shape: s, k: k, w: w, h: h, x: to > from ? from + Math.random() * (to - from) : (from + to) / 2,
         y: -pad - 20, at: i * DROP_EVERY };
     });
@@ -132,7 +134,8 @@
       var box = f.getAABB(0);
       if (!box) return;
       for (var i = 0; i < blocks.length; i++) {
-        if (box.lowerBound.x * PX < blocks[i].right && box.lowerBound.y * PX < blocks[i].bottom) return waitBehind(item);
+        if (box.upperBound.x * PX > blocks[i].left && box.lowerBound.x * PX < blocks[i].right &&
+            box.lowerBound.y * PX < blocks[i].bottom) return waitBehind(item);
       }
     }
     item.solid = true;
@@ -149,9 +152,9 @@
     world.destroyBody(item.body);
     item.el.remove();
     items.splice(items.indexOf(item), 1);
-    if (!room) return;
-    var pad = Math.hypot(item.w, item.h) / 2;
-    item.q.x = Math.max(edge + pad, edge + room * (0.3 + Math.random() * 0.6) - pad / 2);
+    if (!sides.length) return;
+    var s = sides[Math.floor(Math.random() * sides.length)], pad = Math.min(Math.hypot(item.w, item.h), s[1] - s[0]) / 2;
+    item.q.x = s[0] + pad + Math.random() * (s[1] - s[0] - 2 * pad);
     item.q.at = clock;
     queue.push(item.q);
   }

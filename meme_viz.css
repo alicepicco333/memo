@@ -34,9 +34,7 @@
   --panel-w:   400px;
   --dot-nav-w: 208px;
   --nav-h:     48px;
-  --edge:      24px;      /* the page's left and right edge: bar, titles, wall and footer all start here */
 }
-@media (max-width: 1024px) { :root { --edge: 16px; } }
 
 html { scroll-behavior: smooth; }
 
@@ -110,7 +108,7 @@ a { text-underline-offset: 3px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 calc(var(--edge) - 10px) 0 var(--edge);   /* the last label ends on the edge */
+  padding: 0 16px 0 24px;
   background: var(--bg);
 }
 /* a hairline only once content scrolls under the bar (browsers without scroll-linked animation keep none) */
@@ -155,7 +153,7 @@ a { text-underline-offset: 3px; }
   .topnav-link { min-width: 44px; justify-content: center; padding: 0 7px; letter-spacing: .03em; }
 }
 @media (min-width: 769px) and (max-width: 999px) {
-  .rm-btn { flex: 0 0 44px; width: 44px; margin-right: -4.5px; padding: 0; justify-content: center; }
+  .rm-btn { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
 }
 .topnav-link {
@@ -262,20 +260,23 @@ a { text-underline-offset: 3px; }
     gap: 4px;
     padding: 10px 0 0;
   }
-  .topnav-brand { padding: 0 var(--edge); font-size: 1.1rem; }
+  .topnav-brand { padding: 0 16px; font-size: 1.1rem; }
   .topnav-links {
     gap: 2px;
     margin-left: 0;
-    padding: 0 calc(var(--edge) - 11px);   /* the links keep 11 px of padding: their text lands on the edge */
+    padding: 0 12px;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
   .topnav-links::-webkit-scrollbar { display: none; }
   .topnav-link { flex-shrink: 0; justify-content: center; white-space: nowrap; }
-  .rm-btn { position: absolute; top: -2px; right: 1.5px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
+  .rm-btn { position: absolute; top: 2px; right: 4px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
   .rm-card { left: 12px; right: 12px; width: auto; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .topnav { padding: 0 16px; }
 }
 /* tablets: the name sits on two lines on purpose, set tight */
 @media (min-width: 769px) and (max-width: 1023px) {
@@ -304,7 +305,9 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 32px;
-  padding: 48px var(--edge) 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 32px 28px;
 }
 .site-footer-brand {
   display: inline-block;
@@ -326,13 +329,16 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  padding: 0 var(--edge) 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px 22px;
   font-size: .78rem;
   color: #8a8378;
 }
 @media (max-width: 768px) {
-  .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px var(--edge) 24px; }
+  .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px 16px 20px; }
   .site-footer-about { grid-column: 1 / -1; }
+  .site-footer-base { padding: 0 16px 20px; }
 }
 
 
@@ -507,14 +513,14 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   .viz-section { overflow: visible; padding: 12px 16px 28px; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
-  .viz-section { padding: 20px var(--edge); }
+  .viz-section { padding: 20px 14px; }
 }
 
 
 /* ══ HOME ═══════════════════════════════════════════════════════════════════
-   A poster first, then a working wall: the title on the page's left edge over
-   a pile of falling cutouts, a pause, then memes at two sizes with the Arrange
-   controls on the same edge. */
+   A poster first, then a working wall: the centred title over a pile of
+   falling cutouts, a pause, then memes at two sizes with the Arrange
+   controls on the wall's own edge. */
 .home-main { padding-top: 0; }
 .home-hero {
   position: relative;
@@ -524,26 +530,29 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   justify-content: center;
   min-height: 100vh;
   overflow: visible;
-  padding: var(--nav-h) 0 0;
+  padding: calc(var(--nav-h) + 4px) 0 0;
   background: var(--bg);
 }
 
-/* hero: the first screen is the poster alone. Title, tagline and button stand on the page's left edge,
-   24 and 32 apart; the cutouts (pile.js) fall behind them and stack on the ground line, just
-   above the foot of the screen; after a 48 px pause Arrange and the wall follow */
+/* hero: the first screen is the poster alone. Title, tagline and button (24 / 32 apart) sit in the
+   middle; the cutouts (pile.js) fall behind them and stack on the ground line, which is the
+   foot of the screen, so scrolling starts on the line; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 24px;
-  height: calc(100vh - var(--nav-h) - 96px);    /* 96 px: the floor and the Arrange row show under it */
-  height: calc(100svh - var(--nav-h) - 96px);
-  min-height: 496px;                     /* short windows scroll rather than squeeze the poster */
-  margin-bottom: 48px;
-  padding: 48px var(--edge) 0;
+  height: calc(100vh - var(--nav-h) - 4px);     /* 4 px under the bar; the line is the foot of the first screen */
+  height: calc(100svh - var(--nav-h) - 4px);
+  min-height: 520px;                             /* short windows scroll rather than squeeze the poster */
+  margin-bottom: 64px;
+  padding: 0 20px 72px;
   border-bottom: 1px solid var(--ink);   /* the ground line: the floor the cutouts stack on */
+  overflow: visible;
+  text-align: center;
 }
 .home-hero .hero-title, .home-hero .hero-tagline, .home-hero .hero-cta { position: relative; z-index: 3; }
 .home-hero .hero-title {
@@ -587,16 +596,16 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 .home-hero .hero-cta:hover { background: #3a3733; }
 
-/* the pile: cutouts moved by pile.js. The layer takes the pointer (a grab follows a cutout's outline, not
-   its box); a vertical swipe still scrolls the page */
+/* the pile: cutouts moved by pile.js, stacking on the ground line under and beside the title. The layer takes
+   the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
 .pile { position: absolute; inset: 0; z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
 .cutout img { display: block; width: 100%; height: 100%; }
-/* stop, or drop again: a text action just under the ground line, its words ending on the page's right edge */
+/* stop, or drop again: a text action just under the ground line, on the wall's right edge */
 .pile-btn {
   position: absolute;
-  top: 100%;
-  right: var(--edge);
+  top: calc(100% + 1px);
+  right: 48px;
   z-index: 3;
   min-height: 44px;
   border: 0;
@@ -610,6 +619,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   cursor: pointer;
 }
 .pile-btn:hover { text-decoration-thickness: 2px; }
+@media (max-width: 980px) { .pile-btn { right: 32px; } }
+@media (max-width: 640px) { .pile-btn { right: 16px; } }
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {
@@ -619,7 +630,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   align-items: center;
   gap: 2px;
   width: max-content;
-  margin: 0 var(--edge) 8px;
+  margin: 0 auto 8px;
 }
 .collage-sort-title { padding: 0 10px 0 0; font-size: 1rem; font-weight: 500; color: var(--muted); }
 .collage-sort button {
@@ -647,23 +658,27 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 /* what the current order is */
 .collage-sort-note {
   max-width: 70ch;
-  margin: 0 var(--edge) 32px;
+  margin: 0 auto 32px;
+  padding: 0 16px;
   font-size: .9rem;
   line-height: 1.45;
   color: var(--muted);
+  text-align: center;
 }
 
-/* the wall: edge to edge of the page's margins, 16 px gutters, square-ish rows */
+/* the wall: 48 px margins, 16 px gutters, square-ish rows */
 .home-hero .hero-images {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: clamp(150px, 14vw, 340px);
+  grid-auto-rows: clamp(150px, 14vw, 210px);
   grid-auto-flow: dense;
   gap: 16px;
   width: 100%;
-  padding: 0 var(--edge);
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 48px;
   overflow: visible;
 }
 .home-tile {
@@ -727,12 +742,13 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 .home-graph-tip .hg-prop { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
 .home-graph-tip .hg-value { font-family: var(--ui); font-size: 13px; font-weight: 600; fill: var(--ink); }
 
-/* the end of the wall fades out; the link stands below it, never on the images */
+/* the end of the wall fades out and the link sits in the fade (until every tile is in, it stays below) */
 body.collage-done .home-hero .hero-images {
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 240px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 240px), transparent);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
 }
-.collage-more { position: relative; z-index: 5; padding: 32px var(--edge) 96px; }
+.collage-more { position: relative; z-index: 5; padding: 48px 16px 128px; text-align: center; }
+body.collage-done .collage-more { margin-top: -96px; padding-top: 0; }
 .collage-more a {
   padding: 12px 0;
   color: var(--ink);
@@ -743,12 +759,19 @@ body.collage-done .home-hero .hero-images {
   text-underline-offset: 7px;
 }
 
+/* from 1100 px Arrange sits on the wall's left edge and its note on the same line at the right edge */
+@media (min-width: 1100px) {
+  .home-hero { display: grid; grid-template-columns: auto 1fr; column-gap: 32px; }
+  .home-hero > .hero-content, .home-hero > .hero-images, .home-hero > .home-collage-sentinel { grid-column: 1 / -1; }
+  .collage-sort { margin: 0 0 32px 48px; }
+  .collage-sort-note { align-self: center; max-width: none; margin: 0 48px 32px 0; padding: 0; text-align: right; }
+}
 /* tablet, 4 columns: square rows, one large tile in every 7 */
-@media (min-width: 641px) and (max-width: 1024px) { .home-hero .hero-title { font-size: clamp(4rem, 13vw, 8rem); } }
 @media (max-width: 980px) {
   .home-hero .hero-images {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: calc((100vw - 2 * var(--edge) - 48px) / 4);
+    grid-auto-rows: calc((100vw - 64px - 48px) / 4);
+    padding: 0 32px;
   }
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+2),
   .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-child(13n+9) {
@@ -763,20 +786,22 @@ body.collage-done .home-hero .hero-images {
 /* the last 13 tiles stay single, so the wall ends on a full row (360 tiles fill 87 rows of 6 exactly) */
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-last-child(-n+13) { grid-column: auto; grid-row: auto; }
 @media (max-width: 768px) {
-  .home-hero .hero-content { padding-top: 24px; gap: 16px; }
-  .home-hero .hero-cta { margin-top: 0; }
+  .home-hero { padding: calc(var(--nav-h) + 32px) 0 0; }
+  /* phones: the title block first, the pile below it, the ground line at the foot of the first screen */
+  .home-hero .hero-content { height: calc(100vh - var(--nav-h) - 32px); height: calc(100svh - var(--nav-h) - 32px); justify-content: flex-start; padding-bottom: 0; }
   .collage-sort-note { margin-bottom: 24px; }    /* note to wall: 24 */
 }
 /* phone, 3 columns: 8 px gutters, square rows */
 @media (max-width: 640px) {
+  .home-hero .hero-content { padding: 0 16px; }
   .home-hero .hero-title { font-size: clamp(2.8rem, 15vw, 4rem); }
   .home-hero .hero-tagline { font-size: .98rem; }
   .collage-sort-title { display: none; }
-  .collage-sort { margin-left: calc(var(--edge) - 12px); }   /* the first choice's text on the edge */
   .home-hero .hero-images {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: calc((100vw - 48px) / 3);
     gap: 8px;
+    padding: 0 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -811,7 +836,7 @@ body.collage-done .home-hero .hero-images {
   content: 'Contents';
   display: block;
   flex-shrink: 0;
-  padding: 0 16px 8px var(--edge);
+  padding: 0 16px 8px 26px;   /* 24 px plus the 2 px marker: the items' text edge */
   font-size: var(--label);
   font-weight: 600;
   color: var(--ink);
@@ -821,7 +846,7 @@ body.collage-done .home-hero .hero-images {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 10px 16px 10px calc(var(--edge) - 2px);   /* with the 2 px marker, the text is on the edge */
+  padding: 10px 16px 10px 24px;
   border-left: 2px solid transparent;
   font-size: .8125rem;
   font-weight: 400;
@@ -1331,9 +1356,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .dot-nav { display: none; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
-  :root { --dot-nav-w: 0px; --panel-w: 320px; }
-  #app { --gutter-l: 0px; }   /* the sections' own padding is the page edge */
-  .viz-opener { padding-left: var(--edge); padding-right: var(--edge); }
+  :root { --dot-nav-w: 0; --panel-w: 320px; }
   .legend-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
@@ -1412,8 +1435,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   background: var(--bg);
 }
 .page.hidden { display: none; }
-.page-inner { max-width: calc(840px + 2 * var(--edge)); margin: 0; padding: 48px var(--edge) 80px; }
-#page-dataset .page-inner { max-width: calc(1280px + 2 * var(--edge)); }   /* image grids use the width */
+.page-inner { max-width: 900px; margin: 0 auto; padding: 52px 32px 80px; }
 .page-inner h1 { margin-bottom: 8px; font-size: clamp(2.4rem, 5vw, 3.4rem); }
 .page-inner .page-sub { margin-bottom: 40px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
 
@@ -1539,7 +1561,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
    block's edge (--onto-edge, the graph's side margin); a contents list on the left like the visualizations
    page's, the entries in two columns from 1100 px, sections 96 px apart. */
 #page-ontology { overflow-x: hidden; }
-.onto-doc-shell { --onto-edge: var(--edge); display: flex; flex-direction: column; min-height: 100%; background: var(--bg); }
+.onto-doc-shell { --onto-edge: clamp(16px, 5vw, 64px); display: flex; flex-direction: column; min-height: 100%; background: var(--bg); }
 /* header: title, the LODE line and the two actions on one baseline */
 .onto-doc-header {
   display: flex;
@@ -1618,7 +1640,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 /* ── Ontology graph: no frame; the drawing keeps its lighter surface, so dragging has an area ── */
 /* The graph block sits on the paper like the rest of the view; every line of text in it starts on the
    documentation's edge (--onto-edge, set on .onto-doc-shell) */
-.onto-graph { position: relative; margin: 32px var(--edge) 40px; }
+.onto-graph { position: relative; margin: 32px var(--onto-edge, clamp(16px, 5vw, 64px)) 40px; }
 .onto-graph-head {
   display: flex;
   flex-wrap: wrap;
@@ -1636,7 +1658,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .onto-graph-legend .onto-graph-walk { display: inline-flex; gap: 2px; }
 .onto-graph-legend .onto-graph-walk b { width: 8px; height: 8px; }
 /* controls: zoom, reset and the individuals toggle; the hint at the far end */
-.onto-graph-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: -18px; padding: 16px 0 4px; }   /* the plus sign, centred in its 44 px target, lands on the edge */
+.onto-graph-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: -9px; padding: 16px 0 4px; }
 .onto-graph-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; font-size: .8125rem; color: var(--ink); cursor: pointer; }
 .onto-graph-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .onto-graph-hint { margin-left: auto; font-size: .8125rem; color: var(--muted); }
@@ -1704,12 +1726,12 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 
 /* ── In-page views on tablets and phones ──────────────────────────────────── */
 @media (min-width: 769px) and (max-width: 1024px) {
-  .page-inner { padding: 32px var(--edge) 64px; }
+  .page-inner { padding: 20px 14px 60px; }
   .dataset-toolbar { flex-direction: column; gap: 8px; }
   .dataset-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
 }
 @media (max-width: 768px) {
-  .page-inner { padding: 32px var(--edge) 40px; }
+  .page-inner { padding: 20px 16px 40px; }
   .page-inner h1 { margin-bottom: 6px; }
   .about-stats { grid-template-columns: 1fr 1fr; gap: 24px 20px; }   /* four columns ran off a 390 px screen */
   .pipeline-step { flex: 0 1 calc(50% - 4px); }
@@ -1721,7 +1743,8 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .dataset-toolbar { flex-direction: column; gap: 6px; }
   .dataset-grid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
   .ds-d0-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
-  .onto-doc-header { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 32px; }   /* stacked: title, line, actions */
+  .onto-doc-shell { --onto-edge: 12px; }   /* the graph's side margin on phones */
+  .onto-doc-header { flex-direction: column; gap: 8px; padding-top: 32px; }   /* stacked: title, line, actions */
   .onto-doc-header p { flex: none; }
   .onto-doc-actions { margin: 4px 0 0 -10px; }
   .onto-doc-layout { grid-template-columns: minmax(0, 1fr); }
@@ -1729,7 +1752,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .onto-doc-nav h3 { flex-basis: 100%; }
   .onto-doc-sec { padding-top: 64px; }
   .onto-doc-disclaimer { padding: 64px var(--onto-edge) 40px; }
-  .onto-graph { margin: 20px var(--edge) 28px; }
+  .onto-graph { margin: 20px var(--onto-edge, 12px) 28px; }
   .onto-graph svg { height: 460px; }
-  .onto-graph-hint { flex-basis: 100%; margin: 4px 0 0 18px; }   /* its own line, on the text edge */
+  .onto-graph-hint { flex-basis: 100%; margin: 4px 0 0 9px; }   /* its own line, on the text edge */
 }
