@@ -2349,7 +2349,20 @@ function buildNav() {
 function scrollToSection(target, tries) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const offset = () => target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
-  window.scrollTo({ top: window.scrollY + offset(), behavior: reduce ? 'auto' : 'smooth' });
+  if (reduce) {
+    // the jump is instant, so charts still load above the target: hold the place for 3 s, or until the reader moves
+    clearInterval(scrollToSection.hold);
+    const until = Date.now() + 3000, moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const stop = () => { clearInterval(hold); moves.forEach(m => window.removeEventListener(m, stop)); };
+    const place = () => {
+      if (Date.now() > until || !target.offsetParent) return stop();
+      if (Math.abs(offset()) > 4) window.scrollTo(0, window.scrollY + offset());
+    };
+    const hold = scrollToSection.hold = setInterval(place, 100);
+    moves.forEach(m => window.addEventListener(m, stop, { passive: true }));
+    return place();
+  }
+  window.scrollTo({ top: window.scrollY + offset(), behavior: 'smooth' });
   let timer;
   const settle = () => {
     window.removeEventListener('scrollend', settle);

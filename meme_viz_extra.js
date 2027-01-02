@@ -660,14 +660,14 @@
   /* ═════════════════════════════════════════════════════════════════════════
      3. KNOWLEDGE-GRAPH WALK — expand a meme into its properties and back
      ═════════════════════════════════════════════════════════════════════════ */
-  // `text`: the pill's label colour, ink or white, whichever reads at 4.5:1 or more on that fill
+  // every label is white, so each colour is dark enough for it (4.5:1); the ontology graph uses the same six
   const PROP_FIELDS = {
-    hasFormat:          { label: 'format',       color: '#c8742a', text: '#141414' },   /* 3:1 on paper, like the ontology graph */
-    hasOriginPlatform:  { label: 'platform',     color: '#3a8fd8', text: '#141414' },
-    hasImageType:       { label: 'image type',   color: '#8e5cc9', text: '#fff' },
-    hasTimePeriod:      { label: 'period',       color: '#2a9d6f', text: '#141414' },
-    hasSubjectMatter:   { label: 'subject',      color: '#b03a4b', text: '#fff' },
-    hasRegion:          { label: 'region',       color: '#7a7a2e', text: '#fff' }
+    hasFormat:          { label: 'format',       color: '#ab6324' },
+    hasOriginPlatform:  { label: 'platform',     color: '#3179b7' },
+    hasImageType:       { label: 'image type',   color: '#8e5cc9' },
+    hasTimePeriod:      { label: 'period',       color: '#23845d' },
+    hasSubjectMatter:   { label: 'subject',      color: '#b03a4b' },
+    hasRegion:          { label: 'region',       color: '#7a7a2e' }
   };
   const MAX_NODES = 140;
   let walk = null;
@@ -926,7 +926,7 @@
       propG.append('rect').attr('rx', 13).attr('height', 26).attr('y', -13)
         .attr('fill', d => PROP_FIELDS[d.field].color);
       propG.append('text').attr('dy', '.35em').attr('text-anchor', 'middle')
-        .style('font-size', LABEL_PX + 'px').style('fill', d => PROP_FIELDS[d.field].text).text(d => valueLabel(d.field, d.value));
+        .style('font-size', LABEL_PX + 'px').text(d => valueLabel(d.field, d.value));
       propG.each(function() {
         const t = d3.select(this).select('text').node();
         const w = Math.max(40, t.getComputedTextLength() + 18);

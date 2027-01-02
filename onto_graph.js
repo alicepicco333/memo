@@ -15,8 +15,8 @@
 
   // the walk's property colours, on the classes those properties point to (subclasses inherit them)
   var WALK = {
-    MemeFormat: '#c8742a', OriginPlatform: '#3a8fd8', ImageType: '#8e5cc9',
-    TimePeriod: '#2a9d6f', SubjectMatter: '#b03a4b', GeographicRegion: '#7a7a2e'
+    MemeFormat: '#ab6324', OriginPlatform: '#3179b7', ImageType: '#8e5cc9',
+    TimePeriod: '#23845d', SubjectMatter: '#b03a4b', GeographicRegion: '#7a7a2e'
   };
   var HUB = 'memo:MemeConcept';
   var HUB_R = 100;         // the meme ring: caption inside, sample memes on it

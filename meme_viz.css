@@ -878,6 +878,7 @@ body.collage-done .home-hero .hero-images {
 .viz-chapter h2 { margin: 0; padding-bottom: 20px; font-size: clamp(3rem, 5.4vw, 5.5rem); line-height: .95; letter-spacing: .01em; text-wrap: balance; }
 .viz-chapter-crowd { display: flex; flex-shrink: 0; align-items: flex-end; gap: 12px; }
 .viz-chapter-crowd a { display: block; }
+.viz-chapter-crowd a[href$='/tralalero-tralala'] { position: relative; z-index: 1; margin-bottom: -16px; }   /* stands in front of the line */
 .viz-chapter-crowd img { display: block; width: auto; height: var(--h); transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 @media (hover: hover) { .viz-chapter-crowd a:hover img { transform: scale(1.1); } }
 /* where the contents column is hidden, the opener lists the chapters */
