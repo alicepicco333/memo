@@ -199,6 +199,8 @@ def outline(alpha):
 def main():
     with open(os.path.join(HERE, 'memes_lite.json'), encoding='utf-8') as f:
         memes = {m['s']: m for m in json.load(f)}
+    with open(os.path.join(HERE, 'meme_data.json'), encoding='utf-8') as f:
+        full = json.load(f)['memes']
     os.makedirs(OUT, exist_ok=True)
     rows = []
     for slug, how in PICKS.items():
@@ -220,7 +222,8 @@ def main():
             piece.save(os.path.join(OUT, slug + '.webp'), quality=82, method=6)
         alpha = np.array(Image.open(os.path.join(OUT, slug + '.webp')).convert('RGBA'))[..., 3]
         polys = outline(alpha)
-        rows.append({'s': slug, 'w': alpha.shape[1], 'h': alpha.shape[0], 'a': int((alpha > 110).sum()), 'p': polys})
+        year = str(full[slug].get('year') or '')      # pile.js sorts the heap by it
+        rows.append({'s': slug, 'y': int(year) if year.isdigit() else None, 'w': alpha.shape[1], 'h': alpha.shape[0], 'a': int((alpha > 110).sum()), 'p': polys})
         print(f'{slug:42} {alpha.shape[1]:4}x{alpha.shape[0]:<4} {len(polys)} polygons')
     with open(os.path.join(OUT, 'cutouts.json'), 'w', encoding='utf-8') as f:
         json.dump(rows, f, separators=(',', ':'))

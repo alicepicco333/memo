@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
-  <link rel="stylesheet" href="meme_viz.css"/>
+  <link rel="stylesheet" href="meme_viz.css?v=3"/>
 </head>
 <body class="home-page">
   <nav class="topnav" id="topnav">
@@ -32,7 +32,11 @@
         <h1 class="hero-title"><span><b>THE</b> <b>MEME</b></span> <span><b>ONTOLOGY</b></span></h1>
         <a class="hero-cta" href="visualizations.html">Explore 5,000 memes <span aria-hidden="true">→</span></a>
         <div class="pile" id="pile" aria-hidden="true"></div>
-        <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
+        <div class="pile pile-front" id="pile-front" aria-hidden="true"></div>
+        <div class="pile-foot">
+          <div class="pile-years" id="pile-years" hidden></div>
+          <button class="pile-btn" id="pile-btn" type="button" hidden>Stop the memes</button>
+        </div>
       </div>
       <div class="collage-sort" role="group" aria-label="Arrange the collage">
         <button type="button" data-sort="shuffle" class="active" aria-pressed="true">Shuffle</button>

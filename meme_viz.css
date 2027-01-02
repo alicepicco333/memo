@@ -540,8 +540,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 }
 
 /* hero: the first screen is the poster alone. Title and button stand on clean paper; the
-   cutouts (pile.js) fall behind them and settle in a low heap on the ground line, which is the
-   foot of the screen, so scrolling starts on the line; after a 64 px pause Arrange and the wall follow */
+   cutouts (pile.js) fall behind them and settle in a low heap on the ground line, a few land on top
+   of the title; the strip under the line is the foot of the screen; after a 64 px pause Arrange and the wall follow */
 .home-hero .hero-content {
   position: relative;
   z-index: 2;
@@ -556,7 +556,7 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   margin-bottom: 64px;
   /* the middle of the title (6.84vw) with its gap and button (84px) stands 39% down the screen, just above the heap */
   padding: max(20px, calc(39vh - var(--nav-h) - 4px - (6.84vw + 84px) / 2)) 20px 0;
-  border-bottom: 1px solid var(--ink);   /* the ground line: the floor the cutouts stack on */
+  --foot: 44px;                          /* the strip under the ground line: years and the pile's button */
   overflow: visible;
   text-align: center;
 }
@@ -607,21 +607,30 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 
 /* the pile: cutouts moved by pile.js, stacking on the ground line under and beside the title. The layer takes
    the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
-.pile { position: absolute; inset: 0; z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pile { position: absolute; inset: 0 0 var(--foot); z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
 .cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 .cutout.captioned { z-index: 1; }
 .cutout.captioned img { transform: scale(1.14); }
-/* stop, or drop again: a paper tab standing on the ground line, in sight while the memes fall */
+/* cutouts that sit on the title are drawn before the letters; #pile still takes the pointer for them */
+.pile-front { z-index: 4; pointer-events: none; }
+/* the ground line and the strip under it */
+.pile-foot { position: absolute; inset: auto 0 0; z-index: 3; height: var(--foot); border-top: 1px solid var(--ink); background: var(--bg); }
+/* the heap sorted by year: one label under each stack, a tick where the stack begins */
+.pile-years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 28px; }
+.pile-years[hidden] { display: none; }
+.pile-years span { padding: 7px 0 0 10px; font-size: .875rem; font-weight: 600; line-height: 21px; text-align: left; font-variant-numeric: tabular-nums; }
+.pile-years span:first-child { padding-left: var(--edge); }
+.pile-years span + span { border-left: 1px solid var(--ink); }
+/* stop, sort, or drop again */
 .pile-btn {
   position: absolute;
   bottom: 0;
   right: 0;
-  z-index: 3;
   min-height: 44px;
   padding: 0 var(--edge) 0 16px;
   border: 0;
-  background: var(--bg);
+  background: none;
   color: var(--ink);
   font-size: 1rem;
   font-weight: 600;
@@ -631,6 +640,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
   cursor: pointer;
 }
 .pile-btn:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 1240px) { .home-hero .hero-content { --foot: 72px; } }   /* the years get their own row */
 
 /* Arrange: a line of text choices; the current order is in Impact capitals, in ink */
 .collage-sort {

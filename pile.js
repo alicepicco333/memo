@@ -3,13 +3,17 @@
    ground line; they can be grabbed and thrown, and a click opens the meme.
    Shapes come from img/cutouts/cutouts.json (build_cutouts.py), the physics
    from vendor/planck (Box2D in JavaScript, MIT).
-   The title block lies over the pile: cutouts fall and rest behind it.
+   The title block lies over the pile: cutouts fall and rest behind it. A few
+   land on top of the title, and so does one thrown above it. The button sorts
+   the heap into stacks by year of origin, then offers another drop.
    Exposes window.memoPile: at(event) for the hover label (index.html).
    ══════════════════════════════════════════════════════════════════════════ */
 (function() {
   'use strict';
 
   var layer = document.getElementById('pile');
+  var front = document.getElementById('pile-front');
+  var years = document.getElementById('pile-years');
   var button = document.getElementById('pile-btn');
   if (!layer || !window.planck) return;
 
@@ -18,11 +22,24 @@
   var DROP_EVERY = 0.05;       // seconds between two cutouts
   var MOST = 80;               // cutouts at once, for slower computers
   var FIRST = 5;               // the best-known cutouts lead the file and are always in the pile
+  // who touches whom: [own group, the groups it touches]
+  var ROOM = 1, LOOSE = 2, SORTED = 4, FENCE = 8, LEDGE = 16, ROOF = 32, SITTER = 64;
+  var AS = {
+    loose: [LOOSE, ROOM | LOOSE | ROOF | SITTER],
+    sitter: [SITTER, ROOM | LOOSE | ROOF | SITTER | LEDGE],
+    flying: [SORTED, 0],
+    held: [SORTED, ROOM],        // picked out of its stack
+    sorted: [SORTED, ROOM | SORTED | FENCE]
+  };
+  var STACKS = [[2013, '2006-2013'], [2017, '2014-2017'], [2019, '2018-2019'], [2021, '2020-2021'], [9999, '2022-2025']];
+  var STACKS_PHONE = [[2015, '2006-2015'], [2019, '2016-2019'], [9999, '2020-2025']];
+  var FLIGHT = 0.5;            // seconds a cutout travels to its stack
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var shapes = [], world, ground, items = [], queue = [];
   var W = 0, H = 0, clock = 0, spare = 0, last = 0, frame = 0, onScreen = true;
   var drag = null, quiet = 0, hops = 0, limit = 0;  // quiet: seconds since the last drop or grab
+  var ledge = null, stacks = null, sorted = false;  // ledge: the top of the title's first line
 
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -41,26 +58,41 @@
     ground = world.createBody();
     function wall(x, y, w, h) {
       ground.createFixture(new planck.Box(w / 2 / PX, h / 2 / PX, { x: (x + w / 2) / PX, y: (y + h / 2) / PX }, 0),
-        { friction: 0.7 });
+        { friction: 0.7, filterCategoryBits: ROOM });
     }
     wall(-2000, H, W + 4000, 400);
     wall(-400, -9000, 400, 9400 + H);
     wall(W, -9000, 400, 9400 + H);
     // nothing rests behind the page's button (a pointed roof sends cutouts down its sides; on a phone there is no
-    // room beside it, and the heap stays below) or behind the tab in the corner
+    // room beside it, and the heap stays below)
     var c = boxOf(layer.parentNode.querySelector('.hero-cta')), mid = (c.l + c.r) / 2;
     if (c.l > sizeOf() * 3.6) shape([[c.l - 10, c.b + 8], [c.l - 10, c.t], [mid, c.t - (c.r - c.l) * 0.35], [c.r + 10, c.t], [c.r + 10, c.b + 8]]);
     limit = c.b + 8;
-    button.hidden = false;
-    var b = boxOf(button);
-    shape([[b.l - 24, H], [b.l, b.t - 4], [W, b.t - 34], [W, H]]);
+    ledge = capLine();
+    if (ledge.t < sizeOf() * 1.3) ledge = null;      // no room to sit under the menu
+    else shape([[ledge.l, ledge.t], [ledge.r, ledge.t], [ledge.r, ledge.b], [ledge.l, ledge.b]], LEDGE, 0.9);
+  }
+  // the top of the capitals in the title's first line, from left to right
+  function capLine() {
+    var words = [].slice.call(layer.parentNode.querySelectorAll('.hero-title b')).map(boxOf);
+    var title = layer.parentNode.querySelector('.hero-title'), css = getComputedStyle(title);
+    var mark = document.createElement('i');          // an empty inline block stands on the baseline
+    mark.style.cssText = 'display:inline-block;width:0;height:0';
+    title.querySelector('b').appendChild(mark);
+    var base = boxOf(mark).b;
+    mark.remove();
+    var pen = document.createElement('canvas').getContext('2d');
+    pen.font = css.fontSize + ' ' + css.fontFamily;
+    var line = words.filter(function(w) { return Math.abs(w.t - words[0].t) < 8; });
+    return { t: base - pen.measureText('H').actualBoundingBoxAscent, b: base, l: line[0].l, r: line[line.length - 1].r, words: line };
   }
   function boxOf(el) {
     var r = el.getBoundingClientRect(), o = layer.getBoundingClientRect();
     return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top };
   }
-  function shape(pts) {
-    ground.createFixture(new planck.Polygon(pts.map(function(p) { return { x: p[0] / PX, y: p[1] / PX }; })), { friction: 0.1 });
+  function shape(pts, group, friction) {
+    ground.createFixture(new planck.Polygon(pts.map(function(p) { return { x: p[0] / PX, y: p[1] / PX }; })),
+      { friction: friction || 0.1, filterCategoryBits: group || ROOF });
   }
 
   /* ── How many, how large, and where they fall ── */
@@ -75,19 +107,34 @@
     count = Math.min(count, MOST);
     size = Math.sqrt(area / count);                      // a very large screen gets larger cutouts, not more
     // every cutout once before any comes back, so two copies rarely land side by side
-    var picks = shuffle(shuffle(shapes.slice(0, FIRST)).concat(shuffle(shapes.slice(FIRST))).slice(0, Math.max(FIRST, count)));
+    // and no stack gets so many that it would grow up to the page's button
+    var spans = W < 700 ? STACKS_PHONE : STACKS, full = {}, most = Math.ceil(count / spans.length * 1.3), rest = [];
+    var picks = shuffle(shapes.slice(0, FIRST)).concat(shuffle(shapes.slice(FIRST))).filter(function(s) {
+      var n = spans.findIndex(function(span) { return s.y <= span[0]; });
+      full[n] = (full[n] || 0) + 1;
+      return full[n] <= most - (n === (spans.length - 1) / 2 ? 1 : 0) || !rest.push(s);      // the button is over the middle one
+    });
+    picks = shuffle(picks.concat(rest).slice(0, Math.max(FIRST, count)));
     while (picks.length < count) picks = picks.concat(shuffle(shapes.slice()));
     picks = picks.slice(0, Math.max(FIRST, count));
     // the drops go round every part of the floor before coming back to one, so the heap stays level
     var lanes = Math.max(3, Math.round(W / (size * 1.5))), round = [];
     queue = picks.map(function(s, i) {
+      var big = W > 700 && i < 2 ? 1.4 : 1;          // two large ones fall first and lie low in the heap
       if (!round.length) round = shuffle(Array.from({ length: lanes }, function(_, n) { return n; }));
       var lane = (round.pop() + Math.random()) / lanes;
-      var k = size * (0.84 + Math.random() * 0.36) / Math.sqrt(s.a);
-      k = Math.min(k, size * 1.75 / Math.max(s.w, s.h));
+      var k = big * size * (0.84 + Math.random() * 0.36) / Math.sqrt(s.a);
+      k = Math.min(k, big * size * 1.75 / Math.max(s.w, s.h));
       var w = s.w * k, h = s.h * k, pad = Math.hypot(w, h) / 2;
       return { shape: s, k: k, w: w, h: h, x: pad + lane * Math.max(0, W - 2 * pad),
         y: -pad - 20, at: i * DROP_EVERY };
+    });
+    // the last ones land on the title, one on a word, once the others have passed
+    if (ledge) queue.slice(-ledge.words.length).forEach(function(q, i) {
+      var word = ledge.words[i], slack = Math.max(0, word.r - word.l - q.w) / 2;
+      q.sit = true;
+      q.x = (word.l + word.r) / 2 + (Math.random() * 2 - 1) * slack * 0.7;
+      q.at += 0.5 + i * 0.12;
     });
   }
 
@@ -110,9 +157,9 @@
 
   function drop(q) {
     var body = world.createBody({
-      type: 'dynamic', position: { x: q.x / PX, y: q.y / PX }, angle: (Math.random() - 0.5) * 0.9,
-      linearVelocity: { x: (Math.random() - 0.5) * 2, y: 6 }, angularVelocity: (Math.random() - 0.5) * 2,
-      linearDamping: 0.05, angularDamping: 0.5
+      type: 'dynamic', position: { x: q.x / PX, y: q.y / PX }, angle: (Math.random() - 0.5) * (q.sit ? 0.1 : 0.9),
+      linearVelocity: { x: q.sit ? 0 : (Math.random() - 0.5) * 2, y: 6 }, angularVelocity: q.sit ? 0 : (Math.random() - 0.5) * 2,
+      linearDamping: 0.05, angularDamping: q.sit ? 4 : 0.5
     });
     q.shape.p.forEach(function(p) {
       var pts = [];
@@ -120,12 +167,71 @@
         pts.push({ x: (p[i] - q.shape.w / 2) * q.k / PX, y: (p[i + 1] - q.shape.h / 2) * q.k / PX });
       }
       body.createFixture(new planck.Polygon(pts), {
-        density: 1, friction: 0.55, restitution: 0.1
+        density: 1, friction: 0.55, restitution: q.sit ? 0 : 0.1
       });
     });
-    var item = { body: body, el: makeElement(q), w: q.w, h: q.h, ox: q.x, oy: q.y, oa: body.getAngle() };
-    layer.appendChild(item.el);
+    var item = { body: body, el: makeElement(q), year: q.shape.y, w: q.w, h: q.h, ox: q.x, oy: q.y, oa: body.getAngle() };
+    touch(item, q.sit ? 'sitter' : 'loose');
     items.push(item);
+  }
+
+  // what a cutout touches, and whether it is drawn before or behind the title
+  function touch(item, as) {
+    item.as = as;
+    for (var f = item.body.getFixtureList(); f; f = f.getNext()) {
+      f.setFilterData({ groupIndex: 0, categoryBits: AS[as][0], maskBits: AS[as][1] });
+    }
+    var home = as === 'sitter' ? front : layer;
+    if (item.el.parentNode !== home) home.appendChild(item.el);
+  }
+
+  /* ── Sorting: each cutout travels to the stack of its years, oldest first, and drops onto it ── */
+  function sort() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    stacks = (W < 700 ? STACKS_PHONE : STACKS).map(function(s, i, all) {
+      return { upTo: s[0], label: s[1], l: i * W / all.length, w: W / all.length, n: 0, filled: 0 };
+    });
+    years.textContent = '';
+    stacks.forEach(function(s, i) {
+      years.appendChild(document.createElement('span')).textContent = s.label;
+      if (i) ground.createFixture(new planck.Box(1 / PX, H / 2 / PX, { x: s.l / PX, y: H / 2 / PX }, 0),
+        { friction: 0.1, filterCategoryBits: FENCE });
+    });
+    years.hidden = false;
+    sorted = true;
+    quiet = 0;
+    items.slice().sort(function(a, b) { return a.year - b.year; }).forEach(function(it, i) { it.leaves = clock + i * 0.045; });
+  }
+  function stackOf(it) {
+    for (var i = 0; i < stacks.length; i++) if (it.year <= stacks[i].upTo) return stacks[i];
+  }
+  function send(it) {
+    var s = stackOf(it), size = Math.sqrt(it.w * it.h), p = it.body.getPosition(), a = it.body.getAngle();
+    var row = Math.max(1, Math.round(s.w / (sizeOf() * 1.15))), slot = s.n++ % row;
+    var rim = Math.hypot(it.w, it.h) / 2, pad = Math.min(it.w / 2 + 4, s.w / 2);
+    s.filled += it.w * it.h / s.w;
+    it.leaves = null;
+    // it stops just above its stack, under the page's button, and falls the rest
+    it.trip = { t: 0, x: p.x * PX, y: p.y * PX, a: a,
+      tx: Math.max(s.l + pad, Math.min(s.l + s.w - pad, s.l + (slot + 0.5) * s.w / row)),
+      ty: Math.max(limit + rim, Math.min(H - s.filled - size * 0.7, H - rim)),
+      ta: Math.round(a / (2 * Math.PI)) * 2 * Math.PI };
+    touch(it, 'flying');
+    it.body.setAwake(true);
+    it.body.setGravityScale(0);
+  }
+  function travel(it) {
+    var m = it.trip;
+    m.t = Math.min(1, m.t + STEP / FLIGHT);
+    var e = m.t < 0.5 ? 4 * m.t * m.t * m.t : 1 - Math.pow(2 - 2 * m.t, 3) / 2;
+    it.body.setTransform({ x: (m.x + (m.tx - m.x) * e) / PX, y: (m.y + (m.ty - m.y) * e) / PX }, m.a + (m.ta - m.a) * e);
+    it.body.setLinearVelocity({ x: 0, y: 0 });
+    it.body.setAngularVelocity(0);
+    if (m.t < 1) return;
+    it.trip = null;
+    it.body.setGravityScale(1);
+    touch(it, 'sorted');
   }
 
   function step() {
@@ -140,10 +246,21 @@
       it.ox = p.x * PX;
       it.oy = p.y * PX;
       it.oa = it.body.getAngle();
+      var held = drag && drag.item === it;
+      if (it.leaves != null && it.leaves <= clock && !held) send(it);
+      if (it.trip) {
+        travel(it);
+        quiet = 0;
+      }
+      // one thrown above the title may land on it
+      if (it.thrown && ledge && !held && it.oy + Math.min(it.w, it.h) / 2 < ledge.t) {
+        it.thrown = false;
+        touch(it, 'sitter');
+      }
     }
     world.step(STEP, 6, 2);
-    if (quiet > 1.2 && hops < 8 && !queue.length && !drag) hopDown();
-    if (quiet > 3.5) items.forEach(function(it) { it.body.setAwake(false); });   // end the last small shivers
+    if (!sorted && quiet > 1.2 && hops < 8 && !queue.length && !drag) hopDown();
+    if (quiet > (sorted ? 1.6 : 3.5)) items.forEach(function(it) { it.body.setAwake(false); });   // end the last small shivers
   }
 
   // a cutout that came to rest beside the button or the title hops to where the heap is lowest on its side
@@ -152,6 +269,7 @@
     items.forEach(function(it) {
       var p = it.body.getPosition(), x = p.x * PX, top = p.y * PX - Math.min(it.w, it.h) / 2;
       var c = Math.max(0, Math.min(cols - 1, Math.floor(x / W * cols)));
+      if (ledge && p.y * PX < ledge.t) return;       // it sits on the title
       tops[c] = Math.min(tops[c], top);
       if (top < limit && (!high || top < high.top)) high = { it: it, x: x, top: top };
     });
@@ -179,7 +297,7 @@
   }
 
   function resting() {
-    return !queue.length && !drag && items.every(function(it) { return !it.body.isAwake(); });
+    return !queue.length && !drag && items.every(function(it) { return it.leaves == null && !it.trip && !it.body.isAwake(); });
   }
 
   function tick(now) {
@@ -203,12 +321,12 @@
     });
   }
 
-  // the button stops the fall while it lasts (the pile jumps to its rest), then offers another one
+  // the button stops the movement while it lasts (the pile jumps to its rest), then offers the sort, then another drop
   var falling = false;
   function label(on) {
     falling = on;
     button.hidden = false;
-    button.textContent = on ? 'Stop the memes' : 'Drop them again';
+    button.textContent = on ? 'Stop the memes' : sorted ? 'Drop them again' : 'Sort by year';
   }
   function finish() {
     if (frame) cancelAnimationFrame(frame);
@@ -219,15 +337,22 @@
     label(false);
   }
   button.addEventListener('click', function() {
-    if (falling) finish();
-    else start(still.matches);
+    if (falling) return finish();
+    if (sorted) return start(still.matches);
+    sort();
+    if (still.matches) return finish();
+    label(true);
+    last = performance.now();
+    run();
   });
 
   function start(settled) {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    layer.textContent = '';
+    layer.textContent = front.textContent = '';
     items = [];
+    sorted = false;
+    years.hidden = true;
     drag = null;
     clock = spare = quiet = hops = 0;
     buildRoom();
@@ -256,7 +381,10 @@
     var item = itemAt(e);
     if (!item) return;
     var p = point(e);
+    if (item.trip) return;                            // on its way to a stack
     item.body.setAwake(true);
+    if (sorted) touch(item, 'held');
+    else if (item.as === 'sitter') touch(item, 'loose');
     drag = { item: item, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false,
       joint: world.createJoint(new planck.MouseJoint({ maxForce: 900 * item.body.getMass(), frequencyHz: 6, dampingRatio: 0.8 }, ground, item.body, p)) };
     layer.setPointerCapture(e.pointerId);
@@ -279,6 +407,8 @@
     drag = null;
     world.destroyJoint(d.joint);
     layer.style.cursor = '';
+    if (sorted && d.item.leaves == null) send(d.item);      // back to its years
+    else if (d.moved) d.item.thrown = true;
     if (e.type === 'pointerup' && !d.moved) {
       if (e.ctrlKey || e.metaKey) window.open(d.item.el.href, '_blank', 'noopener');
       else location.href = d.item.el.href;
@@ -306,7 +436,12 @@
     clearTimeout(timer);
     timer = setTimeout(function() {
       if (!shapes.length || (layer.clientWidth === W && Math.abs(layer.clientHeight - H) < 2)) return;
+      var again = sorted;
       start(true);
+      if (again) {
+        sort();
+        finish();
+      }
     }, 200);
   });
 
@@ -322,7 +457,7 @@
     var title = layer.parentNode.getAnimations ? layer.parentNode.getAnimations({ subtree: true }) : [];
     title = Promise.all(title.map(function(a) { return a.finished.catch(function() {}); }));
     return Promise.all([soon(Promise.all(ready), 2500), soon(title, 2500)]).then(function() {
-      shapes = rows;
+      shapes = rows.filter(function(s) { return s.y; });     // the year is what the heap is sorted by
       start(still.matches);
     });
   }).catch(function(err) { console.warn('pile:', err); });   // without it the title stands alone
