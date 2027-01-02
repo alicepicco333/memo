@@ -1953,4 +1953,4 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   .onto-graph-hint { flex-basis: 100%; margin: 4px 0 0 9px; }   /* its own line, on the text edge */
 }
 /* the narrowest phones: the Arrange choices take a second row rather than widen the page */
-@media (max-width: 380px) { .home-hero .collage-sort { flex-wrap: wrap; } }
+@media (max-width: 380px) { .home-hero .collage-sort { flex-wrap: wrap; min-width: 0; max-width: 100vw; width: auto; } .collage-sort button { padding-right: 6px; padding-left: 6px; } }
