@@ -74,6 +74,14 @@
       '<circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/></svg><span>Random meme</span>';
     btn.addEventListener('click', function() { card && card.classList.contains('open') ? closeCard() : openCard(); });
     nav.appendChild(btn);
+    // phones: the links scroll inside the bar; bring the current page's into view
+    var links = nav.querySelector('.topnav-links');
+    function showCurrent() {
+      var on = links.querySelector('.active');
+      if (on) links.scrollLeft = on.offsetLeft - links.offsetLeft - 8;
+    }
+    showCurrent();
+    new MutationObserver(showCurrent).observe(links, { subtree: true, attributeFilter: ['class'] });
 
     card = document.createElement('div');
     card.className = 'rm-card';

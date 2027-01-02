@@ -33,7 +33,7 @@
   --mono:      'IBM Plex Mono', Consolas, 'Courier New', monospace;
   --panel-w:   400px;
   --dot-nav-w: 208px;
-  --nav-h:     48px;
+  --nav-h:     72px;      /* the floating bar (12 + 48) and the space under it */
   --edge:      24px;      /* the one left edge: logo, Arrange, wall, footer (16 px on tablets and phones, like the bar) */
 }
 @media (max-width: 1024px) { :root { --edge: 16px; } }
@@ -109,45 +109,37 @@ a { text-underline-offset: 3px; }
 }
 
 
-/* ── Top bar ──────────────────────────────────────────────────────────────── */
+/* ── Floating bar ─────────────────────────────────────────────────────────── */
+/* the doge floats on its own at the left edge; the links sit at the right edge in one box as wide as they are,
+   drawn like the meme captions. The page scrolls and the memes fall behind both */
 .topnav {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 12px;
+  right: var(--edge);
   z-index: 300;
-  height: var(--nav-h);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px 0 24px;
-  background: var(--bg);
-}
-/* a hairline only once content scrolls under the bar (browsers without scroll-linked animation keep none) */
-@supports (animation-timeline: scroll()) {
-  .topnav {
-    animation: nav-edge linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 72px;
-  }
-}
-@keyframes nav-edge {
-  from { box-shadow: 0 1px 0 rgba(20, 20, 20, 0); }
-  to   { box-shadow: 0 1px 0 rgba(20, 20, 20, .12); }
+  height: 48px;
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  background: #fff;
 }
 
 .topnav-brand {
+  position: fixed;
+  top: 8px;
+  left: var(--edge);
   display: flex;
   align-items: center;
-  height: 44px;
+  height: 56px;
 }
-.topnav-brand img { display: block; width: auto; height: 38px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.topnav-brand img { display: block; width: auto; height: 56px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 @media (hover: hover) { .topnav-brand:hover img { transform: scale(1.12) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .topnav-brand img { transition: none; } }
 .topnav-links {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
-  padding-left: 24px;   /* never closer than this to the brand */
 }
 /* the bar's destinations: body font, all lowercase at rest; Impact capitals when selected */
 .topnav-link, .rm-btn span {
@@ -223,8 +215,8 @@ a { text-underline-offset: 3px; }
 .rm-btn[aria-expanded="true"] span { font-family: var(--impact); font-size: 1.15rem; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
 .rm-card {
   position: fixed;
-  top: calc(var(--nav-h) + 10px);
-  right: 16px;
+  top: 68px;
+  right: var(--edge);
   z-index: 450;
   width: 300px;
   border: 2px solid var(--ink);
@@ -270,31 +262,25 @@ a { text-underline-offset: 3px; }
 .rm-open { background: var(--ink); color: #fff; }
 
 @media (max-width: 768px) {
-  .topnav {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 10px 0 0;
-  }
-  .topnav-brand { align-self: flex-start; height: 40px; padding: 0 16px; }
-  .topnav-brand img { height: 34px; }
+  /* phones: the bar takes the rest of the row beside the doge; its links scroll */
+  .topnav { left: calc(var(--edge) + 56px); padding: 0 2px 0 4px; }
+  .topnav-brand img { height: 48px; }
   .topnav-links {
+    flex: 1 1 0;
+    min-width: 0;
     gap: 2px;
-    margin-left: 0;
-    padding: 0 calc(var(--edge) - 11px);   /* the links have 11 px of padding: their text lands on the edge */
+    padding-right: 24px;   /* the last link clears the fade */
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
   .topnav-links::-webkit-scrollbar { display: none; }
   .topnav-link { flex-shrink: 0; justify-content: center; white-space: nowrap; }
-  .rm-btn { position: absolute; top: 2px; right: 4px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
+  .rm-btn { flex: 0 0 44px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
   .rm-btn span { display: none; }
-  .rm-card { left: 12px; right: 12px; width: auto; }
-}
-@media (min-width: 769px) and (max-width: 1024px) {
-  .topnav { padding: 0 16px; }
+  .rm-card { left: var(--edge); right: var(--edge); width: auto; }
 }
 @media (min-width: 769px) and (max-width: 859px) {
   .topnav-link { padding: 0 5px; }
@@ -602,7 +588,8 @@ body:has(.page:not(.hidden)) > .site-footer { display: none; }
 
 /* the pile: cutouts moved by pile.js, stacking on the title's letters. The layer takes
    the pointer (a grab follows a cutout's outline, not its box); a vertical swipe still scrolls the page */
-.pile { position: absolute; inset: 0 0 var(--foot); z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pile { position: absolute; inset: calc(-4px - var(--nav-h)) 0 var(--foot);   /* up to the top of the screen, behind the bar */
+  z-index: 1; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cutout { position: absolute; top: 0; left: 0; display: block; will-change: transform; pointer-events: none; }
 .cutout img { display: block; width: 100%; height: 100%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
 .cutout.captioned { z-index: 1; }
@@ -784,9 +771,7 @@ body.collage-done .home-hero .hero-images {
 /* the last 13 tiles stay single, so the wall ends on a full row (360 tiles fill 87 rows of 6 exactly) */
 .hero-images:not(:has(.home-tile-label, .home-tile-swatch)) .home-tile:nth-last-child(-n+13) { grid-column: auto; grid-row: auto; }
 @media (max-width: 768px) {
-  .home-hero { padding: calc(var(--nav-h) + 32px) 0 0; }
   /* the title takes two lines, each from margin to margin */
-  .home-hero .hero-content { height: calc(100vh - var(--nav-h) - 32px); height: calc(100svh - var(--nav-h) - 32px); }
   .home-hero .hero-title { font-size: calc((100cqw - 2 * var(--edge)) / 4.2); line-height: .88; }
   .home-hero .hero-title span { display: block; width: max-content; }
 }
@@ -1519,7 +1504,6 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
   :root {
     --dot-nav-w: 0;
     --panel-w: 100vw;
-    --nav-h: 84px;   /* brand row and a scrolling row of links */
   }
   body { font-size: 13px; }
   #app.panel-open { padding-right: 0; }
@@ -1576,7 +1560,9 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 /* ══ IN-PAGE VIEWS: about, dataset, ontology, meme pages ══════════ */
 .page {
   position: fixed;
-  top: var(--nav-h);
+  top: 0;
+  padding-top: var(--nav-h);
+  scroll-padding-top: var(--nav-h);
   left: 0;
   right: 0;
   bottom: 0;

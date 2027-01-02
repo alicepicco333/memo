@@ -54,6 +54,11 @@ CURVE = {'two-soyjaks-pointing': 'B', 'pepehands': 'B', 'ironic-doge-memes': 'B'
          'awkward-look-monkey-puppet': 'B', 'butter-pikachu': 'B', 'cats-can-have-little-a-salami': 'B',
          'dumb-patrick-patrick-drooling': 'B', 'kermit-the-dog': 'B', 'mr-incredible-becoming-uncanny': 'B',
          'pepelaugh': 'BL'}
+# parts the model leaves out, traced by hand on the source picture (px): Kowalski's white belly, its foot rounded
+ADD = {'kowalski': [(380, 225), (420, 280), (450, 300), (500, 270), (520, 285), (521, 297), (521, 340), (520, 360), (517, 380),
+                    (512, 396), (503, 411), (490, 424), (472, 434), (448, 441), (420, 444), (392, 443), (365, 439), (341, 431),
+                    (326, 423), (318, 414), (322, 400), (331, 350),
+                    (340, 300), (350, 240)]}
 MODELS = {'isnet': 'isnet-general-use', 'anime': 'isnet-anime'}
 _sessions = {}
 
@@ -99,6 +104,11 @@ def cut(im, how):
     flat = im.convert('RGB')
     alpha = np.array(remove(flat, session=_sessions[how], only_mask=True)).astype(float)
     return np.array(flat), np.clip((alpha - 60) * 255 / 150, 0, 255).astype(np.uint8)   # crisper edge, no haze
+
+
+def add(alpha, pts):
+    part = cv2.fillPoly(np.zeros(alpha.shape, np.uint8), [np.array(pts) * 16], 255, cv2.LINE_AA, 4)
+    return np.maximum(alpha, part)
 
 
 def largest_piece(alpha, fill):
@@ -209,6 +219,8 @@ def main():
         # a hand-made cutout is its own source: it is only rewritten with its polygons
         im = Image.open(os.path.join(OUT, slug + '.webp')).convert('RGBA') if how == 'file' else source(slug, memes)
         rgb, alpha = cut(im, how)
+        if slug in ADD:
+            alpha = add(alpha, ADD[slug])
         alpha = largest_piece(alpha, how == 'isnet')
         if slug in CURVE:
             ys, xs = np.where(alpha > 20)
