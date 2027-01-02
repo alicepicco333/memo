@@ -87,7 +87,7 @@ a { text-underline-offset: 3px; }
 .onto-graph-legend i[style*="border-radius"] { border-radius: 50% !important; }
 
 /* Titles: Impact, in capitals, like a meme caption */
-.sec-header h2, .page-inner h1, .ds-sec-title, .onto-doc-header h1, .onto-doc-sec h2, .meme-page-info h1,
+.sec-header h2, .page-inner h1, .about-part, .ds-sec-title, .onto-doc-header h1, .onto-doc-sec h2, .meme-page-info h1,
 .stat-num, .ds-ov-num, .loader-text {
   font-family: var(--impact);
   font-weight: 400;
@@ -1551,7 +1551,7 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 }
 
 
-/* ══ IN-PAGE VIEWS: about, disclaimer, dataset, ontology, meme pages ══════════ */
+/* ══ IN-PAGE VIEWS: about, dataset, ontology, meme pages ══════════ */
 .page {
   position: fixed;
   top: var(--nav-h);
@@ -1565,11 +1565,12 @@ body:has(#page-ontology:not(.hidden)) .loader { display: none; }
 .page.hidden { display: none; }
 .page-inner { max-width: 900px; margin: 0 auto; padding: 52px 32px 80px; }
 .page-inner h1 { margin-bottom: 8px; font-size: clamp(2.4rem, 5vw, 3.4rem); }
+.about-part { margin: 96px 0 8px; padding-top: 32px; border-top: 1px solid var(--ink); font-size: clamp(1.9rem, 3.6vw, 2.6rem); scroll-margin-top: 24px; }
 .page-inner .page-sub { margin-bottom: 40px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
 
 /* ── About: headings without rules, figures without frames ───────────────── */
 .about-section { margin-bottom: 64px; }
-.about-section h2 { margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.about-section :is(h2, h3) { margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
 .about-section p { margin-bottom: 12px; font-size: 1rem; line-height: 1.75; color: var(--text); }
 .about-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 8px; }
 .stat-card { text-align: left; }

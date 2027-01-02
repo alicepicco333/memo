@@ -14,7 +14,6 @@
   var BANNER_SELECTOR = [
     '#viz-opener h1',            // written as a banner in visualizations.html: only its strip is filled
     '#page-about .page-inner > h1',
-    '#page-disclaimer .page-inner > h1',
     '#page-dataset .page-inner > h1',
     '.th-title h1',
     '.editor-title'
@@ -175,7 +174,7 @@
   function init() {
     buildButton();
     decorate(document);
-    // About / Disclaimer titles are rendered later by meme_viz.js
+    // the About title is rendered later by meme_viz.js
     if ('MutationObserver' in window) {
       var queued = false;
       new MutationObserver(function() {

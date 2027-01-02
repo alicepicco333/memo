@@ -207,12 +207,11 @@ function route() {
     showD0Page(decodeURIComponent(hash.slice(3)));
   } else if (hash.startsWith('variant/')) {
     showVariantPage(decodeURIComponent(hash.slice(8)));
-  } else if (hash === 'about') {
+  } else if (hash === 'about' || hash === 'disclaimer') {      // the disclaimer is the last part of About
     showPage('about');
     if (!document.getElementById('about-content').hasChildNodes()) buildAboutPage();
-  } else if (hash === 'disclaimer') {
-    showPage('disclaimer');
-    if (!document.getElementById('disclaimer-content').hasChildNodes()) buildDisclaimerPage();
+    if (hash === 'disclaimer') document.getElementById('about-disclaimer').scrollIntoView();
+    else document.getElementById('page-about').scrollTop = 0;
   } else if (hash === 'dataset') {
     showPage('dataset');
     if (!dsBuilt) buildDatasetPage();
@@ -245,7 +244,7 @@ function showPage(name, navPage) {
   if (dotNav) dotNav.classList.add('hidden');
   if (nodePanel) nodePanel.classList.add('hidden');
 
-  ['about', 'disclaimer', 'dataset', 'ontology', 'meme', 'd0', 'variant'].forEach(function(p) {
+  ['about', 'dataset', 'ontology', 'meme', 'd0', 'variant'].forEach(function(p) {
     var page = document.getElementById('page-' + p);
     if (page) page.classList.add('hidden');
   });
@@ -597,7 +596,7 @@ function initOntoPage() {
 }
 
 function showViz() {
-  ['about', 'disclaimer', 'dataset', 'ontology', 'meme', 'd0', 'variant'].forEach(function(p) {
+  ['about', 'dataset', 'ontology', 'meme', 'd0', 'variant'].forEach(function(p) {
     var page = document.getElementById('page-' + p);
     if (page) page.classList.add('hidden');
   });
@@ -2130,37 +2129,32 @@ function buildAboutPage() {
         <li><strong>Property symmetry:</strong> Canonical and variant properties maintain inverse declarations (e.g., <code>hasVariantSubjectMatter</code> ↔ <code>isVariantSubjectMatterOf</code>) to ensure complete bidirectional traversal.</li>
       </ul>
     </div>
-  `;
-}
 
-/* ── Disclaimer page ───────────────────────────────────────────────────────────── */
-function buildDisclaimerPage() {
-  document.getElementById('disclaimer-content').innerHTML = `
-    <h1>Legal and ethical disclaimer</h1>
+    <h2 class="about-part" id="about-disclaimer">Legal and ethical disclaimer</h2>
     <p class="page-sub">A note on the status of this data collection.</p>
 
     <div class="about-section">
-      <h2>Data collection practices</h2>
+      <h3>Data collection practices</h3>
       <p>KnowYourMeme's Terms of Service, maintained by Literally Media Ltd., prohibit automated access that sends more requests to its servers than a human user could reasonably produce in the same period. This research respects the spirit of this restriction through a polite crawl delay of 0.5 to 2 seconds between requests, keeping the total request rate well within what a human user could produce.</p>
     </div>
 
     <div class="about-section">
-      <h2>Data access</h2>
+      <h3>Data access</h3>
       <p>All data collected is publicly accessible without authentication, login or subscription as KnowYourMeme's confirmed entry pages are indexed by search engines and freely readable by any browser without account registration. The scraping targets no private, user-specific or authenticated content.</p>
     </div>
 
     <div class="about-section">
-      <h2>Research purpose</h2>
+      <h3>Research purpose</h3>
       <p>The dataset is collected exclusively for non-commercial academic research purposes under academic supervision at the University of Bologna and is not redistributed commercially. No personal data about KnowYourMeme contributors or users was collected at any stage.</p>
     </div>
 
     <div class="about-section">
-      <h2>Academic precedent</h2>
+      <h3>Academic precedent</h3>
       <p>This practice follows established precedent in digital humanities and internet studies scholarship, where KnowYourMeme has been treated as a legitimate primary source for meme research and used as a data source for computational analysis (Zannettou et al. 2018, 2; Shifman 2014, 89).</p>
     </div>
 
     <div class="about-section">
-      <h2>Legal position</h2>
+      <h3>Legal position</h3>
       <p>Academic research scraping of publicly accessible web content occupies a legally and ethically defensible position, particularly where the research is non-commercial, rate-limited and does not target personal data, conditions this research satisfies in full.</p>
     </div>
   `;
