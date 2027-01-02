@@ -33,8 +33,8 @@ USER_AGENT = 'meme-ontology-thumbs/1.0'
 SIDE = 400
 
 PICKS = {
-    # the six characters of the earlier home page, already cut out by hand
-    'me-gusta': 'file', 'trollface-incidents': 'file', 'two-soyjaks-pointing': 'file',
+    # five characters of the earlier home page, already cut out by hand
+    'me-gusta': 'file', 'two-soyjaks-pointing': 'file',
     'pepehands': 'file', 'ironic-doge-memes': 'file', 'stonks': 'file',
     'among-us-twerk': 'isnet', 'awkward-look-monkey-puppet': 'isnet', 'beanos': 'isnet',
     'butter-pikachu': 'isnet', 'cats-can-have-little-a-salami': 'isnet', 'cheems': 'isnet',

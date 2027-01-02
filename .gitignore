@@ -21,3 +21,4 @@ node_modules/
 
 # originals downloaded by build_cutouts.py
 .cutout_src/
+.wall_review.html

@@ -341,7 +341,7 @@
           })
           .filter(function(v) { return !!v.imageURL; });
 
-        // images Know Your Meme no longer serves stay off the wall
+        // images Know Your Meme no longer serves stay off the wall, and so does wall_exclude.json
         return shuffle(memeEntries.concat(variantEntries).filter(function(item) {
           return !missing.gone[item.thumb];
         }));
@@ -352,6 +352,10 @@
         var variantData = allData && allData[1] ? allData[1] : [];
         var gaps = allData && allData[2] ? allData[2] : {};
         (gaps.gone || []).forEach(function(name) { missing.gone[name] = true; });
+        var excluded = allData && allData[3] ? allData[3] : {};
+        Object.keys(excluded).forEach(function(group) {
+          excluded[group].forEach(function(name) { missing.gone[name] = true; });
+        });
         (gaps.failed || []).forEach(function(name) { missing.failed[name] = true; });
         var shuffledQueue = buildQueue(memeRows, variantData);
 
@@ -491,6 +495,10 @@
           .catch(function() { return []; }),
         // which images have no thumbnail (see build_wall_thumbs.py)
         fetch(THUMBS + 'missing.json')
+          .then(function(r) { return r.ok ? r.json() : {}; })
+          .catch(function() { return {}; }),
+        // entries kept off this wall only, by thumbnail name; they stay in the dataset and on their own pages
+        fetch('wall_exclude.json')
           .then(function(r) { return r.ok ? r.json() : {}; })
           .catch(function() { return {}; })
       ])

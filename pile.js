@@ -17,7 +17,7 @@
   var STEP = 1 / 60;
   var DROP_EVERY = 0.05;       // seconds between two cutouts
   var MOST = 80;               // cutouts at once, for slower computers
-  var FIRST = 6;               // the best-known cutouts lead the file and are always in the pile
+  var FIRST = 5;               // the best-known cutouts lead the file and are always in the pile
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var shapes = [], world, ground, items = [], queue = [];
