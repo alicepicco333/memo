@@ -4,7 +4,7 @@
    Shapes come from img/cutouts/cutouts.json (build_cutouts.py), the physics
    from vendor/planck (Box2D in JavaScript, MIT).
    The title block lies over the pile: cutouts fall and rest behind it.
-   Exposes window.memoPile.at(event) for the hover caption (index.html).
+   Exposes window.memoPile: at(event) for the hover label (index.html), spots() for title_graph.js.
    ══════════════════════════════════════════════════════════════════════════ */
 (function() {
   'use strict';
@@ -253,6 +253,13 @@
       if (drag || !layer.contains(e.target)) return null;
       var item = itemAt(e);
       return item ? item.el : null;
+    },
+    // where every cutout is now, in the layer's pixels (title_graph.js draws lines to them)
+    spots: function() {
+      return items.map(function(it) {
+        var p = it.body.getPosition();
+        return { key: it.el.dataset.key, x: p.x * PX, y: p.y * PX };
+      });
     }
   };
 
