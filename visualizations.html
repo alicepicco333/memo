@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
-  <link rel="stylesheet" href="meme_viz.css?v=22"/>
+  <link rel="stylesheet" href="meme_viz.css?v=23"/>
 </head>
 <body>
 
@@ -553,18 +553,20 @@
       if (!f) return;
       document.querySelectorAll('.page').forEach(function (p) { p.appendChild(f.cloneNode(true)); });
 
-      // at the end of the page the left contents list scrolls up with the page, so the footer gets the full width
+      // at the end of the page the left contents list moves aside before the memes on the footer reach it
       var nav = document.getElementById('dot-nav');
       if (!nav) return;
+      var crowd = f.querySelector('.site-footer-crowd');
       var ticking = false;
       function sync() {
         ticking = false;
-        var top = f.getBoundingClientRect().top;
-        var overlap = Math.max(0, window.innerHeight - top);
-        nav.style.transform = overlap ? 'translateY(' + (-overlap) + 'px)' : '';
+        if (!f.offsetHeight) return;      // another view is open
+        var end = Math.min(window.innerHeight, nav.lastElementChild.getBoundingClientRect().bottom + 24);
+        nav.classList.toggle('aside', crowd.getBoundingClientRect().top < end);
       }
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
       window.addEventListener('resize', sync);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(f); ro.observe(document.body); }
       sync();
     });
   </script>

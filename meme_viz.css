@@ -825,8 +825,10 @@ body.collage-done .home-hero .hero-images {
   overflow-y: auto;
   scrollbar-width: none;
   background: var(--bg);
-  will-change: transform;   /* the page script lifts it as the footer comes in */
+  transition: transform .24s cubic-bezier(.23, 1, .32, 1), visibility 0s;
 }
+/* the page script moves it aside before the memes on the footer reach it */
+.dot-nav.aside { transform: translateX(-100%); visibility: hidden; transition-delay: 0s, .24s; }
 .dot-nav::-webkit-scrollbar { display: none; }
 .dot-nav.hidden { display: none; }
 .dot-group + .dot-group { margin-top: 20px; }
