@@ -66,17 +66,23 @@ button, input, select, textarea { font-family: inherit; }
 a { text-underline-offset: 3px; }
 ::selection { background: var(--tint); color: var(--ink); }
 
-/* Scrollbars: a square white thumb with an ink outline, solid ink while held.
-   Chromium and Safari read the ::-webkit- rules; Firefox reads the standard properties (kept out of
-   Chromium, where they would switch the ::-webkit- styling off). Mouse and trackpad only: touch screens
-   keep their own thin overlay bars, which take no room. */
-@media (hover: hover) and (pointer: fine) {
-  /* in the title's lettering: white with a thin ink outline, solid ink when held */
-  ::-webkit-scrollbar { width: 16px; height: 16px; }
+/* Scrollbars: a slim ink bar; on the page itself the nerd face from the browser tab rides in the middle of it.
+   Chromium and Safari read the ::-webkit- rules; Firefox allows only the two colours of the standard property
+   (kept out of Chromium, where it would switch the ::-webkit- styling off). Touch screens keep their own thin bars. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
   ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { min-height: 48px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
-  ::-webkit-scrollbar-thumb:hover { background: #d9d4ca; }
-  ::-webkit-scrollbar-thumb:active { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid var(--bg); border-radius: 0; background: var(--ink); }
+  ::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+  :is(html, body, .page)::-webkit-scrollbar { width: 24px; }
+  :is(html, body, .page)::-webkit-scrollbar-thumb {
+    min-height: 72px;
+    border: 0;
+    background:
+      url("favicon.svg") center / 22px 22px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 6px 100% no-repeat;
+  }
+  :is(html, body, .page)::-webkit-scrollbar-thumb:is(:hover, :active) { background-size: 24px 24px, 10px 100%; }
   @supports (-moz-appearance: none) {
     * { scrollbar-color: var(--ink) var(--bg); }
   }
